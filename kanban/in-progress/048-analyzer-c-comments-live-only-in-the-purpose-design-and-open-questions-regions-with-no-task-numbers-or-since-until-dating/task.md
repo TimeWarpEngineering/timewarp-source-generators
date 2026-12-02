@@ -81,7 +81,7 @@ Done when the checklist holds, both ids are in `AnalyzerReleases.Unshipped.md`, 
 
 - Created: b4084b5f-e70f-48de-a646-6fb19da165f7 (2026-12-02)
 - Implementation: implementer (2026-12-03)
-- Audit: the code-fix project does not suppress RS1041 (it is not an analyzer, so the warning does not fire). The analyzer tests were split under the 500-line cap. The pragma case concatenates the directive so the file holds no suppression line.
+- Audit: the code-fix project does not suppress RS1041 (it is not an analyzer, so the warning does not fire). The analyzer tests were split under the 500-line cap. The pragma case concatenates the directive so the file holds no suppression line. The attest hook then failed package-pin-currency, so the dev CLI pins moved to TimeWarp.Nuru and TimeWarp.Nuru.DevCli 4.0.0-beta.19 and TimeWarp.Amuru and TimeWarp.Amuru.Tools 3.0.0-beta.12.
 
 ## Notes
 
@@ -122,4 +122,4 @@ The analyzer test project is a console exe, not a Jaribu runfile (no `#if !JARIB
 
 - `./bin/dev build` — succeeded, 0 warnings, 0 errors.
 - `dotnet run --project tests/timewarp-source-generators-analyzer-tests/timewarp-source-generators-analyzer-tests.csproj --configuration Release` — 84 passed, 0 failed. Covers `comment-region-analyzer-tests.cs` and `comment-region-code-fix-tests.cs` (not standalone runfiles).
-- `ganda repo audit` — pass, 41 passed, 0 failed, 1 pre-existing warning (`vscode-window-icon`).
+- `ganda repo audit` — pass, 41 passed, 0 failed, 1 pre-existing warning (`vscode-window-icon`). Rerun after the dev CLI pin bump; same result.
