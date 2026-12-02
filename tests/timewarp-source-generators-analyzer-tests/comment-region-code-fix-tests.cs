@@ -5,8 +5,8 @@
 #region Design
 // BatchFixer merges per-diagnostic deletions. Diagnostics are computed on the workspace
 // document's syntax tree so the span matches the tree the fix edits. Exact-output cases
-// lock the whitespace a full line, a trailing comment, a comment with code after it, and
-// two block comments on one line take with them.
+// lock the whitespace a full line, a trailing comment, a comment with code after it,
+// two block comments on one line, and a comment between two tokens take with them.
 #endregion
 
 namespace TimeWarp.SourceGenerators.AnalyzerTests;
@@ -24,6 +24,7 @@ internal static class CommentRegionCodeFixTests
     ("document fix-all leaves allowed prefixes", FixAllDocument_Should_LeaveAllowedPrefixes),
     ("document fix-all mixes comment shapes", FixAllDocument_Should_MatchExactOutput),
     ("two block comments on one line leave no blank line", FixAllDocument_Should_RemoveTwoBlockCommentsOnOneLine),
+    ("comment between tokens keeps one space", InlineComment_Should_KeepOneSpace),
     ("project and solution fix-all clear illegal comments", FixAllProjectAndSolution_Should_RemoveEveryIllegalComment),
     ("only TWA0053 is fixable", FixableIds_Should_BeTwa0053Only)
   ];
@@ -256,6 +257,21 @@ internal static class CommentRegionCodeFixTests
     Expect.Equal(expected, updated, "Two block comments on one line leave no blank line.");
   }
 
+  public static async Task InlineComment_Should_KeepOneSpace()
+  {
+    (string statement, string expected)[] rows =
+    [
+      ("int /*unused*/x;", "int x;"),
+      ("int/*unused*/x;", "int x;"),
+      ("int /*unused*/ x;", "int x;")
+    ];
+
+    foreach ((string statement, string expected) in rows)
+    {
+      await ExpectRemovedAsync(MethodBody(statement), MethodBody(expected), statement);
+    }
+  }
+
   public static async Task FixAllProjectAndSolution_Should_RemoveEveryIllegalComment()
   {
     const string source =
@@ -325,6 +341,9 @@ internal static class CommentRegionCodeFixTests
 
     return new Loaded(solution, trigger!, diagnostics);
   }
+
+  private static string MethodBody(string statement) =>
+    "public class Widget\n{\n  public void Run()\n  {\n    " + statement + "\n  }\n}";
 
   private static async Task ExpectRemovedAsync(string source, string expected, string because)
   {

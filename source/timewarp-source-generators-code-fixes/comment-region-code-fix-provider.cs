@@ -8,14 +8,16 @@
 // A line with no code is a comment line: the first comment takes the indent, each later comment
 // takes the gap in front of it, and the last takes the line break. A comment with code after it
 // keeps that indent and takes the spaces before the code. A trailing comment takes the spaces
-// in front of it and keeps the line break. A documentation comment that already ends in a line
-// break loses only its indent, so the next member keeps its own. The spans do not overlap.
+// in front of it and keeps the line break. A comment with code on both sides keeps one space:
+// the spaces in front go only when a space follows, and with a space on neither side the comment
+// becomes one space. A documentation comment that already ends in a line break loses only its
+// indent, so the next member keeps its own. The spans do not overlap.
 // TWA0054 has no fix.
 #endregion
 
 namespace TimeWarp.SourceGenerators;
 
-/// <summary>Deletes the comment TWA0053 reported, and the whitespace that belongs to that comment.</summary>
+/// <summary>Deletes the comment TWA0053 reported and the whitespace that belongs to it. A comment between two tokens leaves one space.</summary>
 [ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(CommentRegionCodeFixProvider))]
 [Shared]
 public sealed class CommentRegionCodeFixProvider : CodeFixProvider
@@ -64,11 +66,17 @@ public sealed class CommentRegionCodeFixProvider : CodeFixProvider
     SyntaxTrivia trivia = root.FindTrivia(start);
     if (trivia.SpanStart != start || !IsComment(trivia)) return document;
 
-    SyntaxNode updated = root.ReplaceTrivia(TriviaToRemove(trivia), static (_, _) => default);
+    (List<SyntaxTrivia> remove, bool commentBecomesSpace) = TriviaToRemove(trivia);
+    SyntaxNode updated = root.ReplaceTrivia(
+      remove,
+      (original, _) =>
+        commentBecomesSpace && original.SpanStart == start
+          ? SyntaxFactory.Space
+          : default);
     return document.WithSyntaxRoot(updated);
   }
 
-  private static List<SyntaxTrivia> TriviaToRemove(SyntaxTrivia comment)
+  private static (List<SyntaxTrivia> Trivia, bool CommentBecomesSpace) TriviaToRemove(SyntaxTrivia comment)
   {
     List<SyntaxTrivia> remove = [];
     SyntaxToken token = comment.Token;
@@ -83,14 +91,14 @@ public sealed class CommentRegionCodeFixProvider : CodeFixProvider
     if (index < 0)
     {
       remove.Add(comment);
-      return remove;
+      return (remove, false);
     }
 
     remove.Add(comment);
     if (EndsWithNewLine(comment))
     {
       AddPrecedingWhitespace(list, index, remove);
-      return remove;
+      return (remove, false);
     }
 
     (bool codeBefore, bool codeAfter, bool commentBefore, bool commentAfter) = Classify(comment);
@@ -102,7 +110,7 @@ public sealed class CommentRegionCodeFixProvider : CodeFixProvider
         AddFollowingLineBreak(list, index, remove);
       }
 
-      return remove;
+      return (remove, false);
     }
 
     if (!codeBefore)
@@ -117,11 +125,22 @@ public sealed class CommentRegionCodeFixProvider : CodeFixProvider
         AddFollowingLineBreak(list, index, remove);
       }
 
-      return remove;
+      return (remove, false);
     }
 
-    AddPrecedingWhitespace(list, index, remove);
-    return remove;
+    if (!codeAfter)
+    {
+      AddPrecedingWhitespace(list, index, remove);
+      return (remove, false);
+    }
+
+    if (HasSeparatorAfter(comment))
+    {
+      AddPrecedingWhitespace(list, index, remove);
+      return (remove, false);
+    }
+
+    return (remove, !HasSeparatorBefore(comment));
   }
 
   private static void AddPrecedingWhitespace(SyntaxTriviaList list, int commentIndex, List<SyntaxTrivia> remove)
@@ -216,6 +235,23 @@ public sealed class CommentRegionCodeFixProvider : CodeFixProvider
     }
 
     return false;
+  }
+
+  private static bool HasSeparatorBefore(SyntaxTrivia comment) =>
+    IsSeparator(comment, comment.SpanStart - 1);
+
+  private static bool HasSeparatorAfter(SyntaxTrivia comment) =>
+    IsSeparator(comment, comment.Span.End);
+
+  private static bool IsSeparator(SyntaxTrivia comment, int position)
+  {
+    if (comment.SyntaxTree is not SyntaxTree tree) return false;
+
+    SourceText text = tree.GetText();
+    if (position < 0 || position >= text.Length) return false;
+
+    char character = text[position];
+    return character is not ('\n' or '\r') && char.IsWhiteSpace(character);
   }
 
   private static bool EndsWithNewLine(SyntaxTrivia comment)
