@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>TimeWarp.SourceGenerators</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The IDE hosts Workspaces. This assembly ships beside the analyzer and is not a package dependency. -->
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" PrivateAssets="all" />
+    <InternalsVisibleTo Include="timewarp-source-generators-analyzer-tests" />
+  </ItemGroup>
+
+</Project>

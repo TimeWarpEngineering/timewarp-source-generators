@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/source/">
+    <Project Path="source/timewarp-source-generators-code-fixes/timewarp-source-generators-code-fixes.csproj" />
     <Project Path="source/timewarp-source-generators/timewarp-source-generators.csproj" />
   </Folder>
   <Folder Name="/tests/">

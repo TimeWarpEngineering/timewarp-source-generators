@@ -12,6 +12,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\source\timewarp-source-generators\timewarp-source-generators.csproj" />
+    <ProjectReference Include="..\..\source\timewarp-source-generators-code-fixes\timewarp-source-generators-code-fixes.csproj" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" />
   </ItemGroup>
 

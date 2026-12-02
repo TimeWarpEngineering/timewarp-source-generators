@@ -76,6 +76,8 @@ TW0007 | Usage | Warning | GlobalUsingsRuleAnalyzer, disabled by default
 TWA0004 | Documentation | Warning | PurposeRegionAnalyzer, enabled by default
 TWA0023 | Naming | Warning | TypeStemIdentifierAnalyzer, disabled by default
 TWA0038 | Maintainability | Warning | FileLengthAnalyzer, enabled by default
+TWA0053 | Documentation | Warning | CommentRegionAnalyzer, disabled by default
+TWA0054 | Documentation | Warning | CommentRegionAnalyzer, disabled by default
 
 AnalyzerReleases.Shipped.md:
 ## Release 1.0

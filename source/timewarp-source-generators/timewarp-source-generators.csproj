@@ -17,11 +17,29 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- Build the code-fix assembly first. ReferenceOutputAssembly stays false so this assembly does not reference Workspaces (RS1038). -->
+    <ProjectReference Include="..\timewarp-source-generators-code-fixes\timewarp-source-generators-code-fixes.csproj">
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+      <PrivateAssets>all</PrivateAssets>
+    </ProjectReference>
+  </ItemGroup>
+
+  <ItemGroup>
     <None Include="$(OutputPath)\$(AssemblyName).dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
     <None Include="$(RepositoryRoot)readme.md" Pack="true" PackagePath=""/>
     <!-- Makes NuGetPackageRoot, ProjectDir, and RepositoryRoot visible to TWA0038 (task 040). -->
     <None Include="build/TimeWarp.SourceGenerators.props" Pack="true" PackagePath="build;buildTransitive" />
     <InternalsVisibleTo Include="timewarp-source-generators-analyzer-tests" />
   </ItemGroup>
+
+  <!-- The code-fix DLL sits beside the analyzer so an IDE can load it. The compiler does not need Workspaces. -->
+  <Target Name="AddCodeFixToAnalyzerPackage" BeforeTargets="_GetPackageFiles">
+    <PropertyGroup>
+      <_CodeFixAssembly>$(MSBuildThisFileDirectory)..\timewarp-source-generators-code-fixes\bin\$(Configuration)\$(TargetFramework)\timewarp-source-generators-code-fixes.dll</_CodeFixAssembly>
+    </PropertyGroup>
+    <ItemGroup>
+      <None Include="$(_CodeFixAssembly)" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
+    </ItemGroup>
+  </Target>
 
 </Project>
