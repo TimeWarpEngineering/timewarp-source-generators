@@ -96,12 +96,14 @@ Done when the checklist holds, both ids are in `AnalyzerReleases.Unshipped.md`, 
 - Fix pass (review round 2): M3. A comment with code after it keeps the indent and loses the spaces before that code. On a line with no code, the first comment takes the indent, a later comment takes the gap in front of it, and only the last takes the line break, so two block comments do not share a span. Exact-output tests cover `/* legacy */ return 0` and a document fix-all of `/* a */ /* b */` plus `/* c */ /* d */ return 0`. — 2026-12-03
 - Review round 3: review oracle (Claude Code, claude-opus-5-5), effort 2, roster general, turn cap 120, scope fix delta `1601969..7b31064`. M3 fixed. 1 new bug (M4): with code on both sides of a comment, the fix removes the only whitespace between two tokens, so `int /*unused*/x;` becomes `intx;`. Open. See `review/round-3/merged.md`. Fix pass requested; no disposition yet — 2026-12-03
 - Fix pass (review round 3): M4. A comment with code on both sides keeps one space. The spaces in front go only when a space follows the comment. When neither side has a space, the comment becomes one space. Exact output covers `int /*unused*/x;`, `int/*unused*/x;`, and `int /*unused*/ x;`, each becoming `int x;`. — 2026-12-03
+- Review round 4: review oracle (Claude Code, claude-opus-5-5), effort 1, roster general, turn cap 80, scope fix delta `7b31064..50de3ce`. M4 fixed, no new findings. Disposition clean. See `review/round-4/merged.md` and `review/disposition.md` — 2026-12-03
 
 ## Review
 
 - Round 1: Blocked — open M1, M2
 - Round 2: Blocked — open M3
 - Round 3: Blocked — open M4
+- Round 4: Done
 ## Notes
 
 - This repo's own source has comments and `///` outside regions. Turning the rules on for this
@@ -122,6 +124,12 @@ Done when the checklist holds, both ids are in `AnalyzerReleases.Unshipped.md`, 
 ## Results
 
 TWA0053 and TWA0054 ship on `CommentRegionAnalyzer`, both warnings and off by default. The remove-comment fix lives in `timewarp-source-generators-code-fixes` and is packed beside the analyzer at `analyzers/dotnet/cs`. The allowed-prefix key is `dotnet_diagnostic.TWA0053.allowed_prefixes`.
+
+### Review disposition
+
+- Outcome: **clean**. 4 rounds, one general reviewer each (effort 3, 2, 2, 1).
+- Final counts: bug 0 open / 2 fixed (M1, M4), suggestion 0 open / 1 fixed (M3), nit 0 open / 1 fixed (M2). No wontfix, no escalations.
+- Artifacts: `review/review-framework.md`, `review/round-4/merged.md` (final ledger), `review/disposition.md`.
 
 ### How to validate
 

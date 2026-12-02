@@ -2,11 +2,11 @@
 
 ## Budget (by-diff)
 
-- Lines changed: 275
-- Effort: 2
+- Lines changed: 160
+- Effort: 1
 - TCB hits: none
 - Roster axes: general
-- Turn cap: 120 (--max-turns; cursor uncapped)
+- Turn cap: 80 (--max-turns; cursor uncapped)
 
 ## Framework — task 048
 
@@ -14,6 +14,7 @@
 **Host task:** kanban/in-progress/048-analyzer-c-comments-live-only-in-the-purpose-design-and-open-questions-regions-with-no-task-numbers-or-since-until-dating/
 **Diff scope:** branch `task/048-analyzer-c-comments-live-only-in-the-purpose` vs `master` (commits 12903a2..9f6b3be)
 **Plan / brief:** task.md `## Description` and `## Goal (implementer restatement)`: TWA0053 (comment outside Purpose/Design/Open Questions), TWA0054 (dating inside them), both off by default, remove-comment code fix with fix-all.
+**Round 4 scope:** fix delta `7b31064..50de3ce` (M4), effort 1, general, run inline by the review oracle
 **Effort:** 3, roster axes general (one general reviewer, run inline by the review oracle)
 **Reviewer roster:** general
 **Session IDs:** review oracle, Claude Code (claude-opus-5-5), session not exposed
