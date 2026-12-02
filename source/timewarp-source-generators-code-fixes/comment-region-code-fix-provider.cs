@@ -5,10 +5,12 @@
 #region Design
 // Lives in its own assembly so the analyzer assembly does not reference Workspaces (RS1038).
 // One action and one equivalence key, so BatchFixer covers a document, a project, and a solution.
-// Each action deletes one comment's trivia spans: the indent and the line break of a full-line
-// comment, or the spaces before a trailing comment. A documentation comment that already ends
-// in a line break loses only its indent, so the next member keeps its own. The spans do not
-// overlap, so fix-all can merge them. TWA0054 has no fix.
+// A line with no code is a comment line: the first comment takes the indent, each later comment
+// takes the gap in front of it, and the last takes the line break. A comment with code after it
+// keeps that indent and takes the spaces before the code. A trailing comment takes the spaces
+// in front of it and keeps the line break. A documentation comment that already ends in a line
+// break loses only its indent, so the next member keeps its own. The spans do not overlap.
+// TWA0054 has no fix.
 #endregion
 
 namespace TimeWarp.SourceGenerators;
@@ -84,13 +86,41 @@ public sealed class CommentRegionCodeFixProvider : CodeFixProvider
       return remove;
     }
 
-    AddPrecedingWhitespace(list, index, remove);
     remove.Add(comment);
-    if (IsFullLine(comment) && !EndsWithNewLine(comment))
+    if (EndsWithNewLine(comment))
     {
-      AddFollowingLineBreak(list, index, remove);
+      AddPrecedingWhitespace(list, index, remove);
+      return remove;
     }
 
+    (bool codeBefore, bool codeAfter, bool commentBefore, bool commentAfter) = Classify(comment);
+    if (!codeBefore && !codeAfter)
+    {
+      AddPrecedingWhitespace(list, index, remove);
+      if (!commentAfter)
+      {
+        AddFollowingLineBreak(list, index, remove);
+      }
+
+      return remove;
+    }
+
+    if (!codeBefore)
+    {
+      if (commentBefore)
+      {
+        AddPrecedingWhitespace(list, index, remove);
+      }
+
+      if (!commentAfter)
+      {
+        AddFollowingLineBreak(list, index, remove);
+      }
+
+      return remove;
+    }
+
+    AddPrecedingWhitespace(list, index, remove);
     return remove;
   }
 
@@ -119,19 +149,73 @@ public sealed class CommentRegionCodeFixProvider : CodeFixProvider
     }
   }
 
-  private static bool IsFullLine(SyntaxTrivia comment)
+  private static (bool CodeBefore, bool CodeAfter, bool CommentBefore, bool CommentAfter) Classify(SyntaxTrivia comment)
   {
-    SyntaxTree? tree = comment.SyntaxTree;
-    if (tree is null) return false;
+    if (comment.SyntaxTree is not SyntaxTree tree) return (true, false, false, false);
 
     SourceText text = tree.GetText();
-    TextLine line = text.Lines.GetLineFromPosition(comment.SpanStart);
-    for (int position = line.Start; position < comment.SpanStart; position++)
+    TextLine startLine = text.Lines.GetLineFromPosition(comment.SpanStart);
+    int lastCharacter = comment.Span.End > comment.SpanStart ? comment.Span.End - 1 : comment.SpanStart;
+    TextLine endLine = text.Lines.GetLineFromPosition(lastCharacter);
+    SyntaxNode root = tree.GetRoot();
+    List<TextSpan> startSpans = CommentSpans(root, startLine);
+    List<TextSpan> endSpans = startLine.Start == endLine.Start ? startSpans : CommentSpans(root, endLine);
+    bool codeBefore = HasCode(text, startLine, startLine.Start, comment.SpanStart, startSpans);
+    bool codeAfter = HasCode(text, endLine, comment.Span.End, endLine.End, endSpans);
+    bool commentBefore = HasOtherComment(startSpans, comment, before: true);
+    bool commentAfter = HasOtherComment(endSpans, comment, before: false);
+    return (codeBefore, codeAfter, commentBefore, commentAfter);
+  }
+
+  private static List<TextSpan> CommentSpans(SyntaxNode root, TextLine line)
+  {
+    List<TextSpan> spans = [];
+    TextSpan lineSpan = TextSpan.FromBounds(line.Start, line.End);
+    foreach (SyntaxTrivia trivia in root.DescendantTrivia(lineSpan))
     {
-      if (!char.IsWhiteSpace(text[position])) return false;
+      if (!IsComment(trivia)) continue;
+
+      spans.Add(trivia.Span);
     }
 
-    return true;
+    return spans;
+  }
+
+  private static bool HasCode(SourceText text, TextLine line, int from, int to, List<TextSpan> commentSpans)
+  {
+    if (from < line.Start) from = line.Start;
+    if (to > line.End) to = line.End;
+    for (int position = from; position < to; position++)
+    {
+      if (char.IsWhiteSpace(text[position])) continue;
+      if (InsideComment(commentSpans, position)) continue;
+
+      return true;
+    }
+
+    return false;
+  }
+
+  private static bool InsideComment(List<TextSpan> commentSpans, int position)
+  {
+    foreach (TextSpan span in commentSpans)
+    {
+      if (span.Start <= position && position < span.End) return true;
+    }
+
+    return false;
+  }
+
+  private static bool HasOtherComment(List<TextSpan> commentSpans, SyntaxTrivia comment, bool before)
+  {
+    foreach (TextSpan span in commentSpans)
+    {
+      if (span.Start == comment.SpanStart && span.End == comment.Span.End) continue;
+      if (before && span.End <= comment.SpanStart) return true;
+      if (!before && span.Start >= comment.Span.End) return true;
+    }
+
+    return false;
   }
 
   private static bool EndsWithNewLine(SyntaxTrivia comment)

@@ -5,7 +5,8 @@
 #region Design
 // BatchFixer merges per-diagnostic deletions. Diagnostics are computed on the workspace
 // document's syntax tree so the span matches the tree the fix edits. Exact-output cases
-// lock the whitespace the deletion takes with the comment.
+// lock the whitespace a full line, a trailing comment, a comment with code after it, and
+// two block comments on one line take with them.
 #endregion
 
 namespace TimeWarp.SourceGenerators.AnalyzerTests;
@@ -18,9 +19,11 @@ internal static class CommentRegionCodeFixTests
     ("full-line comment leaves no blank line", FullLineComment_Should_LeaveNoBlankLine),
     ("trailing comment leaves no trailing space", TrailingComment_Should_LeaveNoTrailingSpace),
     ("block comment line leaves no blank line", BlockCommentLine_Should_LeaveNoBlankLine),
+    ("block comment before code keeps the indent", LeadingBlockComment_Should_KeepTheIndent),
     ("doc comment leaves the member indent", DocComment_Should_LeaveMemberIndent),
     ("document fix-all leaves allowed prefixes", FixAllDocument_Should_LeaveAllowedPrefixes),
     ("document fix-all mixes comment shapes", FixAllDocument_Should_MatchExactOutput),
+    ("two block comments on one line leave no blank line", FixAllDocument_Should_RemoveTwoBlockCommentsOnOneLine),
     ("project and solution fix-all clear illegal comments", FixAllProjectAndSolution_Should_RemoveEveryIllegalComment),
     ("only TWA0053 is fixable", FixableIds_Should_BeTwa0053Only)
   ];
@@ -112,6 +115,33 @@ internal static class CommentRegionCodeFixTests
     await ExpectRemovedAsync(source, expected, "A block-comment line leaves no blank line.");
   }
 
+  public static async Task LeadingBlockComment_Should_KeepTheIndent()
+  {
+    const string source =
+      """
+      public class Widget
+      {
+        public int Value()
+        {
+          /* legacy */ return 0;
+        }
+      }
+      """;
+
+    const string expected =
+      """
+      public class Widget
+      {
+        public int Value()
+        {
+          return 0;
+        }
+      }
+      """;
+
+    await ExpectRemovedAsync(source, expected, "A block comment before code keeps the indent.");
+  }
+
   public static async Task DocComment_Should_LeaveMemberIndent()
   {
     const string source =
@@ -193,6 +223,37 @@ internal static class CommentRegionCodeFixTests
     Solution changed = await ApplyFixAllAsync(loaded, FixAllScope.Document);
     string updated = await TextAsync(changed, loaded.Trigger.Id);
     Expect.Equal(expected, updated, "Document fix-all mixes a full-line comment, a doc comment, a trailing comment, and a block line.");
+  }
+
+  public static async Task FixAllDocument_Should_RemoveTwoBlockCommentsOnOneLine()
+  {
+    const string source =
+      """
+      public class Widget
+      {
+        /* a */ /* b */
+        public int Value()
+        {
+          /* c */ /* d */ return 0;
+        }
+      }
+      """;
+
+    const string expected =
+      """
+      public class Widget
+      {
+        public int Value()
+        {
+          return 0;
+        }
+      }
+      """;
+
+    Loaded loaded = await LoadAsync(("App", "/repo/src/widget.cs", source));
+    Solution changed = await ApplyFixAllAsync(loaded, FixAllScope.Document);
+    string updated = await TextAsync(changed, loaded.Trigger.Id);
+    Expect.Equal(expected, updated, "Two block comments on one line leave no blank line.");
   }
 
   public static async Task FixAllProjectAndSolution_Should_RemoveEveryIllegalComment()

@@ -60,11 +60,11 @@ TWA0053 reports comment trivia outside `#region Purpose`, `#region Design`, and 
 
 TWA0054 reports a task number or a dating phrase inside those three regions only. A comment outside a region is TWA0053 alone. The phrases are the ones listed under Notes, taken from ganda task 752 because that task had not merged. A parenthesized author date `(YYYY-MM-DD, author)` is not a match. The analyzer reads comment trivia, so a string literal is not scanned.
 
-The TWA0053 code fix deletes that comment and the whitespace that belongs to it. A full-line `//` or `/* */` loses the indent in front of it and the line break after it, so the line does not stay blank. A trailing comment loses the spaces in front of it and keeps the line break, so the code line does not keep a trailing space. A `///` block already contains its line break, so the fix removes only the indent in front of it and the member below keeps its own indent. Each deletion is those trivia spans, so fix-all can merge a document, a project, and a solution. An allowed-prefix comment is never diagnosed, so the fix leaves it, spaces included.
+The TWA0053 code fix deletes that comment and the whitespace that belongs to it. A line with no code on it is a comment line: the first comment takes the indent, a later comment on that line takes the gap in front of it, and only the last takes the line break, so the line does not stay blank and the spans do not overlap. A comment with code after it, and no code before it, keeps the indent and loses the spaces between the comment and the code. A trailing comment loses the spaces in front of it and keeps the line break. A `///` block already contains its line break, so the fix removes only the indent in front of it and the member below keeps its own indent. An allowed-prefix comment is never diagnosed, so the fix leaves it, spaces included. Fix-all merges a document, a project, and a solution because those spans do not overlap.
 
 The code-fix assembly is packed beside the analyzer. Its path is the code-fix project's own target path, so a change of output layout or target framework still packs the DLL that was built.
 
-Done when the checklist holds, both ids are in `AnalyzerReleases.Unshipped.md`, and the tests cover each bullet, including the exact text a full-line `//`, a trailing `//`, a `/* */` line, a `///` block, and a document fix-all that mixes them leave behind.
+Done when the checklist holds, both ids are in `AnalyzerReleases.Unshipped.md`, and the tests cover each bullet, including the exact text a full-line `//`, a trailing `//`, a `/* */` line, a `///` block, a block comment with code after it, a document fix-all that mixes shapes, and a document fix-all of two block comments on one line leave behind.
 
 ## Checklist
 
@@ -76,6 +76,7 @@ Done when the checklist holds, both ids are in `AnalyzerReleases.Unshipped.md`, 
       patterns taken from ganda 752
 - [x] Both rules are disabled by default and can be enabled per folder
 - [x] The remove-comment code fix deletes the comment and its whitespace, works with fix-all, and leaves allowed-prefix comments
+- [x] A comment with code later on its line keeps the indent, and two comments on one line do not share a trivia span
 - [x] The analyzer package takes the code-fix DLL path from the code-fix project's GetTargetPath
 - [x] Tests cover each bullet above
 - [x] `AnalyzerReleases.Unshipped.md` lists TWA0053 and TWA0054
@@ -90,10 +91,13 @@ Done when the checklist holds, both ids are in `AnalyzerReleases.Unshipped.md`, 
 - Fix pass (review round 1): M1 deletes the indent and line break that belong to a removed comment, with exact-output tests for a full-line `//`, a trailing `//`, a `/* */` line, a `///` block, and a mixed document fix-all. M2 packs the code-fix DLL from that project's `GetTargetPath`. The package at `artifacts/packages/TimeWarp.SourceGenerators.1.0.0-beta.17.nupkg` contains `analyzers/dotnet/cs/timewarp-source-generators-code-fixes.dll`. — 2026-12-03
 - Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 67a150b2-6440-42df-9166-a82af7cadeaa, max-turns 200, artifacts general.md, merged.md — 2026-12-02T18:22:42Z
 
+- Review round 2: review oracle (Claude Code, claude-opus-5-5), effort 2, roster general, turn cap 120, scope fix delta `9f6b3be..1601969`. M1 and M2 fixed. 1 new suggestion (M3, a block comment at the start of a line with code after it loses the line's indent), open. See `review/round-2/merged.md`. Fix pass requested; no disposition yet — 2026-12-03
+- Fix pass (review round 2): M3. A comment with code after it keeps the indent and loses the spaces before that code. On a line with no code, the first comment takes the indent, a later comment takes the gap in front of it, and only the last takes the line break, so two block comments do not share a span. Exact-output tests cover `/* legacy */ return 0` and a document fix-all of `/* a */ /* b */` plus `/* c */ /* d */ return 0`. — 2026-12-03
+
 ## Review
 
 - Round 1: Blocked — open M1, M2
-
+- Round 2: Blocked — open M3
 ## Notes
 
 - This repo's own source has comments and `///` outside regions. Turning the rules on for this
@@ -127,10 +131,10 @@ dotnet_diagnostic.TWA0054.severity = warning
 
 Put `// note` outside a Purpose, Design, or Open Questions region, and `// since 2026-01-01` inside Design. Build.
 
-Expect: TWA0053 on the outside comment and TWA0054 on the dated comment. `#region`, `#if`, `#pragma`, `#:package`, and a shebang are silent. `// <auto-generated` is silent. A generated file and a file outside the repo's ownership roots are silent. The remove-comment fix deletes the outside comment. A full-line comment does not leave a blank line, a trailing comment does not leave a trailing space, and a `///` block does not change the next member's indent. A region comment and an allowed-prefix comment stay, spaces included. Fix-all covers the document, the project, and the solution.
+Expect: TWA0053 on the outside comment and TWA0054 on the dated comment. `#region`, `#if`, `#pragma`, `#:package`, and a shebang are silent. `// <auto-generated` is silent. A generated file and a file outside the repo's ownership roots are silent. The remove-comment fix deletes the outside comment. A full-line comment does not leave a blank line, a trailing comment does not leave a trailing space, and a `///` block does not change the next member's indent. `/* legacy */ return 0` keeps the indent and becomes `return 0`. Two block comments on one line leave no blank line. A region comment and an allowed-prefix comment stay, spaces included. Fix-all covers the document, the project, and the solution.
 
-The analyzer test project is a console exe, not a Jaribu runfile (no `#if !JARIBU_MULTI`). `./bin/dev test` takes no file argument, so it is not the single-file run. CI runs the full `./bin/dev test`. This walk ran the analyzer test project, which includes `comment-region-code-fix-tests.cs`.
+The analyzer test project is a console exe, not a Jaribu runfile (no `#if !JARIBU_MULTI`). `dotnet run --file` does not apply. `./bin/dev test` takes no file argument, so it is not the single-file run. CI runs the full `./bin/dev test`. This walk ran the analyzer test project, which includes `comment-region-analyzer-tests.cs` and `comment-region-code-fix-tests.cs`.
 
-- `./bin/dev build` — succeeded, 0 warnings, 0 errors. Pack wrote `artifacts/packages/TimeWarp.SourceGenerators.1.0.0-beta.17.nupkg`, which contains `analyzers/dotnet/cs/timewarp-source-generators-code-fixes.dll`.
-- `dotnet run --project tests/timewarp-source-generators-analyzer-tests/timewarp-source-generators-analyzer-tests.csproj --configuration Release --no-build` — 89 passed, 0 failed. Covers `comment-region-analyzer-tests.cs` and `comment-region-code-fix-tests.cs` (not standalone runfiles).
+- `./bin/dev build` — succeeded, 0 warnings, 0 errors. Pack wrote `artifacts/packages/TimeWarp.SourceGenerators.1.0.0-beta.17.nupkg`.
+- `dotnet run --project tests/timewarp-source-generators-analyzer-tests/timewarp-source-generators-analyzer-tests.csproj --configuration Release --no-build` — 91 passed, 0 failed. Covers `comment-region-analyzer-tests.cs` and `comment-region-code-fix-tests.cs` (not standalone runfiles).
 - `ganda repo audit` — pass, 41 passed, 0 failed, 1 pre-existing warning (`vscode-window-icon`).
