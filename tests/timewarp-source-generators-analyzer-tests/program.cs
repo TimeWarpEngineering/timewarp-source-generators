@@ -1,5 +1,5 @@
 #region Purpose
-// Runs TW0007 analyzer assertions and exits non-zero on failure.
+// Runs the analyzer assertions and exits non-zero on failure.
 #endregion
 
 namespace TimeWarp.SourceGenerators.AnalyzerTests;
@@ -24,7 +24,9 @@ public static class Program
       ..PurposeRegionAnalyzerTests.Cases,
       ..FileLengthAnalyzerTests.Cases,
       ..TypeStemIdentifierNamingAnalyzerTests.Cases,
-      ..TypeStemIdentifierExemptionsAnalyzerTests.Cases
+      ..TypeStemIdentifierExemptionsAnalyzerTests.Cases,
+      ..CommentRegionAnalyzerTests.Cases,
+      ..CommentRegionCodeFixTests.Cases
     ];
 
     int passed = 0;

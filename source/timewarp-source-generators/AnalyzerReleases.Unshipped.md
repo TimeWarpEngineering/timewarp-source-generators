@@ -7,3 +7,5 @@ TW0007 | Usage | Warning | GlobalUsingsRuleAnalyzer, disabled by default; visits
 TWA0004 | Documentation | Warning | PurposeRegionAnalyzer, enabled by default; moved from TimeWarp.Architecture.Analyzers with the same id
 TWA0023 | Naming | Warning | TypeStemIdentifierAnalyzer, disabled by default; moved from TimeWarp.Architecture.Analyzers with the same id
 TWA0038 | Maintainability | Warning | FileLengthAnalyzer, enabled by default; moved from TimeWarp.Architecture.Analyzers with the same id; max_lines and exclude_paths editorconfig keys; skips files the consuming repo does not own (NuGet package root, outside ProjectDir and RepositoryRoot)
+TWA0053 | Documentation | Warning | CommentRegionAnalyzer, disabled by default; comment trivia outside Purpose, Design, and Open Questions; allowed_prefixes editorconfig key, default &lt;auto-generated; remove-comment code fix
+TWA0054 | Documentation | Warning | CommentRegionAnalyzer, disabled by default; task numbers and since/until/before/from/as-of dating inside those regions; phrases match ganda source-comments

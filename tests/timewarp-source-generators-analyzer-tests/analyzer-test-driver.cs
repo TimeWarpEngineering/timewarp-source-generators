@@ -1,11 +1,13 @@
 #region Purpose
-// Compiles a snippet with GlobalUsingsRuleAnalyzer and returns TW0007 diagnostics.
+// Compiles a snippet with a DiagnosticAnalyzer and returns that analyzer's diagnostics.
 #endregion
 
 #region Design
 // Uses CompilationWithAnalyzers (Workspaces) so tests exercise the real DiagnosticAnalyzer
-// pipeline, including AnalyzerConfigOptions for filename and excluded_files.
-// Disabled-by-default is honored unless enableTw0007 is true (SpecificDiagnosticOptions Warn).
+// pipeline, including AnalyzerConfigOptions. Disabled-by-default rules stay off unless the
+// caller passes their ids (SpecificDiagnosticOptions Warn) or a SyntaxTreeOptionsProvider,
+// which is how the compiler applies a folder .editorconfig severity section.
+// Every supported id is returned, so an analyzer with two rules is not truncated to the first.
 #endregion
 
 namespace TimeWarp.SourceGenerators.AnalyzerTests;
@@ -63,11 +65,12 @@ internal static class AnalyzerTestDriver
     return AnalyzeAsync(analyzer, [(filePath, source)], analyzerConfig, enabledIds);
   }
 
-  public static async Task<ImmutableArray<Diagnostic>> AnalyzeAsync(
+  public static Task<ImmutableArray<Diagnostic>> AnalyzeAsync(
     DiagnosticAnalyzer analyzer,
     (string Path, string Source)[] sources,
     Dictionary<string, string>? analyzerConfig = null,
-    string[]? enabledIds = null)
+    string[]? enabledIds = null,
+    SyntaxTreeOptionsProvider? treeOptions = null)
   {
     CSharpParseOptions parseOptions = new(LanguageVersion.Latest);
     SyntaxTree[] trees =
@@ -75,6 +78,22 @@ internal static class AnalyzerTestDriver
       .. sources.Select(source => CSharpSyntaxTree.ParseText(source.Source, parseOptions, path: source.Path))
     ];
 
+    return AnalyzeTreesAsync(analyzer, trees, analyzerConfig, enabledIds, treeOptions);
+  }
+
+  public static Task<ImmutableArray<Diagnostic>> AnalyzeTreeAsync(
+    DiagnosticAnalyzer analyzer,
+    SyntaxTree tree,
+    string[] enabledIds) =>
+    AnalyzeTreesAsync(analyzer, [tree], analyzerConfig: null, enabledIds, treeOptions: null);
+
+  private static async Task<ImmutableArray<Diagnostic>> AnalyzeTreesAsync(
+    DiagnosticAnalyzer analyzer,
+    SyntaxTree[] trees,
+    Dictionary<string, string>? analyzerConfig,
+    string[]? enabledIds,
+    SyntaxTreeOptionsProvider? treeOptions)
+  {
     ImmutableDictionary<string, ReportDiagnostic> specificOptions =
       ImmutableDictionary<string, ReportDiagnostic>.Empty;
     if (enabledIds is not null)
@@ -85,12 +104,18 @@ internal static class AnalyzerTestDriver
       }
     }
 
+    CSharpCompilationOptions compilationOptions = new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
+      .WithSpecificDiagnosticOptions(specificOptions);
+    if (treeOptions is not null)
+    {
+      compilationOptions = compilationOptions.WithSyntaxTreeOptionsProvider(treeOptions);
+    }
+
     CSharpCompilation compilation = CSharpCompilation.Create(
       "AnalyzerTest",
       trees,
       References,
-      new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
-        .WithSpecificDiagnosticOptions(specificOptions)
+      compilationOptions
     );
 
     AnalyzerOptions analyzerOptions = new(
@@ -103,9 +128,9 @@ internal static class AnalyzerTestDriver
       analyzerOptions
     );
 
-    string diagnosticId = analyzer.SupportedDiagnostics[0].Id;
+    HashSet<string> ids = new(analyzer.SupportedDiagnostics.Select(descriptor => descriptor.Id), StringComparer.Ordinal);
     ImmutableArray<Diagnostic> diagnostics = await compilationWithAnalyzers.GetAnalyzerDiagnosticsAsync();
-    return [.. diagnostics.Where(diagnostic => diagnostic.Id == diagnosticId)];
+    return [.. diagnostics.Where(diagnostic => ids.Contains(diagnostic.Id))];
   }
 
   private static readonly ImmutableArray<MetadataReference> References = CreateReferences();
