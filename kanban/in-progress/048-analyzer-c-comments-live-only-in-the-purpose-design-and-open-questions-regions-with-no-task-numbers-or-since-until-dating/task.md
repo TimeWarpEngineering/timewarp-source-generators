@@ -82,6 +82,7 @@ Done when the checklist holds, both ids are in `AnalyzerReleases.Unshipped.md`, 
 - Created: b4084b5f-e70f-48de-a646-6fb19da165f7 (2026-12-02)
 - Implementation: implementer (2026-12-03)
 - Audit: the code-fix project does not suppress RS1041 (it is not an analyzer, so the warning does not fire). The analyzer tests were split under the 500-line cap. The pragma case concatenates the directive so the file holds no suppression line. The attest hook then failed package-pin-currency, so the dev CLI pins moved to TimeWarp.Nuru and TimeWarp.Nuru.DevCli 4.0.0-beta.19 and TimeWarp.Amuru and TimeWarp.Amuru.Tools 3.0.0-beta.12.
+- Implement oracle: implemented by implementer-cursor (cursor, vendor xai, model grok-4.7-high), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-02T18:19:37Z
 
 ## Notes
 
