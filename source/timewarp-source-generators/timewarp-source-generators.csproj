@@ -32,13 +32,22 @@
     <InternalsVisibleTo Include="timewarp-source-generators-analyzer-tests" />
   </ItemGroup>
 
-  <!-- The code-fix DLL sits beside the analyzer so an IDE can load it. The compiler does not need Workspaces. -->
+  <!-- The code-fix DLL sits beside the analyzer so an IDE can load it. The compiler does not need Workspaces.
+       GetTargetPath is the code-fix project's own output, so a changed layout or TFM still packs that DLL.
+       TargetFramework is removed so the parent framework does not override the code-fix project. -->
   <Target Name="AddCodeFixToAnalyzerPackage" BeforeTargets="_GetPackageFiles">
-    <PropertyGroup>
-      <_CodeFixAssembly>$(MSBuildThisFileDirectory)..\timewarp-source-generators-code-fixes\bin\$(Configuration)\$(TargetFramework)\timewarp-source-generators-code-fixes.dll</_CodeFixAssembly>
-    </PropertyGroup>
+    <MSBuild
+      Projects="$(MSBuildThisFileDirectory)..\timewarp-source-generators-code-fixes\timewarp-source-generators-code-fixes.csproj"
+      Targets="GetTargetPath"
+      Properties="Configuration=$(Configuration)"
+      RemoveProperties="TargetFramework">
+      <Output TaskParameter="TargetOutputs" ItemName="_CodeFixAssembly" />
+    </MSBuild>
+    <Error
+      Condition="'@(_CodeFixAssembly)' == ''"
+      Text="GetTargetPath returned no code-fix assembly to pack." />
     <ItemGroup>
-      <None Include="$(_CodeFixAssembly)" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
+      <None Include="@(_CodeFixAssembly)" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
     </ItemGroup>
   </Target>
 
