@@ -3,9 +3,11 @@
 #endregion
 
 #region Design
-// The input and the expected file share one base class. Only the override text differs.
+// The table rows share one base class. Only the override text differs.
 // Indent is written with spaces in the member strings so the comparison does not depend on
-// raw-string dedent.
+// raw-string dedent. The omitted-optional row uses its own base, so base.SaveAsync() binds
+// to the method that declares the optional CancellationToken. The same-count overload row
+// leaves that overload untouched and inserts the overridden call.
 #endregion
 
 namespace TimeWarp.SourceGenerators.AnalyzerTests;
@@ -179,6 +181,21 @@ internal static class OverrideCallsBaseCodeFixTests
         public override async System.Threading.Tasks.Task SaveAsync() => await (base.SaveAsync());
       """),
     (
+      "same-count overload is not the overridden method",
+      """
+        public override async System.Threading.Tasks.Task SaveAsync(int id)
+        {
+          base.SaveAsync("kept");
+        }
+      """,
+      """
+        public override async System.Threading.Tasks.Task SaveAsync(int id)
+        {
+          await base.SaveAsync(id);
+          base.SaveAsync("kept");
+        }
+      """),
+    (
       "verbatim identifier",
       """
         public override void @event(int @class)
@@ -257,23 +274,14 @@ internal static class OverrideCallsBaseCodeFixTests
     List<string> failures = [];
     foreach ((string name, string before, string after) in Shapes)
     {
-      try
-      {
-        string source = Wrap(before);
-        string expected = Wrap(after);
-        string updated = await ApplyAsync(source);
-        Expect.Equal(expected, updated, name);
-        ImmutableArray<Diagnostic> remaining = await AnalyzerTestDriver.AnalyzeAsync(
-          new OverrideCallsBaseAnalyzer(),
-          updated,
-          "/src/widget.cs");
-        Expect.Equal(0, remaining.Length, name + " clears TWA0055.");
-      }
-      catch (Exception exception)
-      {
-        failures.Add(name + ": " + exception.Message);
-      }
+      await AssertShapeAsync(name, Wrap(before), Wrap(after), failures);
     }
+
+    await AssertShapeAsync(
+      "omitted optional argument",
+      OptionalArgumentSource("base.SaveAsync();"),
+      OptionalArgumentSource("await base.SaveAsync();"),
+      failures);
 
     if (failures.Count > 0)
     {
@@ -281,10 +289,41 @@ internal static class OverrideCallsBaseCodeFixTests
     }
   }
 
+  private static async Task AssertShapeAsync(
+    string name,
+    string source,
+    string expected,
+    List<string> failures)
+  {
+    try
+    {
+      string updated = await ApplyAsync(source);
+      Expect.Equal(expected, updated, name);
+      ImmutableArray<Diagnostic> remaining = await AnalyzerTestDriver.AnalyzeAsync(
+        new OverrideCallsBaseAnalyzer(),
+        updated,
+        "/src/widget.cs");
+      Expect.Equal(0, remaining.Length, name + " clears TWA0055.");
+    }
+    catch (Exception exception)
+    {
+      failures.Add(name + ": " + exception.Message);
+    }
+  }
+
   private static async Task<string> ApplyAsync(string source)
   {
-    AdhocWorkspace workspace = new();
+    using AdhocWorkspace workspace = new();
     Project project = workspace.AddProject("App", LanguageNames.CSharp);
+    Solution solution = workspace.CurrentSolution
+      .WithProjectMetadataReferences(project.Id, AnalyzerTestDriver.CoreReferences)
+      .WithProjectCompilationOptions(project.Id, new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary))
+      .WithProjectParseOptions(project.Id, new CSharpParseOptions(LanguageVersion.Latest));
+    if (!workspace.TryApplyChanges(solution))
+    {
+      throw new InvalidOperationException("Could not add metadata references.");
+    }
+
     Document document = workspace.AddDocument(project.Id, "widget.cs", SourceText.From(source));
     SyntaxTree tree = (await document.GetSyntaxTreeAsync())!;
     ImmutableArray<Diagnostic> diagnostics = await AnalyzerTestDriver.AnalyzeTreeAsync(
@@ -328,6 +367,15 @@ internal static class OverrideCallsBaseCodeFixTests
         return System.Threading.Tasks.Task.CompletedTask;
       }
 
+      public virtual System.Threading.Tasks.Task SaveAsync(int id)
+      {
+        return System.Threading.Tasks.Task.CompletedTask;
+      }
+
+      public virtual void SaveAsync(string name)
+      {
+      }
+
       public virtual System.Threading.Tasks.ValueTask ResetAsync()
       {
         return default;
@@ -353,4 +401,25 @@ internal static class OverrideCallsBaseCodeFixTests
     + "\n"
     + members.Trim('\n')
     + "\n}\n";
+
+  private static string OptionalArgumentSource(string statement) =>
+    """
+    namespace Sample;
+
+    public class BaseWidget
+    {
+      public virtual System.Threading.Tasks.Task SaveAsync(System.Threading.CancellationToken cancellationToken = default)
+      {
+        return System.Threading.Tasks.Task.CompletedTask;
+      }
+    }
+
+    public class Widget : BaseWidget
+    {
+      public override async System.Threading.Tasks.Task SaveAsync(System.Threading.CancellationToken cancellationToken = default)
+      {
+        STATEMENT
+      }
+    }
+    """.Replace("    STATEMENT", "    " + statement, StringComparison.Ordinal) + "\n";
 }

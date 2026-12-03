@@ -7,12 +7,13 @@
 // The edit is a text change on the method only, so fix-all can merge several methods.
 // An async override awaits the base call when the method does not return void. An async void
 // override inserts the call without await, because the base returns void. A non-async Task
-// or ValueTask override gets no fix: a bare call would discard the task. When the async body
-// already discards base.M, that call gains await and no second call is inserted. The match is
-// the override's identifier and parameter count. Verbatim names keep the @ from Identifier.Text.
-// ref, out, in, and ref readonly stay on the arguments. The inserted call is the first statement
-// when the body has no discarded base call. A single-line block is re-emitted at a two-space
-// indent; trivia inside that one line is not kept, so fix-all stays a per-method text change.
+// or ValueTask override gets no fix: a bare call would discard the task.
+// A discarded call is awaited in place when its symbol's OriginalDefinition is the overridden
+// method, the same check the analyzer uses. Argument count is not the match: an omitted
+// optional argument, a params list, and named arguments still match, and a same-count overload
+// is left untouched. Verbatim names keep the @ from Identifier.Text. ref, out, in, and ref
+// readonly stay on the arguments. A single-line block is re-emitted at a two-space indent;
+// trivia inside that one line is not kept, so fix-all stays a per-method text change.
 #endregion
 
 namespace TimeWarp.SourceGenerators;
@@ -20,7 +21,8 @@ namespace TimeWarp.SourceGenerators;
 /// <summary>
 /// Inserts <c>base.M(args);</c> as the first statement of a void or async override TWA0055 reported.
 /// A non-async <c>Task</c> or <c>ValueTask</c> override is left unchanged.
-/// An async override that already discards <c>base.M(...)</c> awaits that call and inserts nothing else.
+/// An async override that already discards a base call of the overridden method awaits that call and inserts nothing else.
+/// The match is the invocation symbol, not the argument count.
 /// </summary>
 [ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(OverrideCallsBaseCodeFixProvider))]
 [Shared]
@@ -99,9 +101,14 @@ public sealed class OverrideCallsBaseCodeFixProvider : CodeFixProvider
     if (!isAsync && !returnsVoid) return document;
 
     bool awaitCall = isAsync && !returnsVoid;
-    if (awaitCall && TryAwaitDiscardedCalls(method, out TextChange[] edits))
+    if (awaitCall)
     {
-      return document.WithText(text.WithChanges(edits));
+      SemanticModel? semanticModel = await document.GetSemanticModelAsync(cancellationToken).ConfigureAwait(false);
+      if (semanticModel is not null
+          && TryAwaitDiscardedCalls(method, semanticModel, cancellationToken, out TextChange[] edits))
+      {
+        return document.WithText(text.WithChanges(edits));
+      }
     }
 
     string invocation = Invocation(method, awaitCall);
@@ -136,21 +143,28 @@ public sealed class OverrideCallsBaseCodeFixProvider : CodeFixProvider
     return prefix + parameter.Identifier.Text;
   }
 
-  private static bool TryAwaitDiscardedCalls(MethodDeclarationSyntax method, out TextChange[] edits)
+  private static bool TryAwaitDiscardedCalls(
+    MethodDeclarationSyntax method,
+    SemanticModel semanticModel,
+    CancellationToken cancellationToken,
+    out TextChange[] edits)
   {
-    string methodName = method.Identifier.Text;
-    int parameterCount = method.ParameterList.Parameters.Count;
+    edits = [];
+    if (semanticModel.GetDeclaredSymbol(method, cancellationToken) is not IMethodSymbol declared) return false;
+    if (declared.OverriddenMethod is not IMethodSymbol overridden) return false;
+
+    IMethodSymbol target = overridden.OriginalDefinition;
     List<TextChange> changes = [];
     if (method.Body is BlockSyntax body)
     {
       foreach (ExpressionStatementSyntax statement in body.DescendantNodes(DescendIntoBody).OfType<ExpressionStatementSyntax>())
       {
-        if (!IsDiscardedBaseCall(statement.Expression, methodName, parameterCount)) continue;
+        if (!IsDiscardedBaseCall(statement.Expression, semanticModel, target, cancellationToken)) continue;
         changes.Add(new TextChange(new TextSpan(statement.Expression.SpanStart, 0), "await "));
       }
     }
     else if (method.ExpressionBody is ArrowExpressionClauseSyntax arrow
-             && IsDiscardedBaseCall(arrow.Expression, methodName, parameterCount))
+             && IsDiscardedBaseCall(arrow.Expression, semanticModel, target, cancellationToken))
     {
       changes.Add(new TextChange(new TextSpan(arrow.Expression.SpanStart, 0), "await "));
     }
@@ -169,7 +183,11 @@ public sealed class OverrideCallsBaseCodeFixProvider : CodeFixProvider
   private static bool DescendIntoBody(SyntaxNode node) =>
     node is not AnonymousFunctionExpressionSyntax and not LocalFunctionStatementSyntax;
 
-  private static bool IsDiscardedBaseCall(ExpressionSyntax expression, string methodName, int parameterCount)
+  private static bool IsDiscardedBaseCall(
+    ExpressionSyntax expression,
+    SemanticModel semanticModel,
+    IMethodSymbol target,
+    CancellationToken cancellationToken)
   {
     ExpressionSyntax current = expression;
     while (current is ParenthesizedExpressionSyntax parenthesized)
@@ -178,10 +196,18 @@ public sealed class OverrideCallsBaseCodeFixProvider : CodeFixProvider
     }
 
     if (current is not InvocationExpressionSyntax invocation) return false;
-    if (invocation.ArgumentList.Arguments.Count != parameterCount) return false;
 
-    return invocation.Expression is MemberAccessExpressionSyntax { Expression: BaseExpressionSyntax } access
-      && access.Name.Identifier.Text == methodName;
+    ExpressionSyntax receiver = invocation.Expression;
+    while (receiver is ParenthesizedExpressionSyntax parenthesizedReceiver)
+    {
+      receiver = parenthesizedReceiver.Expression;
+    }
+
+    if (receiver is not MemberAccessExpressionSyntax { Expression: BaseExpressionSyntax }) return false;
+
+    SymbolInfo info = semanticModel.GetSymbolInfo(invocation, cancellationToken);
+    return info.Symbol is IMethodSymbol called
+      && SymbolEqualityComparer.Default.Equals(called.OriginalDefinition, target);
   }
 
   private static TextChange BlockChange(
