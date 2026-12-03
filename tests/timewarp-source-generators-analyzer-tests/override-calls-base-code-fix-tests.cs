@@ -14,7 +14,8 @@ internal static class OverrideCallsBaseCodeFixTests
 {
   public static readonly (string Name, Func<Task> Body)[] Cases =
   [
-    ("shapes match exact output", Shapes_Should_MatchExactOutput)
+    ("shapes match exact output", Shapes_Should_MatchExactOutput),
+    ("non-async Task and ValueTask offer no fix", NonAsyncTask_Should_OfferNoFix)
   ];
 
   private static readonly (string Name, string Before, string After)[] Shapes =
@@ -98,15 +99,18 @@ internal static class OverrideCallsBaseCodeFixTests
         }
       """),
     (
-      "non-async Task expression body",
+      "verbatim identifier",
       """
-        public override System.Threading.Tasks.Task SaveAsync() => System.Threading.Tasks.Task.CompletedTask;
+        public override void @event(int @class)
+        {
+          Write();
+        }
       """,
       """
-        public override System.Threading.Tasks.Task SaveAsync()
+        public override void @event(int @class)
         {
-          base.SaveAsync();
-          return System.Threading.Tasks.Task.CompletedTask;
+          base.@event(@class);
+          Write();
         }
       """),
     (
@@ -125,6 +129,48 @@ internal static class OverrideCallsBaseCodeFixTests
         }
       """)
   ];
+
+  public static async Task NonAsyncTask_Should_OfferNoFix()
+  {
+    string[] members =
+    [
+      """
+      public override System.Threading.Tasks.Task SaveAsync() => System.Threading.Tasks.Task.CompletedTask;
+      """,
+      """
+      public override System.Threading.Tasks.ValueTask ResetAsync() => default;
+      """,
+      """
+      public override System.Threading.Tasks.Task SaveAsync()
+      {
+        return System.Threading.Tasks.Task.CompletedTask;
+      }
+      """
+    ];
+
+    foreach (string member in members)
+    {
+      string source = Wrap(member);
+      AdhocWorkspace workspace = new();
+      Project project = workspace.AddProject("App", LanguageNames.CSharp);
+      Document document = workspace.AddDocument(project.Id, "widget.cs", SourceText.From(source));
+      SyntaxTree tree = (await document.GetSyntaxTreeAsync())!;
+      ImmutableArray<Diagnostic> diagnostics = await AnalyzerTestDriver.AnalyzeTreeAsync(
+        new OverrideCallsBaseAnalyzer(),
+        tree,
+        [OverrideCallsBaseAnalyzer.DiagnosticId]);
+      Diagnostic diagnostic = diagnostics.Single();
+
+      List<CodeAction> actions = [];
+      CodeFixContext codeFixContext = new(
+        document,
+        diagnostic,
+        (action, _) => actions.Add(action),
+        CancellationToken.None);
+      await new OverrideCallsBaseCodeFixProvider().RegisterCodeFixesAsync(codeFixContext);
+      Expect.Equal(0, actions.Count, "No fix for a non-async Task or ValueTask override.");
+    }
+  }
 
   public static async Task Shapes_Should_MatchExactOutput()
   {
@@ -195,6 +241,15 @@ internal static class OverrideCallsBaseCodeFixTests
       public virtual System.Threading.Tasks.Task SaveAsync()
       {
         return System.Threading.Tasks.Task.CompletedTask;
+      }
+
+      public virtual System.Threading.Tasks.ValueTask ResetAsync()
+      {
+        return default;
+      }
+
+      public virtual void @event(int @class)
+      {
       }
 
       public void Write()

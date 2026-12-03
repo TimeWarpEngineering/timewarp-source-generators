@@ -8,8 +8,11 @@
 // inside a lambda, anonymous method, or local function does not. The rule does not require
 // the call on every path.
 // Return types are void, Task, and ValueTask. Task<T> and ValueTask<T> are replacements.
-// Abstract overrides, System.Object members, and generated trees are out. Property, indexer,
-// and event accessors are not method declarations, so they are out.
+// A Task or ValueTask invocation counts unless it is a bare call statement, parentheses
+// included. await, return, and an expression body count. A discard assignment still counts.
+// Abstract overrides, System.Object members, and generated trees are out. Destructors are
+// not registered: Finalize is declared on System.Object. Property, indexer, and event
+// accessors are not method declarations, so they are out.
 // Opt-out: [OmitsBaseCall(reason)] matched by simple name OmitsBaseCallAttribute. The
 // generator in this assembly emits that type. A non-constant, empty, or whitespace reason
 // still reports. dotnet_diagnostic.TWA0055.exempt_methods lists Namespace.Type.Method.
@@ -39,7 +42,7 @@ public sealed class OverrideCallsBaseAnalyzer : DiagnosticAnalyzer
       category: "Usage",
       DiagnosticSeverity.Warning,
       isEnabledByDefault: true,
-      description: "An override of a virtual void, Task, or ValueTask method calls the method it overrides. A call inside a lambda or local function does not count. Opt out with OmitsBaseCallAttribute or dotnet_diagnostic.TWA0055.exempt_methods."
+      description: "An override of a virtual void, Task, or ValueTask method calls the method it overrides. A bare Task or ValueTask call does not count. A call inside a lambda or local function does not count. Opt out with OmitsBaseCallAttribute or dotnet_diagnostic.TWA0055.exempt_methods."
     );
 
   /// <summary>Diagnostics this analyzer reports.</summary>
@@ -51,7 +54,6 @@ public sealed class OverrideCallsBaseAnalyzer : DiagnosticAnalyzer
     context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
     context.EnableConcurrentExecution();
     context.RegisterSyntaxNodeAction(AnalyzeMethod, SyntaxKind.MethodDeclaration);
-    context.RegisterSyntaxNodeAction(AnalyzeDestructor, SyntaxKind.DestructorDeclaration);
   }
 
   private static void AnalyzeMethod(SyntaxNodeAnalysisContext context)
@@ -64,22 +66,13 @@ public sealed class OverrideCallsBaseAnalyzer : DiagnosticAnalyzer
     AnalyzeOverride(method, body, syntax.Identifier.GetLocation(), context);
   }
 
-  private static void AnalyzeDestructor(SyntaxNodeAnalysisContext context)
-  {
-    DestructorDeclarationSyntax syntax = (DestructorDeclarationSyntax)context.Node;
-    if (syntax.Body is null) return;
-    if (context.SemanticModel.GetDeclaredSymbol(syntax, context.CancellationToken) is not IMethodSymbol method) return;
-
-    AnalyzeOverride(method, syntax.Body, syntax.Identifier.GetLocation(), context);
-  }
-
   private static void AnalyzeOverride(
     IMethodSymbol method,
     SyntaxNode body,
     Location location,
     SyntaxNodeAnalysisContext context)
   {
-    if (method.MethodKind is not (MethodKind.Ordinary or MethodKind.Destructor)) return;
+    if (method.MethodKind != MethodKind.Ordinary) return;
     if (!method.IsOverride) return;
     if (method.OverriddenMethod is not IMethodSymbol overridden) return;
     if (overridden.IsAbstract) return;
@@ -175,9 +168,11 @@ public sealed class OverrideCallsBaseAnalyzer : DiagnosticAnalyzer
   private static bool CallsBase(SyntaxNode body, IMethodSymbol overridden, SyntaxNodeAnalysisContext context)
   {
     IMethodSymbol target = overridden.OriginalDefinition;
+    bool bareCallDoesNotCount = RequiresConsumedCall(overridden.ReturnType);
     foreach (InvocationExpressionSyntax invocation in body.DescendantNodes(DescendInto).OfType<InvocationExpressionSyntax>())
     {
       if (!IsBaseAccess(invocation.Expression)) continue;
+      if (bareCallDoesNotCount && IsBareCall(invocation)) continue;
 
       SymbolInfo info = context.SemanticModel.GetSymbolInfo(invocation, context.CancellationToken);
       if (info.Symbol is IMethodSymbol called
@@ -188,6 +183,20 @@ public sealed class OverrideCallsBaseAnalyzer : DiagnosticAnalyzer
     }
 
     return false;
+  }
+
+  private static bool RequiresConsumedCall(ITypeSymbol type) =>
+    IsTrackedReturn(type) && type.SpecialType != SpecialType.System_Void;
+
+  private static bool IsBareCall(InvocationExpressionSyntax invocation)
+  {
+    SyntaxNode current = invocation;
+    while (current.Parent is ParenthesizedExpressionSyntax)
+    {
+      current = current.Parent;
+    }
+
+    return current.Parent is ExpressionStatementSyntax;
   }
 
   private static bool DescendInto(SyntaxNode node) =>

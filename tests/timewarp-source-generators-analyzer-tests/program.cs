@@ -28,7 +28,8 @@ public static class Program
       ..CommentRegionAnalyzerTests.Cases,
       ..CommentRegionCodeFixTests.Cases,
       ..OverrideCallsBaseAnalyzerTests.Cases,
-      ..OverrideCallsBaseCodeFixTests.Cases
+      ..OverrideCallsBaseCodeFixTests.Cases,
+      ..OmitsBaseCallAttributeGeneratorTests.Cases
     ];
 
     int passed = 0;

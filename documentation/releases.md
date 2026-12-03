@@ -2,7 +2,7 @@
 
 ## 1.0.0-beta.19
 
-TWA0055 reports an override of a virtual `void`, `Task`, or `ValueTask` method that does not call the base method. Warning, on by default. The code fix inserts the base call as the first statement. Opt out of one method with `[OmitsBaseCall("reason")]` (the package generator emits the attribute) or list base methods in `dotnet_diagnostic.TWA0055.exempt_methods`.
+TWA0055 reports an override of a virtual `void`, `Task`, or `ValueTask` method that does not call the base method. A bare `Task` or `ValueTask` call does not count. Warning, on by default. The code fix inserts the base call as the first statement. A non-async `Task` or `ValueTask` override gets no fix. Opt out of one method with `[OmitsBaseCall("reason")]` (the package generator emits the attribute, marked embedded so `InternalsVisibleTo` does not collide) or list base methods in `dotnet_diagnostic.TWA0055.exempt_methods`.
 
 A package bump also turns these rules on. Severities are unchanged. Opt out in `.editorconfig`:
 

@@ -3,9 +3,11 @@
 #endregion
 
 #region Design
-// Post-initialization source, internal, in this namespace. The analyzer matches the simple
-// name, so the attribute does not need a package reference. The file header marks it generated.
-// A required constructor argument is the reason; the analyzer rejects empty and whitespace.
+// Post-initialization source, internal, in this namespace. [Microsoft.CodeAnalysis.Embedded]
+// keeps the type out of other assemblies, including ones with InternalsVisibleTo, so two
+// package references do not collide as CS0436. AddEmbeddedAttributeDefinition emits that
+// attribute. The analyzer matches the simple name. A required constructor argument is the
+// reason; the analyzer rejects empty and whitespace.
 #endregion
 
 namespace TimeWarp.SourceGenerators;
@@ -21,6 +23,7 @@ public sealed class OmitsBaseCallAttributeGenerator : IIncrementalGenerator
 
     namespace TimeWarp.SourceGenerators
     {
+      [Microsoft.CodeAnalysis.Embedded]
       [System.AttributeUsage(System.AttributeTargets.Method, AllowMultiple = false, Inherited = false)]
       internal sealed class OmitsBaseCallAttribute : System.Attribute
       {
@@ -35,8 +38,11 @@ public sealed class OmitsBaseCallAttributeGenerator : IIncrementalGenerator
   public void Initialize(IncrementalGeneratorInitializationContext context)
   {
     context.RegisterPostInitializationOutput(static output =>
+    {
+      output.AddEmbeddedAttributeDefinition();
       output.AddSource(
         "OmitsBaseCallAttribute.g.cs",
-        SourceText.From(Source, Encoding.UTF8)));
+        SourceText.From(Source, Encoding.UTF8));
+    });
   }
 }

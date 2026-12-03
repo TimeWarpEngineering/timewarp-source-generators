@@ -2,9 +2,11 @@
 
 ## Goal (implementer restatement)
 
-Ship `TWA0055` as a warning that is on by default. It flags an `override` of a virtual, non-abstract method when the return type is `void`, `Task`, or `ValueTask` (not `Task<T>` or `ValueTask<T>`) and the body never calls that base method. `await base.M()`, `return base.M()`, an expression-bodied `=> base.M()`, and a call inside a branch all count. A call only inside a lambda or a local function does not. The diagnostic is on the method name and names the method and the base type. The check does not read the base body. It does not flag an abstract override, any other return type, a member declared on `System.Object`, a property, indexer, or event override, or generated code.
+Ship `TWA0055` as a warning that is on by default. It flags an `override` of a virtual, non-abstract method when the return type is `void`, `Task`, or `ValueTask` (not `Task<T>` or `ValueTask<T>`) and the body never consumes a call to that base method. For `void`, a direct base call counts, including one inside a branch. For `Task` and `ValueTask`, the call counts when it is awaited, returned, or is the expression body. A bare `base.M();` does not count, because that drops the task. A call only inside a lambda or a local function does not count. The diagnostic is on the method name and names the method and the base type. The check does not read the base body. It does not flag an abstract override, any other return type, a member declared on `System.Object`, a property, indexer, or event override, or generated code. Destructors are not visited, because `Finalize` is declared on `System.Object`.
 
-Two exemptions: a marker attribute with a non-empty reason, and an `.editorconfig` list of fully qualified `Type.Method` names. The attribute is emitted by a generator in this package (simple-name match, same idea as the other marker here). The code fix lives in the code-fix assembly. It inserts `base.M(args);` as the first statement, keeps `ref`, `out`, and `in`, uses `await` when the override is `async` and the base call is awaitable, and turns an expression body into a block.
+Two exemptions: a marker attribute with a non-empty reason, and an `.editorconfig` list of fully qualified `Type.Method` names. The attribute is emitted by a generator in this package and marked `[Microsoft.CodeAnalysis.Embedded]`, so a second copy is not visible across `InternalsVisibleTo`. The analyzer matches the simple name. A generator-driver test runs that attribute with no hand-written stub.
+
+The code fix lives in the code-fix assembly. It inserts `base.M(args);` as the first statement, keeps `ref`, `out`, `in`, and the `@` on a verbatim name, uses `await` when the override is `async` and the base call is awaitable, and turns an expression body into a block. A non-async `Task` or `ValueTask` override gets no fix.
 
 `TW0001`, `TW0007`, `TWA0023`, `TWA0053`, and `TWA0054` turn on by default and keep their severities. Any other descriptor that is off turns on too. This repo removes the `TW0001` and `TW0007` `severity = none` lines, or keeps a line only with a comment that says why. Docs, release notes, and `AnalyzerReleases.Unshipped.md` say rules are on by default and show `dotnet_diagnostic.<id>.severity = none` as the opt-out. Tests cover the shapes above, and the code-fix tests compare exact output. This repo still builds with the rules on.
 
@@ -27,7 +29,9 @@ Add a code fix that inserts the base call as the first statement.
 - A method declared `override` whose overridden method is virtual and not abstract, and
   whose return type is `void`, `Task`, `ValueTask`, or their generic forms' non-generic
   counterparts only (`Task`, `ValueTask`). The body contains no invocation of
-  `base.<Method>(...)` that binds to the overridden method.
+  `base.<Method>(...)` that binds to the overridden method. A bare call statement whose
+  return is `Task` or `ValueTask` does not count. `await`, `return`, and an expression
+  body do.
 - The check does not read the base method's body. An empty base is still reported.
 - `await base.M()`, `return base.M()`, and an expression-bodied `=> base.M()` all count.
 - The call may be anywhere in the body, including inside a branch, a lambda excluded.
@@ -57,8 +61,10 @@ Add a code fix that inserts the base call as the first statement.
 ### Code fix
 
 - Inserts `base.M(args);` as the first statement, passing the override's parameters in
-  order, with `ref`, `out` and `in` kept. Inserts `await base.M(args);` when the override is
-  `async`. An expression-bodied member becomes a block body.
+  order, with `ref`, `out` and `in` kept, and with a verbatim `@` kept on the method and
+  parameter names. Inserts `await base.M(args);` when the override is `async`. An
+  expression-bodied member becomes a block body. A non-async `Task` or `ValueTask`
+  override gets no fix, because a bare call would discard the task.
 - Lives in `source/timewarp-source-generators-code-fixes`.
 
 ### On by default
@@ -114,6 +120,7 @@ turned one of them on in two repos. An opt-in rule is a rule nobody runs.
 - [x] This repo's `.editorconfig` opt-outs removed or explained
 - [x] "Opt-in by default" principle replaced in the docs
 - [x] Docs, release notes, `AnalyzerReleases.Unshipped.md`
+- [x] Review round 1: M1, M2, M3, M4, and M6 fixed. M5 wontfix (single-line block trivia)
 
 ## Session
 
@@ -122,31 +129,40 @@ turned one of them on in two repos. An opt-in rule is a rule nobody runs.
 - `ganda repo audit --fix` dropped the TW0001 and TW0007 counts from `.timewarp/suppression-baseline.json` after those opt-outs were removed, and wrote the local gitignored `.vscode/settings.json` for the window-icon check.
 - The commit hook then refused attestation because `TimeWarp.Terminal` 2.0.0-beta.4 was behind 2.0.0-beta.5. The central pin moved to 2.0.0-beta.5. `dotnet run --file tools/dev-cli/dev.cs -- self-install` and the partial-property spike both built.
 - Implement oracle: implemented by implementer-cursor (cursor, vendor xai, model grok-4.7-high), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-03T18:36:17Z
+- Review round 1 (2026-12-04): review oracle (Claude Opus 5.5, session id not reported), effort 3, roster general, turn cap 200. Findings: 2 bugs (M1: code fix discards the base Task in a non-async Task/ValueTask override; M2: verbatim `@` identifiers lose the `@`), 1 suggestion (M3), 3 nits (M4 to M6), all open. Fix pass needed. Paths: `review/review-framework.md`, `review/round-1/general.md`, `review/round-1/merged.md`. No disposition yet. The restatement matches the task; no misread.
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 12917c7e-a37f-4e95-8ef8-ef3ede56cbdf, max-turns 200, artifacts general.md, merged.md — 2026-12-03T18:39:43Z
+- Fix pass (implement-fix-2): a non-async Task or ValueTask override gets no code fix, and a bare call of those returns does not satisfy TWA0055. Verbatim names keep `@`. The marker attribute is `[Microsoft.CodeAnalysis.Embedded]`, with a generator-driver test and an InternalsVisibleTo CS0436 check. The destructor registration is gone. Test-console locals are camelCase. M5 stays wontfix: the single-line rewrite still drops trivia so the edit stays a per-method text change. The shape table moved to its own file after `source-file-line-cap` reported 527 lines.
 
 ## Results
 
-TWA0055 warns when an override of a virtual void, Task, or ValueTask method never calls its base method, and a code fix inserts that call. `OmitsBaseCallAttribute`, emitted by this package, and `dotnet_diagnostic.TWA0055.exempt_methods` are the opt-outs. TW0001, TW0007, TWA0023, TWA0053, and TWA0054 now ship enabled by default at their existing severities; no other descriptor was off. A repo opts out with `dotnet_diagnostic.<id>.severity = none`. The package version is 1.0.0-beta.19.
+TWA0055 warns when an override of a virtual void, Task, or ValueTask method never consumes a call to its base method. A bare Task or ValueTask call does not count. The code fix inserts the call for void and async overrides, keeps a verbatim `@`, and offers no fix for a non-async Task or ValueTask override so the base task is not discarded. `OmitsBaseCallAttribute` is emitted embedded, so InternalsVisibleTo does not see two copies, and `dotnet_diagnostic.TWA0055.exempt_methods` is the list opt-out. TW0001, TW0007, TWA0023, TWA0053, and TWA0054 ship enabled by default at their existing severities; no other descriptor was off. A repo opts out with `dotnet_diagnostic.<id>.severity = none`. The package version is 1.0.0-beta.19.
 
 ### How to validate
 
 Smoke: build the solution, run the analyzer-tests console, and run the test console that references these analyzers.
 
-Expect: the build has 0 warnings. The analyzer tests report 95 passed, including the TWA0055 table and the exact code-fix output. The test console prints the four fixture lines, and that build reports no TW0001, TW0007, TWA0023, TWA0053, TWA0054, or TWA0055 diagnostics. `ganda repo audit` reports 42 passed.
+Expect: the build has 0 warnings. The analyzer tests report 97 passed, including the TWA0055 table, exact code-fix output, no fix for a non-async Task or ValueTask, `base.@event(@class)`, and the generator run with no stub. The test console prints the four fixture lines, and that build reports no TW0001, TW0007, TWA0023, TWA0053, TWA0054, or TWA0055 diagnostics. `ganda repo audit` reports 42 passed.
 
-The analyzer tests are a console project, not Jaribu runfiles (no `#if !JARIBU_MULTI`). CI runs that project. One `dotnet run --project tests/timewarp-source-generators-analyzer-tests -c Release` covers the files below. Result: Passed 95, Failed 0.
+The analyzer tests and the test console are project consoles, not Jaribu runfiles (no `#if !JARIBU_MULTI`). CI runs them. One `dotnet run --project` covers each project.
 
-- `tests/timewarp-source-generators-analyzer-tests/override-calls-base-analyzer-tests.cs` — PASS (descriptor is warning and on by default; shapes match the table)
-- `tests/timewarp-source-generators-analyzer-tests/override-calls-base-code-fix-tests.cs` — PASS (shapes match exact output)
-- `tests/timewarp-source-generators-analyzer-tests/global-usings-rule-analyzer-tests.cs` — PASS (enabled by default warns)
-- `tests/timewarp-source-generators-analyzer-tests/type-stem-identifier-naming-analyzer-tests.cs` — PASS (descriptor is warning and on by default)
-- `tests/timewarp-source-generators-analyzer-tests/comment-region-analyzer-tests.cs` — PASS (descriptors are warnings and on; enabled by default warns)
 - `./bin/dev build` — pass, 0 warnings, 0 errors. That build compiles `tests/timewarp-source-generators-test-console`, which references the analyzers.
-- `dotnet run --project tests/timewarp-source-generators-test-console --no-build -c Release` — exit 0; printed the kebab, close-modal, fetch-weather, and PascalCase lines.
-- `ganda repo audit` — pass, 42 passed, 0 failed, 0 warnings, after the Terminal pin move. The run before `--fix` failed because the suppression baseline still counted the removed TW0001 and TW0007 opt-outs. The first commit's attest then failed on `package-pin-currency` until `Directory.Packages.props` pinned `TimeWarp.Terminal` 2.0.0-beta.5.
+- `dotnet run --project tests/timewarp-source-generators-analyzer-tests -c Release --no-build` — Passed 97, Failed 0.
+- `tests/timewarp-source-generators-analyzer-tests/override-calls-base-analyzer-tests.cs` — PASS (descriptor is warning and on by default; shapes match the table)
+- `tests/timewarp-source-generators-analyzer-tests/override-calls-base-analyzer-shapes.cs` — PASS (same project run; the shape table)
+- `tests/timewarp-source-generators-analyzer-tests/override-calls-base-code-fix-tests.cs` — PASS (exact output, verbatim names, no fix for non-async Task or ValueTask)
+- `tests/timewarp-source-generators-analyzer-tests/omits-base-call-attribute-generator-tests.cs` — PASS (generator exempts without a stub; Embedded suppresses CS0436)
+- `tests/timewarp-source-generators-analyzer-tests/analyzer-test-driver.cs` — PASS (same project run; generator driver helper)
+- `dotnet run --project tests/timewarp-source-generators-test-console -c Release --no-build` — exit 0; printed the kebab, close-modal, fetch-weather, and PascalCase lines.
+- `tests/timewarp-source-generators-test-console/program.cs` — PASS (camelCase locals; that run printed the four fixture lines)
+- `ganda repo audit` — pass, 42 passed, 0 failed, 0 warnings. The run before the shape-table split failed `source-file-line-cap` because `override-calls-base-analyzer-tests.cs` was 527 lines. The rerun passed.
+
+## Review
+
+- Round 1: M1, M2, M3, M4, and M6 fixed. M5 wontfix (single-line block trivia; see `review/round-1/merged.md`). Round 2 follows this fix pass.
 
 ## Notes
 
-- Attribute: `OmitsBaseCallAttribute(string reason)`, emitted by `OmitsBaseCallAttributeGenerator` into namespace `TimeWarp.SourceGenerators` as `internal`. The analyzer matches that simple name. `.editorconfig` key `dotnet_diagnostic.TWA0055.exempt_methods` is a `;` or `,` list of `Namespace.Type.Method`. Nested types use dots. Generic types use the name without arity (`Sample.Box.Reset` for `Box<T>.Reset`). A `global::` prefix is ignored. Overloads of one name are exempt together. An async void override's fix inserts `base.M(args);` without `await`, because the base returns void.
+- Attribute: `OmitsBaseCallAttribute(string reason)`, emitted by `OmitsBaseCallAttributeGenerator` into namespace `TimeWarp.SourceGenerators` as `internal` and marked `[Microsoft.CodeAnalysis.Embedded]`. The analyzer matches that simple name. `.editorconfig` key `dotnet_diagnostic.TWA0055.exempt_methods` is a `;` or `,` list of `Namespace.Type.Method`. Nested types use dots. Generic types use the name without arity (`Sample.Box.Reset` for `Box<T>.Reset`). A `global::` prefix is ignored. Overloads of one name are exempt together. An async void override's fix inserts `base.M(args);` without `await`, because the base returns void. A non-async `Task` or `ValueTask` override gets no code fix. A bare call of those returns does not satisfy the rule.
 - Steven 2026-12-04, from a post by Peter Morris about an agent that skipped `base` on an
   override "because it's empty": "could we write an analyzer to catch these?" and "if we
   don't have it on by default, we'll never opt in and we'll forget about it."

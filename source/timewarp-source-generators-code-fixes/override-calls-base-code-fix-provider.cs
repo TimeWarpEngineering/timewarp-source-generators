@@ -6,14 +6,19 @@
 // Lives in its own assembly so the analyzer assembly does not reference Workspaces (RS1038).
 // The edit is a text change on the method only, so fix-all can merge several methods.
 // An async override awaits the base call when the method does not return void. An async void
-// override inserts the call without await, because the base returns void. A non-async
-// Task or ValueTask expression body becomes a return of the original expression.
-// ref, out, in, and ref readonly stay on the arguments. The call is the first statement.
+// override inserts the call without await, because the base returns void. A non-async Task
+// or ValueTask override gets no fix: a bare call would discard the task. Verbatim names keep
+// the @ from Identifier.Text. ref, out, in, and ref readonly stay on the arguments. The call
+// is the first statement. A single-line block is re-emitted at a two-space indent; trivia
+// inside that one line is not kept, so fix-all stays a per-method text change.
 #endregion
 
 namespace TimeWarp.SourceGenerators;
 
-/// <summary>Inserts <c>base.M(args);</c> as the first statement of the override TWA0055 reported.</summary>
+/// <summary>
+/// Inserts <c>base.M(args);</c> as the first statement of a void or async override TWA0055 reported.
+/// A non-async <c>Task</c> or <c>ValueTask</c> override is left unchanged.
+/// </summary>
 [ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(OverrideCallsBaseCodeFixProvider))]
 [Shared]
 public sealed class OverrideCallsBaseCodeFixProvider : CodeFixProvider
@@ -32,12 +37,16 @@ public sealed class OverrideCallsBaseCodeFixProvider : CodeFixProvider
   /// <summary>Fix-all for a document, a project, and a solution.</summary>
   public override FixAllProvider GetFixAllProvider() => WellKnownFixAllProviders.BatchFixer;
 
-  /// <summary>Registers one base-call action for each TWA0055 diagnostic.</summary>
-  public override Task RegisterCodeFixesAsync(CodeFixContext context)
+  /// <summary>Registers one base-call action for each TWA0055 diagnostic that has a safe edit.</summary>
+  public override async Task RegisterCodeFixesAsync(CodeFixContext context)
   {
+    SyntaxNode? root = await context.Document.GetSyntaxRootAsync(context.CancellationToken).ConfigureAwait(false);
+    if (root is null) return;
+
     foreach (Diagnostic diagnostic in context.Diagnostics)
     {
       if (diagnostic.Id != FixableDiagnosticId) continue;
+      if (!OffersFix(root, diagnostic)) continue;
 
       context.RegisterCodeFix(
         CodeAction.Create(
@@ -46,9 +55,25 @@ public sealed class OverrideCallsBaseCodeFixProvider : CodeFixProvider
           equivalenceKey: EquivalenceKey),
         diagnostic);
     }
-
-    return Task.CompletedTask;
   }
+
+  private static bool OffersFix(SyntaxNode root, Diagnostic diagnostic)
+  {
+    MethodDeclarationSyntax? method = FindMethod(root, diagnostic);
+    if (method is null) return false;
+    if (method.Body is null && method.ExpressionBody is null) return false;
+
+    bool isAsync = method.Modifiers.Any(static token => token.IsKind(SyntaxKind.AsyncKeyword));
+    if (isAsync) return true;
+
+    return method.ReturnType is PredefinedTypeSyntax predefined
+      && predefined.Keyword.IsKind(SyntaxKind.VoidKeyword);
+  }
+
+  private static MethodDeclarationSyntax? FindMethod(SyntaxNode root, Diagnostic diagnostic) =>
+    root
+      .FindNode(diagnostic.Location.SourceSpan, getInnermostNodeForTie: true)
+      .FirstAncestorOrSelf<MethodDeclarationSyntax>();
 
   private static async Task<Document> InsertAsync(
     Document document,
@@ -58,9 +83,7 @@ public sealed class OverrideCallsBaseCodeFixProvider : CodeFixProvider
     SyntaxNode? root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
     if (root is null) return document;
 
-    MethodDeclarationSyntax? method = root
-      .FindNode(diagnostic.Location.SourceSpan, getInnermostNodeForTie: true)
-      .FirstAncestorOrSelf<MethodDeclarationSyntax>();
+    MethodDeclarationSyntax? method = FindMethod(root, diagnostic);
     if (method is null) return document;
     if (method.Body is null && method.ExpressionBody is null) return document;
 
@@ -70,10 +93,12 @@ public sealed class OverrideCallsBaseCodeFixProvider : CodeFixProvider
     bool isAsync = method.Modifiers.Any(static token => token.IsKind(SyntaxKind.AsyncKeyword));
     bool returnsVoid = method.ReturnType is PredefinedTypeSyntax predefined
       && predefined.Keyword.IsKind(SyntaxKind.VoidKeyword);
+    if (!isAsync && !returnsVoid) return document;
+
     string invocation = Invocation(method, isAsync && !returnsVoid);
     TextChange change = method.Body is BlockSyntax body
       ? BlockChange(whole, method, body, invocation, endOfLine)
-      : ExpressionChange(whole, method, invocation, endOfLine, returnsVoid || isAsync);
+      : ExpressionChange(whole, method, invocation, endOfLine);
 
     return document.WithText(text.WithChanges(change));
   }
@@ -84,7 +109,7 @@ public sealed class OverrideCallsBaseCodeFixProvider : CodeFixProvider
       ? ""
       : method.TypeParameterList.ToString();
     string arguments = string.Join(", ", method.ParameterList.Parameters.Select(Argument));
-    string call = "base." + method.Identifier.ValueText + typeArguments + "(" + arguments + ");";
+    string call = "base." + method.Identifier.Text + typeArguments + "(" + arguments + ");";
     return awaitCall ? "await " + call : call;
   }
 
@@ -99,7 +124,7 @@ public sealed class OverrideCallsBaseCodeFixProvider : CodeFixProvider
       : isOut ? "out "
       : isIn ? "in "
       : "";
-    return prefix + parameter.Identifier.ValueText;
+    return prefix + parameter.Identifier.Text;
   }
 
   private static TextChange BlockChange(
@@ -141,15 +166,14 @@ public sealed class OverrideCallsBaseCodeFixProvider : CodeFixProvider
     string whole,
     MethodDeclarationSyntax method,
     string invocation,
-    string endOfLine,
-    bool expressionIsStatement)
+    string endOfLine)
   {
     ArrowExpressionClauseSyntax arrow = method.ExpressionBody!;
     int indentWidth = LineIndent(whole, method.Identifier.SpanStart);
     string indent = new string(' ', indentWidth);
     string inner = new string(' ', indentWidth + 2);
     string expression = arrow.Expression.ToString().Trim();
-    string second = expressionIsStatement ? expression + ";" : "return " + expression + ";";
+    string second = expression + ";";
     string block =
       endOfLine + indent + "{" + endOfLine +
       inner + invocation + endOfLine +

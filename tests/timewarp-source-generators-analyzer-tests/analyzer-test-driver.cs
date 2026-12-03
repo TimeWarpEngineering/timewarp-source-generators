@@ -82,6 +82,23 @@ internal static class AnalyzerTestDriver
     return AnalyzeTreesAsync(analyzer, trees, analyzerConfig, enabledIds, treeOptions, extraReferences);
   }
 
+  internal static ImmutableArray<MetadataReference> CoreReferences => References;
+
+  public static GeneratorDriverRunResult RunGenerators(IIncrementalGenerator generator, string source)
+  {
+    CSharpParseOptions parseOptions = new(LanguageVersion.Latest);
+    CSharpCompilation compilation = CSharpCompilation.Create(
+      "GeneratorHost",
+      [CSharpSyntaxTree.ParseText(source, parseOptions, path: "/src/widget.cs")],
+      References,
+      new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
+    );
+
+    GeneratorDriver driver = CSharpGeneratorDriver.Create(generator);
+    driver = driver.RunGenerators(compilation);
+    return driver.GetRunResult();
+  }
+
   public static MetadataReference EmitLibrary(string assemblyName, string source)
   {
     CSharpCompilation compilation = CSharpCompilation.Create(

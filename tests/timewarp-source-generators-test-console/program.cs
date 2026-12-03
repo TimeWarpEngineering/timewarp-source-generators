@@ -3,11 +3,11 @@
 // Fixtures cover kebab-case, multi-dot kebab partials, and one excluded PascalCase file.
 #endregion
 
-KebabCaseTest KebabCaseTest = new();
-Console.WriteLine($"Kebab-case test: {KebabCaseTest.GetTestMessage()}");
+KebabCaseTest kebabCaseTest = new();
+Console.WriteLine($"Kebab-case test: {kebabCaseTest.GetTestMessage()}");
 
 Console.WriteLine($"Multi-dot close-modal: {ApplicationStateCloseModal.ActionName}");
 Console.WriteLine($"Multi-dot fetch-weather: {WeatherForecastsStateFetchWeatherForecasts.ActionName}");
 
-PascalCaseTest PascalCaseTest = new();
-Console.WriteLine($"PascalCase test: {PascalCaseTest.GetPascalMessage()}");
+PascalCaseTest pascalCaseTest = new();
+Console.WriteLine($"PascalCase test: {pascalCaseTest.GetPascalMessage()}");
