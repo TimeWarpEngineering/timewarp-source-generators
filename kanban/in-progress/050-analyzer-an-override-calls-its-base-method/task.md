@@ -121,6 +121,7 @@ turned one of them on in two repos. An opt-in rule is a rule nobody runs.
 - Implemented TWA0055, `OmitsBaseCallAttribute`, the code fix, and the default-on flip. The test console dropped the XML docs TWA0053 would flag and renamed locals to the type stem so TWA0023 passes with the rules on. The root `.editorconfig` no longer sets TW0001 or TW0007 to `none`; the excluded-files and filename keys stay, with a comment that the rules are on.
 - `ganda repo audit --fix` dropped the TW0001 and TW0007 counts from `.timewarp/suppression-baseline.json` after those opt-outs were removed, and wrote the local gitignored `.vscode/settings.json` for the window-icon check.
 - The commit hook then refused attestation because `TimeWarp.Terminal` 2.0.0-beta.4 was behind 2.0.0-beta.5. The central pin moved to 2.0.0-beta.5. `dotnet run --file tools/dev-cli/dev.cs -- self-install` and the partial-property spike both built.
+- Implement oracle: implemented by implementer-cursor (cursor, vendor xai, model grok-4.7-high), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-03T18:36:17Z
 
 ## Results
 
