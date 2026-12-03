@@ -1,6 +1,6 @@
 # Release Notes
 
-## Unreleased
+## 1.0.0-beta.18
 
 TWA0053 and TWA0054, both warnings and both off by default (task 048). A repo turns them on in `.editorconfig`, including a folder section.
 
