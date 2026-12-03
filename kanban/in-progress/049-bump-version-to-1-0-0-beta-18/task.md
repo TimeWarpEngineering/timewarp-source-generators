@@ -38,6 +38,7 @@ Done when `./bin/dev check-version` says the version is safe to release, the bui
 
 - Created: 2a4600b5-ab2f-416e-8566-7df290e0c8c2 (2026-12-03)
 - 2026-12-03 implement: bumped the package version and renamed the `## Unreleased` heading in `documentation/releases.md` to `## 1.0.0-beta.18`. The entry text is unchanged. `tools/dev-cli/source/Directory.Build.props` and `AnalyzerReleases.Unshipped.md` were not edited. Audit reported one pre-existing `vscode-window-icon` warning and 0 failures.
+- Implement oracle: implemented by implementer-cursor (cursor, vendor xai, model grok-4.7-high), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-03T03:20:58Z
 
 ## Notes
 
