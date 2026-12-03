@@ -39,6 +39,12 @@ Done when `./bin/dev check-version` says the version is safe to release, the bui
 - Created: 2a4600b5-ab2f-416e-8566-7df290e0c8c2 (2026-12-03)
 - 2026-12-03 implement: bumped the package version and renamed the `## Unreleased` heading in `documentation/releases.md` to `## 1.0.0-beta.18`. The entry text is unchanged. `tools/dev-cli/source/Directory.Build.props` and `AnalyzerReleases.Unshipped.md` were not edited. Audit reported one pre-existing `vscode-window-icon` warning and 0 failures.
 - Implement oracle: implemented by implementer-cursor (cursor, vendor xai, model grok-4.7-high), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-03T03:20:58Z
+- Review oracle: claude (model claude-opus-5-5), effort 1, roster general, turn cap 80, round 1, disposition clean — 2026-12-03
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 7dbd9150-059f-49a9-a7e1-415188e35be7, max-turns 80, artifacts general.md, merged.md, disposition.md — 2026-12-03T03:22:04Z
+
+## Review
+
+- Round 1: Done
 
 ## Notes
 
@@ -72,3 +78,10 @@ git diff -- tools/dev-cli/source/Directory.Build.props source/timewarp-source-ge
 ```
 
 Expect: `check-version` says the source version is `1.0.0-beta.18`, one prerelease increment ahead of `v1.0.0-beta.17`, and safe to release. `<Version>1.0.0-beta.18</Version>`. `releases.md` headings appear in order beta.18, beta.17, and the beta.18 body is the TWA0053 and TWA0054 text. The dev CLI props file and `AnalyzerReleases.Unshipped.md` have an empty diff.
+
+### Review
+
+- Rounds: 1. Effort 1, roster `general`.
+- Final counts: bug 0, suggestion 0, nit 0 (0 open, 0 fixed, 0 wontfix).
+- Disposition: **clean**. The restatement matches the task and nothing was misread.
+- Paths: `review/review-framework.md`, `review/round-1/general.md`, `review/round-1/merged.md`, `review/disposition.md`.
