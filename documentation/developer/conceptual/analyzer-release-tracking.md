@@ -71,13 +71,14 @@ AnalyzerReleases.Unshipped.md:
 ### New Rules
 Rule ID | Category | Severity | Notes
 --------|----------|----------|-------
-TW0001 | Naming | Info | FileNameRuleAnalyzer, disabled by default
-TW0007 | Usage | Warning | GlobalUsingsRuleAnalyzer, disabled by default
+TW0001 | Naming | Info | FileNameRuleAnalyzer, enabled by default
+TW0007 | Usage | Warning | GlobalUsingsRuleAnalyzer, enabled by default
 TWA0004 | Documentation | Warning | PurposeRegionAnalyzer, enabled by default
-TWA0023 | Naming | Warning | TypeStemIdentifierAnalyzer, disabled by default
+TWA0023 | Naming | Warning | TypeStemIdentifierAnalyzer, enabled by default
 TWA0038 | Maintainability | Warning | FileLengthAnalyzer, enabled by default
-TWA0053 | Documentation | Warning | CommentRegionAnalyzer, disabled by default
-TWA0054 | Documentation | Warning | CommentRegionAnalyzer, disabled by default
+TWA0053 | Documentation | Warning | CommentRegionAnalyzer, enabled by default
+TWA0054 | Documentation | Warning | CommentRegionAnalyzer, enabled by default
+TWA0055 | Usage | Warning | OverrideCallsBaseAnalyzer, enabled by default
 
 AnalyzerReleases.Shipped.md:
 ## Release 1.0

@@ -1,0 +1,61 @@
+# OverrideCallsBaseAnalyzer (TWA0055)
+
+## Overview
+
+An override of a virtual method calls the method it overrides. The base may be empty and gain behavior later. The check does not read the base body.
+
+The rule is on by default.
+
+## Rule Details
+
+- **Rule ID**: TWA0055
+- **Category**: Usage
+- **Default Severity**: Warning (enabled)
+- **Message**: '{0}' does not call base '{1}.{0}'
+
+The diagnostic is on the method name. The message names the method and the base type.
+
+## Reported
+
+An `override` whose overridden method is virtual and not abstract, whose return type is `void`, `Task`, or `ValueTask`, and whose body has no `base.Method(...)` that binds to that method.
+
+`await base.M()`, `return base.M()`, an expression-bodied `=> base.M()`, and a call inside a branch all count. A call inside a lambda, an anonymous method, or a local function does not. The rule does not require the call on every path.
+
+## Not reported
+
+- An override of an abstract method
+- A return type other than `void`, `Task`, or `ValueTask` (`string`, `bool`, `Task<T>`, `ValueTask<T>`)
+- A member declared on `System.Object`
+- Property, indexer, and event overrides
+- Generated code
+
+## Opt out
+
+One method, with a non-empty reason. The generator emits `OmitsBaseCallAttribute` in namespace `TimeWarp.SourceGenerators`:
+
+```csharp
+using TimeWarp.SourceGenerators;
+
+[OmitsBaseCall("base stays empty")]
+public override void Save()
+{
+}
+```
+
+An empty or whitespace reason still reports.
+
+A list of base methods, `Namespace.Type.Method`, separated by `;` or `,`. Nested types use dots. A generic type uses its name without arity (`Sample.Box.Reset` for `Box<T>.Reset`). A `global::` prefix is ignored. Overloads of one name are exempt together.
+
+```ini
+dotnet_diagnostic.TWA0055.exempt_methods = Sample.BaseWidget.Save;Sample.Box.Reset
+```
+
+The whole rule:
+
+```ini
+dotnet_diagnostic.TWA0055.severity = none
+```
+
+## Code fix
+
+Inserts `base.M(args);` as the first statement and passes the override's parameters in order, keeping `ref`, `out`, `in`, and `ref readonly`. An `async` override that does not return `void` gets `await base.M(args);`. An `async void` override inserts the call without `await`. An expression-bodied member becomes a block. A non-async `Task` or `ValueTask` expression becomes a `return` of the original expression.

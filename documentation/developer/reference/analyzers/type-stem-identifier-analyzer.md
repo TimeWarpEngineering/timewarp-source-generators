@@ -4,7 +4,7 @@
 
 For a named type that already names the role, the identifier is the type name. Interfaces drop a leading `I` when the second character is uppercase. Two instances keep the type as the head (`CatalogHttpClient`, `BillingHttpClient`). Casing does not matter: `HttpClient` and `httpClient` both pass.
 
-This rule moved from `TimeWarp.Architecture.Analyzers`. The id is still **TWA0023**. It ships disabled.
+This rule moved from `TimeWarp.Architecture.Analyzers`. The id is still **TWA0023**. It is on by default.
 
 The opt-out attribute stays in `TimeWarp.Architecture.Attributes`. The analyzer matches the simple name `TypeStemIdentifierAttribute` and requires a non-empty reason. It does not reference that package.
 
@@ -12,7 +12,7 @@ The opt-out attribute stays in `TimeWarp.Architecture.Attributes`. The analyzer 
 
 - **Rule ID**: TWA0023
 - **Category**: Naming
-- **Default Severity**: Warning (disabled)
+- **Default Severity**: Warning (enabled)
 - **Message**: Identifier '{0}' must end with type stem '{1}' (the type name already names the role; qualify with a prefix if there are two of this type)
 
 ```ini

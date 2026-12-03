@@ -2,7 +2,7 @@
 
 ## Overview
 
-A comment belongs in `#region Purpose`, `#region Design`, or `#region Open Questions`. Inside those regions the comment does not carry a task number or a dating phrase. Both rules ship disabled. A consuming repo sets the severity, and a folder section is enough.
+A comment belongs in `#region Purpose`, `#region Design`, or `#region Open Questions`. Inside those regions the comment does not carry a task number or a dating phrase. Both rules are on by default. A repo sets the severity to `none`, and a folder section is enough.
 
 ## TWA0053
 
@@ -10,7 +10,7 @@ Reports a `//` comment, a `/* */` comment, and an XML doc comment (`///` or `/**
 
 - **Rule ID**: TWA0053
 - **Category**: Documentation
-- **Default Severity**: Warning (disabled)
+- **Default Severity**: Warning (enabled)
 - **Message**: Comment is outside a Purpose, Design, or Open Questions region; why and constraints go in Design, history is git, and a restatement of the code is deleted
 
 ```ini
@@ -29,7 +29,7 @@ Reports a dating phrase or a task number inside the three regions. A comment out
 
 - **Rule ID**: TWA0054
 - **Category**: Documentation
-- **Default Severity**: Warning (disabled)
+- **Default Severity**: Warning (enabled)
 - **Message**: Dated text '{0}'; history is git
 
 The phrases match ganda `source-comments`, case-insensitive: `since`, `until`, `before`, `from`, and `as of`, each followed by `YYYY-MM-DD` or an id; `from <id> until <id>` as one match; a parenthesized date or id. An id is three or more digits, optionally plus `-` and three more digits. A bare number, a one- or two-digit number, a version, and `since_745` do not match. `(YYYY-MM-DD, author)` does not match. A parenthesized size such as `(256)` inside a comment does match.

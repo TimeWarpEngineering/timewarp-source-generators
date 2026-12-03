@@ -10,8 +10,8 @@ internal static class TypeStemIdentifierNamingAnalyzerTests
 {
   public static readonly (string Name, Func<Task> Body)[] Cases =
   [
-    ("descriptor is warning and off by default", Descriptor_Should_BeWarningDisabledByDefault),
-    ("disabled by default does not warn", DisabledByDefault_Should_NotReport),
+    ("descriptor is warning and on by default", Descriptor_Should_BeWarningEnabledByDefault),
+    ("enabled by default warns", EnabledByDefault_Should_Report),
     ("field named as type is clean", FieldNamedAsType_Should_BeClean),
     ("parameter named as type is clean", ParameterNamedAsType_Should_BeClean),
     ("local named as type is clean", LocalNamedAsType_Should_BeClean),
@@ -28,17 +28,17 @@ internal static class TypeStemIdentifierNamingAnalyzerTests
     ("IEnumerable of Task is skipped", EnumerableOfTask_Should_BeClean),
   ];
 
-  public static Task Descriptor_Should_BeWarningDisabledByDefault()
+  public static Task Descriptor_Should_BeWarningEnabledByDefault()
   {
     DiagnosticDescriptor descriptor = new TypeStemIdentifierAnalyzer().SupportedDiagnostics[0];
     Expect.Equal(TypeStemIdentifierAnalyzer.DiagnosticId, descriptor.Id, "Id stays TWA0023.");
-    Expect.True(!descriptor.IsEnabledByDefault, "TWA0023 ships off.");
+    Expect.True(descriptor.IsEnabledByDefault, "TWA0023 ships on.");
     Expect.Equal(DiagnosticSeverity.Warning, descriptor.DefaultSeverity, "Default severity is warning.");
     Expect.Equal("Naming", descriptor.Category, "Category stays Naming.");
     return Task.CompletedTask;
   }
 
-  public static async Task DisabledByDefault_Should_NotReport()
+  public static async Task EnabledByDefault_Should_Report()
   {
     const string source =
       """
@@ -58,7 +58,7 @@ internal static class TypeStemIdentifierNamingAnalyzerTests
       new TypeStemIdentifierAnalyzer(),
       [("TypeStemIdentifierAttribute.cs", AttributeStub), ("Feature.cs", source)]
     );
-    Expect.Equal(0, diagnostics.Length, "Off-by-default means a mismatch is silent until enabled.");
+    Expect.Equal(1, diagnostics.Length, "On by default reports a mismatch with no editorconfig entry.");
   }
 
   public static Task FieldNamedAsType_Should_BeClean() => Clean(

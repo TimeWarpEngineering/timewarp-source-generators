@@ -9,19 +9,19 @@ This guide walks you through configuring the **TW0001** file name analyzer to en
 - TimeWarp.SourceGenerators package referenced in your project
 - An `.editorconfig` file in your project root
 
-## Step 1: Enable the Analyzer
+## Step 1: Opt out, or raise the severity
 
-Add the following to your `.editorconfig`:
+The rule is on by default at Info. Add the following to `.editorconfig` to turn it off or raise it:
 
 ```ini
 [*.cs]
-dotnet_diagnostic.TW0001.severity = warning
+dotnet_diagnostic.TW0001.severity = none
 ```
 
 Severity options:
-- `none` - Disabled (default)
-- `suggestion` - Shows as info in IDE
-- `warning` - Shows as warning
+- `none` - Off
+- `suggestion` - Shows as a suggestion in the IDE
+- `warning` - Shows as a warning
 - `error` - Fails the build
 
 ## Step 2: Configure Exceptions

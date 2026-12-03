@@ -22,7 +22,7 @@
 // parameters: analyze the parameter; skip the synthesized property (IsImplicitlyDeclared or
 // declaring syntax is ParameterSyntax) so we do not double-report.
 //
-// Catch and lambda parameters are in — noise is why the rule ships isEnabledByDefault: false.
+// Catch and lambda parameters are in. The rule is on by default; a repo sets severity none to opt out.
 // Razor @code is out of v1 (GeneratedCodeAnalysisFlags.None). TWA0009 and TWA0021,
 // which make the same choice, live in TimeWarp.Architecture.Analyzers.
 // Locals/foreach have no AttributeTargets.Local; their hatch is #pragma or editorconfig.
@@ -66,7 +66,7 @@ public sealed class TypeStemIdentifierAnalyzer : DiagnosticAnalyzer
       messageFormat: "Identifier '{0}' must end with type stem '{1}' (the type name already names the role; qualify with a prefix if there are two of this type)",
       category: "Naming",
       DiagnosticSeverity.Warning,
-      isEnabledByDefault: false,
+      isEnabledByDefault: true,
       description: "For a named type that already names the role, the identifier is the type name (interfaces drop a leading I). Qualify with a prefix and keep the type as the head when there are two of the same type."
     );
 

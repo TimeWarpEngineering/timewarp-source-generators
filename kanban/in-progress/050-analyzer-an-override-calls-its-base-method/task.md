@@ -1,5 +1,13 @@
 # Analyzer: an override calls its base method
 
+## Goal (implementer restatement)
+
+Ship `TWA0055` as a warning that is on by default. It flags an `override` of a virtual, non-abstract method when the return type is `void`, `Task`, or `ValueTask` (not `Task<T>` or `ValueTask<T>`) and the body never calls that base method. `await base.M()`, `return base.M()`, an expression-bodied `=> base.M()`, and a call inside a branch all count. A call only inside a lambda or a local function does not. The diagnostic is on the method name and names the method and the base type. The check does not read the base body. It does not flag an abstract override, any other return type, a member declared on `System.Object`, a property, indexer, or event override, or generated code.
+
+Two exemptions: a marker attribute with a non-empty reason, and an `.editorconfig` list of fully qualified `Type.Method` names. The attribute is emitted by a generator in this package (simple-name match, same idea as the other marker here). The code fix lives in the code-fix assembly. It inserts `base.M(args);` as the first statement, keeps `ref`, `out`, and `in`, uses `await` when the override is `async` and the base call is awaitable, and turns an expression body into a block.
+
+`TW0001`, `TW0007`, `TWA0023`, `TWA0053`, and `TWA0054` turn on by default and keep their severities. Any other descriptor that is off turns on too. This repo removes the `TW0001` and `TW0007` `severity = none` lines, or keeps a line only with a comment that says why. Docs, release notes, and `AnalyzerReleases.Unshipped.md` say rules are on by default and show `dotnet_diagnostic.<id>.severity = none` as the opt-out. Tests cover the shapes above, and the code-fix tests compare exact output. This repo still builds with the rules on.
+
 ## Description
 
 An override that does not call its base method is a latent defect. The base may be empty
@@ -97,22 +105,46 @@ turned one of them on in two repos. An opt-in rule is a rule nobody runs.
 
 ## Checklist
 
-- [ ] `TWA0055` analyzer, on by default
-- [ ] Marker attribute with a required reason
-- [ ] `.editorconfig` exemption list
-- [ ] Code fix
-- [ ] Table-driven analyzer and code-fix tests
-- [ ] The five off-by-default diagnostics are on by default; any other found is too
-- [ ] This repo's `.editorconfig` opt-outs removed or explained
-- [ ] "Opt-in by default" principle replaced in the docs
-- [ ] Docs, release notes, `AnalyzerReleases.Unshipped.md`
+- [x] `TWA0055` analyzer, on by default
+- [x] Marker attribute with a required reason
+- [x] `.editorconfig` exemption list
+- [x] Code fix
+- [x] Table-driven analyzer and code-fix tests
+- [x] The five off-by-default diagnostics are on by default; any other found is too
+- [x] This repo's `.editorconfig` opt-outs removed or explained
+- [x] "Opt-in by default" principle replaced in the docs
+- [x] Docs, release notes, `AnalyzerReleases.Unshipped.md`
 
 ## Session
 
 - Created: 2a4600b5-ab2f-416e-8566-7df290e0c8c2 (2026-12-04)
+- Implemented TWA0055, `OmitsBaseCallAttribute`, the code fix, and the default-on flip. The test console dropped the XML docs TWA0053 would flag and renamed locals to the type stem so TWA0023 passes with the rules on. The root `.editorconfig` no longer sets TW0001 or TW0007 to `none`; the excluded-files and filename keys stay, with a comment that the rules are on.
+- `ganda repo audit --fix` dropped the TW0001 and TW0007 counts from `.timewarp/suppression-baseline.json` after those opt-outs were removed, and wrote the local gitignored `.vscode/settings.json` for the window-icon check.
+
+## Results
+
+TWA0055 warns when an override of a virtual void, Task, or ValueTask method never calls its base method, and a code fix inserts that call. `OmitsBaseCallAttribute`, emitted by this package, and `dotnet_diagnostic.TWA0055.exempt_methods` are the opt-outs. TW0001, TW0007, TWA0023, TWA0053, and TWA0054 now ship enabled by default at their existing severities; no other descriptor was off. A repo opts out with `dotnet_diagnostic.<id>.severity = none`. The package version is 1.0.0-beta.19.
+
+### How to validate
+
+Smoke: build the solution, run the analyzer-tests console, and run the test console that references these analyzers.
+
+Expect: the build has 0 warnings. The analyzer tests report 95 passed, including the TWA0055 table and the exact code-fix output. The test console prints the four fixture lines, and that build reports no TW0001, TW0007, TWA0023, TWA0053, TWA0054, or TWA0055 diagnostics. `ganda repo audit` reports 42 passed.
+
+The analyzer tests are a console project, not Jaribu runfiles (no `#if !JARIBU_MULTI`). CI runs that project. One `dotnet run --project tests/timewarp-source-generators-analyzer-tests -c Release` covers the files below. Result: Passed 95, Failed 0.
+
+- `tests/timewarp-source-generators-analyzer-tests/override-calls-base-analyzer-tests.cs` — PASS (descriptor is warning and on by default; shapes match the table)
+- `tests/timewarp-source-generators-analyzer-tests/override-calls-base-code-fix-tests.cs` — PASS (shapes match exact output)
+- `tests/timewarp-source-generators-analyzer-tests/global-usings-rule-analyzer-tests.cs` — PASS (enabled by default warns)
+- `tests/timewarp-source-generators-analyzer-tests/type-stem-identifier-naming-analyzer-tests.cs` — PASS (descriptor is warning and on by default)
+- `tests/timewarp-source-generators-analyzer-tests/comment-region-analyzer-tests.cs` — PASS (descriptors are warnings and on; enabled by default warns)
+- `./bin/dev build` — pass, 0 warnings, 0 errors. That build compiles `tests/timewarp-source-generators-test-console`, which references the analyzers.
+- `dotnet run --project tests/timewarp-source-generators-test-console --no-build -c Release` — exit 0; printed the kebab, close-modal, fetch-weather, and PascalCase lines.
+- `ganda repo audit` — pass, 42 passed, 0 failed, 0 warnings. The run before `--fix` failed because the suppression baseline still counted the removed TW0001 and TW0007 opt-outs.
 
 ## Notes
 
+- Attribute: `OmitsBaseCallAttribute(string reason)`, emitted by `OmitsBaseCallAttributeGenerator` into namespace `TimeWarp.SourceGenerators` as `internal`. The analyzer matches that simple name. `.editorconfig` key `dotnet_diagnostic.TWA0055.exempt_methods` is a `;` or `,` list of `Namespace.Type.Method`. Nested types use dots. Generic types use the name without arity (`Sample.Box.Reset` for `Box<T>.Reset`). A `global::` prefix is ignored. Overloads of one name are exempt together. An async void override's fix inserts `base.M(args);` without `await`, because the base returns void.
 - Steven 2026-12-04, from a post by Peter Morris about an agent that skipped `base` on an
   override "because it's empty": "could we write an analyzer to catch these?" and "if we
   don't have it on by default, we'll never opt in and we'll forget about it."

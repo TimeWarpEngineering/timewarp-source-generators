@@ -8,7 +8,7 @@ The FileNameRuleAnalyzer enforces kebab-case naming conventions for C# source fi
 
 - **Rule ID**: TW0001
 - **Category**: Naming
-- **Default Severity**: Info (disabled by default)
+- **Default Severity**: Info (enabled)
 - **Message**: File '{0}' should use kebab-case naming convention (e.g., 'my-file.cs' or 'my-type.my-partial.cs')
 
 > **Diagnostic ID (SSOT):** This rule is **TW0001** from TimeWarp.SourceGenerators. It is **not** a TimeWarp Architecture analyzer (`TWA*`). Do **not** enable or suppress it with `TWA001` / `dotnet_diagnostic.TWA001.*` — use `dotnet_diagnostic.TW0001.*` and `#pragma warning disable TW0001`.
@@ -51,18 +51,17 @@ Pattern (conceptual):
 
 ## Configuration
 
-### Enabling the Analyzer
+### Opt out
 
-The analyzer is disabled by default to avoid breaking existing projects. To enable it, add to your `.editorconfig`:
+The rule is on by default at Info. Raise it, or turn it off, in `.editorconfig`:
 
 ```ini
-# Enable with warning severity
-dotnet_diagnostic.TW0001.severity = warning
+dotnet_diagnostic.TW0001.severity = none
 
 # Or as an error to fail builds
 dotnet_diagnostic.TW0001.severity = error
 
-# Or as a suggestion for gentle nudging
+# Or as a suggestion
 dotnet_diagnostic.TW0001.severity = suggestion
 ```
 
@@ -103,8 +102,8 @@ In your root `.editorconfig`:
 
 ```ini
 [*.cs]
-# Enable kebab-case file naming for all C# files
-dotnet_diagnostic.TW0001.severity = warning
+# Kebab-case file names are on by default. Opt out:
+dotnet_diagnostic.TW0001.severity = none
 
 # But allow exceptions for specific patterns
 dotnet_diagnostic.TW0001.excluded_files = *.g.cs;*.Generated.cs;*.designer.cs;Program.cs;Startup.cs;GlobalUsings.cs;AssemblyInfo.cs

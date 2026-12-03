@@ -2,8 +2,6 @@
   "files": {
     ".editorconfig": {
       "CS1591": 1,
-      "TW0001": 1,
-      "TW0007": 1,
       "ca1308": 1
     },
     ".githooks/post-checkout.cs": {

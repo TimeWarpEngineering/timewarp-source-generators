@@ -1,5 +1,26 @@
 # Release Notes
 
+## 1.0.0-beta.19
+
+TWA0055 reports an override of a virtual `void`, `Task`, or `ValueTask` method that does not call the base method. Warning, on by default. The code fix inserts the base call as the first statement. Opt out of one method with `[OmitsBaseCall("reason")]` (the package generator emits the attribute) or list base methods in `dotnet_diagnostic.TWA0055.exempt_methods`.
+
+A package bump also turns these rules on. Severities are unchanged. Opt out in `.editorconfig`:
+
+- **TW0001** file names, Info
+- **TW0007** global usings, Warning
+- **TWA0023** type-stem identifiers, Warning
+- **TWA0053** comments outside Purpose, Design, and Open Questions, Warning
+- **TWA0054** dating inside those regions, Warning
+
+```ini
+dotnet_diagnostic.TW0001.severity = none
+dotnet_diagnostic.TW0007.severity = none
+dotnet_diagnostic.TWA0023.severity = none
+dotnet_diagnostic.TWA0053.severity = none
+dotnet_diagnostic.TWA0054.severity = none
+dotnet_diagnostic.TWA0055.severity = none
+```
+
 ## 1.0.0-beta.18
 
 TWA0053 and TWA0054, both warnings and both off by default (task 048). A repo turns them on in `.editorconfig`, including a folder section.

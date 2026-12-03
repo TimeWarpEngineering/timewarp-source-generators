@@ -3,7 +3,7 @@
 #endregion
 
 #region Design
-// Snippets enable both ids through SpecificDiagnosticOptions except the default-off case.
+// Snippets enable both ids through SpecificDiagnosticOptions except the on-by-default case.
 // Per-folder uses SyntaxTreeOptionsProvider, the compiler's folder .editorconfig severity map.
 // The pragma case concatenates the directive so this file holds no suppression line.
 #endregion
@@ -14,8 +14,8 @@ internal static class CommentRegionAnalyzerTests
 {
   public static readonly (string Name, Func<Task> Body)[] Cases =
   [
-    ("descriptors are warnings and off", Descriptors_Should_BeWarningsDisabledByDefault),
-    ("disabled by default does not warn", DisabledByDefault_Should_NotReport),
+    ("descriptors are warnings and on", Descriptors_Should_BeWarningsEnabledByDefault),
+    ("enabled by default warns", EnabledByDefault_Should_Report),
     ("line block and xml doc comments warn", LineBlockAndDocComments_Should_ReportOutsideRegions),
     ("comments inside the three regions are clean", CommentsInsideTheThreeRegions_Should_BeClean),
     ("nested region keeps the outer context", NestedRegion_Should_KeepTheOuterContextRegion),
@@ -38,7 +38,7 @@ internal static class CommentRegionAnalyzerTests
     CommentRegionAnalyzer.DatedCommentDiagnosticId
   ];
 
-  public static Task Descriptors_Should_BeWarningsDisabledByDefault()
+  public static Task Descriptors_Should_BeWarningsEnabledByDefault()
   {
     ImmutableArray<DiagnosticDescriptor> descriptors = new CommentRegionAnalyzer().SupportedDiagnostics;
     Expect.Equal(2, descriptors.Length, "Two rules.");
@@ -47,7 +47,7 @@ internal static class CommentRegionAnalyzerTests
     return Task.CompletedTask;
   }
 
-  public static async Task DisabledByDefault_Should_NotReport()
+  public static async Task EnabledByDefault_Should_Report()
   {
     const string source =
       """
@@ -58,7 +58,7 @@ internal static class CommentRegionAnalyzerTests
       new CommentRegionAnalyzer(),
       source,
       "/src/widget.cs");
-    Expect.Equal(0, diagnostics.Length, "Both rules ship off.");
+    Expect.Equal(1, diagnostics.Length, "TWA0053 reports with no editorconfig entry.");
   }
 
   public static async Task LineBlockAndDocComments_Should_ReportOutsideRegions()
@@ -358,7 +358,7 @@ internal static class CommentRegionAnalyzerTests
   private static void ExpectDescriptor(DiagnosticDescriptor descriptor, string id)
   {
     Expect.Equal(id, descriptor.Id, "Id.");
-    Expect.True(!descriptor.IsEnabledByDefault, $"{id} ships off.");
+    Expect.True(descriptor.IsEnabledByDefault, $"{id} ships on.");
     Expect.Equal(DiagnosticSeverity.Warning, descriptor.DefaultSeverity, $"{id} is a warning.");
     Expect.Equal("Documentation", descriptor.Category, $"{id} is Documentation.");
   }

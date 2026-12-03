@@ -12,7 +12,7 @@ public class FileNameRuleAnalyzer : IIncrementalGenerator
     "File '{0}' should use kebab-case naming convention (e.g., 'my-file.cs' or 'my-type.my-partial.cs')",
     Category,
     DiagnosticSeverity.Info,
-    isEnabledByDefault: false,
+    isEnabledByDefault: true,
     description: "C# file names should use kebab-case format with hyphens separating words, all lowercase. Multi-dot basenames are allowed when every segment is kebab-case (e.g., 'my-type.my-partial.cs')."
   );
 

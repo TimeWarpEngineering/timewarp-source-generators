@@ -9,7 +9,7 @@
 // TimeWarp's namespace-first file-scoped layout.
 // Skip global using, using static, aliases, generated/build-output paths, the configured
 // global-usings file, and editorconfig excluded_files.
-// Default filename is kebab global-usings.cs (configurable). Disabled by default like TW0001.
+// Default filename is kebab global-usings.cs (configurable). On by default; a repo sets severity none to opt out.
 #endregion
 
 namespace TimeWarp.SourceGenerators;
@@ -30,7 +30,7 @@ public class GlobalUsingsRuleAnalyzer : DiagnosticAnalyzer
     "Move '{0}' to '{1}'",
     Category,
     DiagnosticSeverity.Warning,
-    isEnabledByDefault: false,
+    isEnabledByDefault: true,
     description: "File-level using directives should be moved to the project global-usings file as global using directives. Default filename is kebab-case global-usings.cs."
   );
 
