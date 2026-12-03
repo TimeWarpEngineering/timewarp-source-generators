@@ -55,12 +55,34 @@ Add a code fix that inserts the base call as the first statement.
 
 ### On by default
 
-- `isEnabledByDefault: true`. This is a deliberate exception to the repo's opt-in
-  principle: it is a bug-catching rule, and an opt-in rule is one nobody turns on.
-- Before fixing the default, build each org repo that references this package against the
-  new analyzer and count the reports per repo. Record the counts in `## Results`. When the
-  counts show the scope above is too noisy, say so there and stop before merge.
+- `isEnabledByDefault: true`, like every other rule after this task.
 - This repo's own code passes with the rule on.
+
+### Every existing analyzer on by default
+
+Five diagnostics ship `isEnabledByDefault: false`: `TW0001` (file name), `TW0007` (global
+usings), `TWA0023` (type-stem identifier), `TWA0053` and `TWA0054` (comment regions). On
+2026-12-04, of the 27 org repos that reference this package, the root `.editorconfig`
+turned one of them on in two repos. An opt-in rule is a rule nobody runs.
+
+- Set `isEnabledByDefault: true` on all five. Keep each one's severity.
+- Check every other descriptor in the package. Any other one that is off by default goes
+  on too. Name each in `## Results`.
+- A repo opts out in `.editorconfig` with `dotnet_diagnostic.<id>.severity = none`. That is
+  the only opt-out. Each analyzer reference page shows that line.
+- This repo's own `.editorconfig` sets `TW0001` and `TW0007` to `none`. Remove those lines
+  and fix what they report, or keep a line with a comment that says why.
+- Replace the "Opt-in by default" principle in `documentation/developer/overview.md` and
+  `documentation/developer/conceptual/overview.md` with: rules are on by default, and a
+  repo opts out in `.editorconfig`. Update the reference pages, `documentation/overview.md`,
+  `readme.md`, `AnalyzerReleases.Unshipped.md`, and the source comments that say "off by
+  default" or "disabled by default" (the type-stem analyzer's Design region says noise is
+  why it ships off).
+- Update the tests that assert a descriptor is off by default.
+- `documentation/releases.md` says a package bump now turns these rules on, lists the ids,
+  and shows the opt-out line.
+- Do not build the other org repos to count reports and do not edit them. Each repo fixes
+  or opts out when it bumps the package.
 
 ### Docs and tests
 
@@ -80,7 +102,9 @@ Add a code fix that inserts the base call as the first statement.
 - [ ] `.editorconfig` exemption list
 - [ ] Code fix
 - [ ] Table-driven analyzer and code-fix tests
-- [ ] Report counts per org repo in `## Results`
+- [ ] The five off-by-default diagnostics are on by default; any other found is too
+- [ ] This repo's `.editorconfig` opt-outs removed or explained
+- [ ] "Opt-in by default" principle replaced in the docs
 - [ ] Docs, release notes, `AnalyzerReleases.Unshipped.md`
 
 ## Session
@@ -92,6 +116,8 @@ Add a code fix that inserts the base call as the first statement.
 - Steven 2026-12-04, from a post by Peter Morris about an agent that skipped `base` on an
   override "because it's empty": "could we write an analyzer to catch these?" and "if we
   don't have it on by default, we'll never opt in and we'll forget about it."
+- Steven 2026-12-04, on the existing off-by-default rules: "just turn them on by default and
+  repo can opt out in editorconfig add that to 050".
 - .NET's CA2215 covers `Dispose` only.
 - Known limit, accepted for the first version: the rule checks that a base call exists, not
   that every path reaches it.
