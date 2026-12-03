@@ -120,6 +120,7 @@ turned one of them on in two repos. An opt-in rule is a rule nobody runs.
 - Created: 2a4600b5-ab2f-416e-8566-7df290e0c8c2 (2026-12-04)
 - Implemented TWA0055, `OmitsBaseCallAttribute`, the code fix, and the default-on flip. The test console dropped the XML docs TWA0053 would flag and renamed locals to the type stem so TWA0023 passes with the rules on. The root `.editorconfig` no longer sets TW0001 or TW0007 to `none`; the excluded-files and filename keys stay, with a comment that the rules are on.
 - `ganda repo audit --fix` dropped the TW0001 and TW0007 counts from `.timewarp/suppression-baseline.json` after those opt-outs were removed, and wrote the local gitignored `.vscode/settings.json` for the window-icon check.
+- The commit hook then refused attestation because `TimeWarp.Terminal` 2.0.0-beta.4 was behind 2.0.0-beta.5. The central pin moved to 2.0.0-beta.5. `dotnet run --file tools/dev-cli/dev.cs -- self-install` and the partial-property spike both built.
 
 ## Results
 
@@ -140,7 +141,7 @@ The analyzer tests are a console project, not Jaribu runfiles (no `#if !JARIBU_M
 - `tests/timewarp-source-generators-analyzer-tests/comment-region-analyzer-tests.cs` — PASS (descriptors are warnings and on; enabled by default warns)
 - `./bin/dev build` — pass, 0 warnings, 0 errors. That build compiles `tests/timewarp-source-generators-test-console`, which references the analyzers.
 - `dotnet run --project tests/timewarp-source-generators-test-console --no-build -c Release` — exit 0; printed the kebab, close-modal, fetch-weather, and PascalCase lines.
-- `ganda repo audit` — pass, 42 passed, 0 failed, 0 warnings. The run before `--fix` failed because the suppression baseline still counted the removed TW0001 and TW0007 opt-outs.
+- `ganda repo audit` — pass, 42 passed, 0 failed, 0 warnings, after the Terminal pin move. The run before `--fix` failed because the suppression baseline still counted the removed TW0001 and TW0007 opt-outs. The first commit's attest then failed on `package-pin-currency` until `Directory.Packages.props` pinned `TimeWarp.Terminal` 2.0.0-beta.5.
 
 ## Notes
 

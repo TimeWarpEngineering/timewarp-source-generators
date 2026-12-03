@@ -23,6 +23,6 @@
     <PackageVersion Include="TimeWarp.Nuru.DevCli" Version="4.0.0-beta.19" />
     <PackageVersion Include="TimeWarp.Amuru" Version="3.0.0-beta.12" />
     <PackageVersion Include="TimeWarp.Amuru.Tools" Version="3.0.0-beta.12" />
-    <PackageVersion Include="TimeWarp.Terminal" Version="2.0.0-beta.4" />
+    <PackageVersion Include="TimeWarp.Terminal" Version="2.0.0-beta.5" />
   </ItemGroup>
 </Project>
