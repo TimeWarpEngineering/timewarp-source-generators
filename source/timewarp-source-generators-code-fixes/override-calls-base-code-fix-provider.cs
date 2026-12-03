@@ -7,10 +7,12 @@
 // The edit is a text change on the method only, so fix-all can merge several methods.
 // An async override awaits the base call when the method does not return void. An async void
 // override inserts the call without await, because the base returns void. A non-async Task
-// or ValueTask override gets no fix: a bare call would discard the task. Verbatim names keep
-// the @ from Identifier.Text. ref, out, in, and ref readonly stay on the arguments. The call
-// is the first statement. A single-line block is re-emitted at a two-space indent; trivia
-// inside that one line is not kept, so fix-all stays a per-method text change.
+// or ValueTask override gets no fix: a bare call would discard the task. When the async body
+// already discards base.M, that call gains await and no second call is inserted. The match is
+// the override's identifier and parameter count. Verbatim names keep the @ from Identifier.Text.
+// ref, out, in, and ref readonly stay on the arguments. The inserted call is the first statement
+// when the body has no discarded base call. A single-line block is re-emitted at a two-space
+// indent; trivia inside that one line is not kept, so fix-all stays a per-method text change.
 #endregion
 
 namespace TimeWarp.SourceGenerators;
@@ -18,6 +20,7 @@ namespace TimeWarp.SourceGenerators;
 /// <summary>
 /// Inserts <c>base.M(args);</c> as the first statement of a void or async override TWA0055 reported.
 /// A non-async <c>Task</c> or <c>ValueTask</c> override is left unchanged.
+/// An async override that already discards <c>base.M(...)</c> awaits that call and inserts nothing else.
 /// </summary>
 [ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(OverrideCallsBaseCodeFixProvider))]
 [Shared]
@@ -95,7 +98,13 @@ public sealed class OverrideCallsBaseCodeFixProvider : CodeFixProvider
       && predefined.Keyword.IsKind(SyntaxKind.VoidKeyword);
     if (!isAsync && !returnsVoid) return document;
 
-    string invocation = Invocation(method, isAsync && !returnsVoid);
+    bool awaitCall = isAsync && !returnsVoid;
+    if (awaitCall && TryAwaitDiscardedCalls(method, out TextChange[] edits))
+    {
+      return document.WithText(text.WithChanges(edits));
+    }
+
+    string invocation = Invocation(method, awaitCall);
     TextChange change = method.Body is BlockSyntax body
       ? BlockChange(whole, method, body, invocation, endOfLine)
       : ExpressionChange(whole, method, invocation, endOfLine);
@@ -125,6 +134,54 @@ public sealed class OverrideCallsBaseCodeFixProvider : CodeFixProvider
       : isIn ? "in "
       : "";
     return prefix + parameter.Identifier.Text;
+  }
+
+  private static bool TryAwaitDiscardedCalls(MethodDeclarationSyntax method, out TextChange[] edits)
+  {
+    string methodName = method.Identifier.Text;
+    int parameterCount = method.ParameterList.Parameters.Count;
+    List<TextChange> changes = [];
+    if (method.Body is BlockSyntax body)
+    {
+      foreach (ExpressionStatementSyntax statement in body.DescendantNodes(DescendIntoBody).OfType<ExpressionStatementSyntax>())
+      {
+        if (!IsDiscardedBaseCall(statement.Expression, methodName, parameterCount)) continue;
+        changes.Add(new TextChange(new TextSpan(statement.Expression.SpanStart, 0), "await "));
+      }
+    }
+    else if (method.ExpressionBody is ArrowExpressionClauseSyntax arrow
+             && IsDiscardedBaseCall(arrow.Expression, methodName, parameterCount))
+    {
+      changes.Add(new TextChange(new TextSpan(arrow.Expression.SpanStart, 0), "await "));
+    }
+
+    if (changes.Count == 0)
+    {
+      edits = [];
+      return false;
+    }
+
+    changes.Sort(static (left, right) => left.Span.Start.CompareTo(right.Span.Start));
+    edits = [.. changes];
+    return true;
+  }
+
+  private static bool DescendIntoBody(SyntaxNode node) =>
+    node is not AnonymousFunctionExpressionSyntax and not LocalFunctionStatementSyntax;
+
+  private static bool IsDiscardedBaseCall(ExpressionSyntax expression, string methodName, int parameterCount)
+  {
+    ExpressionSyntax current = expression;
+    while (current is ParenthesizedExpressionSyntax parenthesized)
+    {
+      current = parenthesized.Expression;
+    }
+
+    if (current is not InvocationExpressionSyntax invocation) return false;
+    if (invocation.ArgumentList.Arguments.Count != parameterCount) return false;
+
+    return invocation.Expression is MemberAccessExpressionSyntax { Expression: BaseExpressionSyntax } access
+      && access.Name.Identifier.Text == methodName;
   }
 
   private static TextChange BlockChange(

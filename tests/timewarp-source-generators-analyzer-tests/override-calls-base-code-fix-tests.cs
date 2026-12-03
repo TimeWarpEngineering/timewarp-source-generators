@@ -99,6 +99,86 @@ internal static class OverrideCallsBaseCodeFixTests
         }
       """),
     (
+      "async block with a bare call",
+      """
+        public override async System.Threading.Tasks.Task SaveAsync()
+        {
+          base.SaveAsync();
+        }
+      """,
+      """
+        public override async System.Threading.Tasks.Task SaveAsync()
+        {
+          await base.SaveAsync();
+        }
+      """),
+    (
+      "async bare call beside other work",
+      """
+        public override async System.Threading.Tasks.Task SaveAsync()
+        {
+          await WriteAsync();
+          base.SaveAsync();
+        }
+      """,
+      """
+        public override async System.Threading.Tasks.Task SaveAsync()
+        {
+          await WriteAsync();
+          await base.SaveAsync();
+        }
+      """),
+    (
+      "async bare call in a branch",
+      """
+        public override async System.Threading.Tasks.Task SaveAsync()
+        {
+          if (true)
+          {
+            base.SaveAsync();
+          }
+        }
+      """,
+      """
+        public override async System.Threading.Tasks.Task SaveAsync()
+        {
+          if (true)
+          {
+            await base.SaveAsync();
+          }
+        }
+      """),
+    (
+      "parenthesized async bare call",
+      """
+        public override async System.Threading.Tasks.Task SaveAsync()
+        {
+          (base.SaveAsync());
+        }
+      """,
+      """
+        public override async System.Threading.Tasks.Task SaveAsync()
+        {
+          await (base.SaveAsync());
+        }
+      """),
+    (
+      "async expression body discards the base task",
+      """
+        public override async System.Threading.Tasks.Task SaveAsync() => base.SaveAsync();
+      """,
+      """
+        public override async System.Threading.Tasks.Task SaveAsync() => await base.SaveAsync();
+      """),
+    (
+      "parenthesized async expression body discards the base task",
+      """
+        public override async System.Threading.Tasks.Task SaveAsync() => (base.SaveAsync());
+      """,
+      """
+        public override async System.Threading.Tasks.Task SaveAsync() => await (base.SaveAsync());
+      """),
+    (
       "verbatim identifier",
       """
         public override void @event(int @class)
@@ -183,6 +263,11 @@ internal static class OverrideCallsBaseCodeFixTests
         string expected = Wrap(after);
         string updated = await ApplyAsync(source);
         Expect.Equal(expected, updated, name);
+        ImmutableArray<Diagnostic> remaining = await AnalyzerTestDriver.AnalyzeAsync(
+          new OverrideCallsBaseAnalyzer(),
+          updated,
+          "/src/widget.cs");
+        Expect.Equal(0, remaining.Length, name + " clears TWA0055.");
       }
       catch (Exception exception)
       {

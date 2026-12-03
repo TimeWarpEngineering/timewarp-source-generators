@@ -8,8 +8,9 @@
 // inside a lambda, anonymous method, or local function does not. The rule does not require
 // the call on every path.
 // Return types are void, Task, and ValueTask. Task<T> and ValueTask<T> are replacements.
-// A Task or ValueTask invocation counts unless it is a bare call statement, parentheses
-// included. await, return, and an expression body count. A discard assignment still counts.
+// A Task or ValueTask invocation counts unless it is discarded: a bare call statement,
+// parentheses included, or an async expression body that is only that call. await,
+// return, a non-async expression body, and a discard assignment count.
 // Abstract overrides, System.Object members, and generated trees are out. Destructors are
 // not registered: Finalize is declared on System.Object. Property, indexer, and event
 // accessors are not method declarations, so they are out.
@@ -42,7 +43,7 @@ public sealed class OverrideCallsBaseAnalyzer : DiagnosticAnalyzer
       category: "Usage",
       DiagnosticSeverity.Warning,
       isEnabledByDefault: true,
-      description: "An override of a virtual void, Task, or ValueTask method calls the method it overrides. A bare Task or ValueTask call does not count. A call inside a lambda or local function does not count. Opt out with OmitsBaseCallAttribute or dotnet_diagnostic.TWA0055.exempt_methods."
+      description: "An override of a virtual void, Task, or ValueTask method calls the method it overrides. A bare Task or ValueTask call does not count, and neither does an async expression body that is only that call. A call inside a lambda or local function does not count. Opt out with OmitsBaseCallAttribute or dotnet_diagnostic.TWA0055.exempt_methods."
     );
 
   /// <summary>Diagnostics this analyzer reports.</summary>
@@ -80,7 +81,7 @@ public sealed class OverrideCallsBaseAnalyzer : DiagnosticAnalyzer
     if (!IsTrackedReturn(method.ReturnType)) return;
     if (HasReasonedOptOut(method.GetAttributes())) return;
     if (IsExempt(overridden, context)) return;
-    if (CallsBase(body, overridden, context)) return;
+    if (CallsBase(body, overridden, method.IsAsync, context)) return;
 
     string baseType = overridden.ContainingType.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat);
     context.ReportDiagnostic(Diagnostic.Create(Rule, location, method.Name, baseType));
@@ -165,14 +166,19 @@ public sealed class OverrideCallsBaseAnalyzer : DiagnosticAnalyzer
     return fullType + "." + method.Name;
   }
 
-  private static bool CallsBase(SyntaxNode body, IMethodSymbol overridden, SyntaxNodeAnalysisContext context)
+  private static bool CallsBase(
+    SyntaxNode body,
+    IMethodSymbol overridden,
+    bool methodIsAsync,
+    SyntaxNodeAnalysisContext context)
   {
     IMethodSymbol target = overridden.OriginalDefinition;
     bool bareCallDoesNotCount = RequiresConsumedCall(overridden.ReturnType);
+    bool asyncArrowDiscards = bareCallDoesNotCount && methodIsAsync;
     foreach (InvocationExpressionSyntax invocation in body.DescendantNodes(DescendInto).OfType<InvocationExpressionSyntax>())
     {
       if (!IsBaseAccess(invocation.Expression)) continue;
-      if (bareCallDoesNotCount && IsBareCall(invocation)) continue;
+      if (bareCallDoesNotCount && IsBareCall(invocation, asyncArrowDiscards)) continue;
 
       SymbolInfo info = context.SemanticModel.GetSymbolInfo(invocation, context.CancellationToken);
       if (info.Symbol is IMethodSymbol called
@@ -188,7 +194,7 @@ public sealed class OverrideCallsBaseAnalyzer : DiagnosticAnalyzer
   private static bool RequiresConsumedCall(ITypeSymbol type) =>
     IsTrackedReturn(type) && type.SpecialType != SpecialType.System_Void;
 
-  private static bool IsBareCall(InvocationExpressionSyntax invocation)
+  private static bool IsBareCall(InvocationExpressionSyntax invocation, bool asyncArrowDiscards)
   {
     SyntaxNode current = invocation;
     while (current.Parent is ParenthesizedExpressionSyntax)
@@ -196,7 +202,8 @@ public sealed class OverrideCallsBaseAnalyzer : DiagnosticAnalyzer
       current = current.Parent;
     }
 
-    return current.Parent is ExpressionStatementSyntax;
+    if (current.Parent is ExpressionStatementSyntax) return true;
+    return asyncArrowDiscards && current.Parent is ArrowExpressionClauseSyntax;
   }
 
   private static bool DescendInto(SyntaxNode node) =>

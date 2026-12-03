@@ -145,6 +145,27 @@ internal static class OverrideCallsBaseAnalyzerShapes
         }
       }
       """), ["SaveAsync"], "BaseWidget"),
+    new("async expression body discards the base task", WithBase(
+      """
+      public class Widget : BaseWidget
+      {
+        public override async System.Threading.Tasks.Task SaveAsync() => base.SaveAsync();
+      }
+      """), ["SaveAsync"], "BaseWidget"),
+    new("async expression body awaits the base task", WithBase(
+      """
+      public class Widget : BaseWidget
+      {
+        public override async System.Threading.Tasks.Task SaveAsync() => await base.SaveAsync();
+      }
+      """), [], ""),
+    new("parenthesized async expression body discards the base task", WithBase(
+      """
+      public class Widget : BaseWidget
+      {
+        public override async System.Threading.Tasks.Task SaveAsync() => (base.SaveAsync());
+      }
+      """), ["SaveAsync"], "BaseWidget"),
     new("bare ValueTask call does not count", WithBase(
       """
       public class Widget : BaseWidget
