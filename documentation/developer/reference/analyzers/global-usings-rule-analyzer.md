@@ -8,7 +8,7 @@ The GlobalUsingsRuleAnalyzer reports file-level `using` directives that should b
 
 - **Rule ID**: TW0007
 - **Category**: Usage
-- **Default Severity**: Warning (disabled by default)
+- **Default Severity**: Warning (enabled)
 - **Message**: Move '{0}' to '{1}'
 
 > **Diagnostic ID (SSOT):** This rule is **TW0007** from TimeWarp.SourceGenerators. It is **not** a TimeWarp Architecture analyzer (`TWA*`). Configure with `dotnet_diagnostic.TW0007.*`.
@@ -32,15 +32,15 @@ Not reported:
 
 ## Configuration
 
-The analyzer is disabled by default so existing consumers do not go red on a package bump. Enable it in `.editorconfig`:
+The rule is on by default. Opt out, or keep the warning, in `.editorconfig`:
 
 ```ini
 [*.cs]
-dotnet_diagnostic.TW0007.severity = warning
+dotnet_diagnostic.TW0007.severity = none
 dotnet_diagnostic.TW0007.filename = global-usings.cs
 ```
 
-Severity options: `none` (default), `suggestion`, `warning`, `error`.
+Severity options: `none`, `suggestion`, `warning` (default), `error`.
 
 ### Filename
 

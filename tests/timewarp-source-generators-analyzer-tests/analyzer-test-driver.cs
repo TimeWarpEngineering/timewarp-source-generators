@@ -70,7 +70,8 @@ internal static class AnalyzerTestDriver
     (string Path, string Source)[] sources,
     Dictionary<string, string>? analyzerConfig = null,
     string[]? enabledIds = null,
-    SyntaxTreeOptionsProvider? treeOptions = null)
+    SyntaxTreeOptionsProvider? treeOptions = null,
+    MetadataReference[]? extraReferences = null)
   {
     CSharpParseOptions parseOptions = new(LanguageVersion.Latest);
     SyntaxTree[] trees =
@@ -78,7 +79,43 @@ internal static class AnalyzerTestDriver
       .. sources.Select(source => CSharpSyntaxTree.ParseText(source.Source, parseOptions, path: source.Path))
     ];
 
-    return AnalyzeTreesAsync(analyzer, trees, analyzerConfig, enabledIds, treeOptions);
+    return AnalyzeTreesAsync(analyzer, trees, analyzerConfig, enabledIds, treeOptions, extraReferences);
+  }
+
+  internal static ImmutableArray<MetadataReference> CoreReferences => References;
+
+  public static GeneratorDriverRunResult RunGenerators(IIncrementalGenerator generator, string source)
+  {
+    CSharpParseOptions parseOptions = new(LanguageVersion.Latest);
+    CSharpCompilation compilation = CSharpCompilation.Create(
+      "GeneratorHost",
+      [CSharpSyntaxTree.ParseText(source, parseOptions, path: "/src/widget.cs")],
+      References,
+      new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
+    );
+
+    GeneratorDriver driver = CSharpGeneratorDriver.Create(generator);
+    driver = driver.RunGenerators(compilation);
+    return driver.GetRunResult();
+  }
+
+  public static MetadataReference EmitLibrary(string assemblyName, string source)
+  {
+    CSharpCompilation compilation = CSharpCompilation.Create(
+      assemblyName,
+      [CSharpSyntaxTree.ParseText(source, new CSharpParseOptions(LanguageVersion.Latest))],
+      References,
+      new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
+    );
+
+    using MemoryStream stream = new();
+    EmitResult emit = compilation.Emit(stream);
+    if (!emit.Success)
+    {
+      throw new InvalidOperationException(string.Join("\n", emit.Diagnostics));
+    }
+
+    return MetadataReference.CreateFromImage(stream.ToArray());
   }
 
   public static Task<ImmutableArray<Diagnostic>> AnalyzeTreeAsync(
@@ -92,7 +129,8 @@ internal static class AnalyzerTestDriver
     SyntaxTree[] trees,
     Dictionary<string, string>? analyzerConfig,
     string[]? enabledIds,
-    SyntaxTreeOptionsProvider? treeOptions)
+    SyntaxTreeOptionsProvider? treeOptions,
+    MetadataReference[]? extraReferences = null)
   {
     ImmutableDictionary<string, ReportDiagnostic> specificOptions =
       ImmutableDictionary<string, ReportDiagnostic>.Empty;
@@ -111,10 +149,14 @@ internal static class AnalyzerTestDriver
       compilationOptions = compilationOptions.WithSyntaxTreeOptionsProvider(treeOptions);
     }
 
+    ImmutableArray<MetadataReference> references = extraReferences is null
+      ? References
+      : References.AddRange(extraReferences);
+
     CSharpCompilation compilation = CSharpCompilation.Create(
       "AnalyzerTest",
       trees,
-      References,
+      references,
       compilationOptions
     );
 

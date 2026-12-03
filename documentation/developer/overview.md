@@ -18,6 +18,7 @@ Detailed technical documentation:
 - [Analyzers](./reference/analyzers/overview.md)
   - [File Name Rule Analyzer](./reference/analyzers/file-name-rule-analyzer.md)
   - [Global Usings Rule Analyzer](./reference/analyzers/global-usings-rule-analyzer.md)
+  - [Override Calls Base Analyzer](./reference/analyzers/override-calls-base-analyzer.md)
 - [Source Generators](./reference/source-generators/overview.md)
 
 ### [Roadmap](./roadmap.md)
@@ -32,6 +33,6 @@ Future plans and feature ideas
 ## Principles
 
 1. **Kebab-case everywhere** - All files and directories use kebab-case
-2. **Opt-in by default** - Features start disabled
-3. **Performance first** - Diagnostic analyzers stay narrow and opt-in
+2. **On by default** - Rules report without an `.editorconfig` entry. A repo opts out with `dotnet_diagnostic.<id>.severity = none`
+3. **Performance first** - Diagnostic analyzers stay narrow
 4. **Flexible configuration** - Full control via `.editorconfig`

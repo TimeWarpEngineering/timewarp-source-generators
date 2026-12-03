@@ -1,6 +1,6 @@
 # How to Configure the Global Usings Analyzer
 
-This guide walks through enabling **TW0007**, which requires file-level `using` directives to live in kebab-case `global-usings.cs`.
+This guide walks through **TW0007**, which requires file-level `using` directives to live in kebab-case `global-usings.cs`. The rule is on by default.
 
 > **ID reminder:** The rule ID is **TW0007** (`dotnet_diagnostic.TW0007.*`). Do **not** use Architecture IDs such as `TWA*` or the old BDSoftware `globalusingsanalyzer0003` keys.
 
@@ -9,19 +9,19 @@ This guide walks through enabling **TW0007**, which requires file-level `using` 
 - TimeWarp.SourceGenerators **≥ 1.0.0-beta.11**
 - An `.editorconfig` file in your project or repo root
 
-## Step 1: Enable the Analyzer
+## Step 1: Opt out, or keep the warning
 
 ```ini
 [*.cs]
-dotnet_diagnostic.TW0007.severity = warning
+dotnet_diagnostic.TW0007.severity = none
 dotnet_diagnostic.TW0007.filename = global-usings.cs
 ```
 
 Severity options:
 
-- `none` — disabled (default)
-- `suggestion` — IDE info
-- `warning` — warning
+- `none` — off
+- `suggestion` — IDE suggestion
+- `warning` — warning (default)
 - `error` — fails the build
 
 ## Step 2: Choose the global-usings filename

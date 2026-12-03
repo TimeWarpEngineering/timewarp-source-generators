@@ -1,5 +1,26 @@
 # Release Notes
 
+## 1.0.0-beta.19
+
+TWA0055 reports an override of a virtual `void`, `Task`, or `ValueTask` method that does not call the base method. A bare `Task` or `ValueTask` call does not count, and neither does an async expression body that is only that call. Warning, on by default. The code fix inserts the base call as the first statement. When an async override already discards a base call of the overridden method, the fix awaits that call and does not insert another. The match is the invocation symbol, so an omitted optional argument still matches and a same-count overload does not. A non-async `Task` or `ValueTask` override gets no fix. Opt out of one method with `[OmitsBaseCall("reason")]` (the package generator emits the attribute, marked embedded so `InternalsVisibleTo` does not collide) or list base methods in `dotnet_diagnostic.TWA0055.exempt_methods`.
+
+A package bump also turns these rules on. Severities are unchanged. Opt out in `.editorconfig`:
+
+- **TW0001** file names, Info
+- **TW0007** global usings, Warning
+- **TWA0023** type-stem identifiers, Warning
+- **TWA0053** comments outside Purpose, Design, and Open Questions, Warning
+- **TWA0054** dating inside those regions, Warning
+
+```ini
+dotnet_diagnostic.TW0001.severity = none
+dotnet_diagnostic.TW0007.severity = none
+dotnet_diagnostic.TWA0023.severity = none
+dotnet_diagnostic.TWA0053.severity = none
+dotnet_diagnostic.TWA0054.severity = none
+dotnet_diagnostic.TWA0055.severity = none
+```
+
 ## 1.0.0-beta.18
 
 TWA0053 and TWA0054, both warnings and both off by default (task 048). A repo turns them on in `.editorconfig`, including a folder section.

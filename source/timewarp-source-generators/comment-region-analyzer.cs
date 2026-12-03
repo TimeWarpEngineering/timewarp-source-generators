@@ -3,9 +3,8 @@
 #endregion
 
 #region Design
-// Both rules ship off. A consuming repo sets dotnet_diagnostic.TWA0053.severity and
-// dotnet_diagnostic.TWA0054.severity, including a folder section. On by default would fail
-// every repo at the next pin bump.
+// Both rules are on by default. A repo sets dotnet_diagnostic.TWA0053.severity and
+// dotnet_diagnostic.TWA0054.severity to none, including a folder section, to opt out.
 // TWA0053 reports line, block, and XML doc trivia outside the three regions. Directives
 // (#pragma, #region, #if, #:package) and a shebang are not comments, so they are not trivia
 // of those four kinds. Generated trees are skipped by GeneratedCodeAnalysisFlags.None.
@@ -44,7 +43,7 @@ public sealed class CommentRegionAnalyzer : DiagnosticAnalyzer
       messageFormat: "Comment is outside a Purpose, Design, or Open Questions region; why and constraints go in Design, history is git, and a restatement of the code is deleted",
       category: "Documentation",
       DiagnosticSeverity.Warning,
-      isEnabledByDefault: false,
+      isEnabledByDefault: true,
       description: "A comment is allowed only inside #region Purpose, #region Design, or #region Open Questions. XML doc comments follow the same rule. Tooling prefixes are listed in dotnet_diagnostic.TWA0053.allowed_prefixes."
     );
 
@@ -56,7 +55,7 @@ public sealed class CommentRegionAnalyzer : DiagnosticAnalyzer
       messageFormat: "Dated text '{0}'; history is git",
       category: "Documentation",
       DiagnosticSeverity.Warning,
-      isEnabledByDefault: false,
+      isEnabledByDefault: true,
       description: "Inside a Purpose, Design, or Open Questions region, a comment does not carry a task number or a since, until, before, from, or as-of date. History is git."
     );
 

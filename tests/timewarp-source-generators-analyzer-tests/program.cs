@@ -10,7 +10,7 @@ public static class Program
   {
     (string Name, Func<Task> Body)[] cases =
     [
-      ("descriptor is warning, disabled, kebab default", Wrap(GlobalUsingsRuleAnalyzerTests.Descriptor_Should_BeWarningDisabledByDefaultWithKebabFilename)),
+      ("descriptor is warning, on by default, kebab default", Wrap(GlobalUsingsRuleAnalyzerTests.Descriptor_Should_BeWarningEnabledByDefaultWithKebabFilename)),
       ("namespace-first file-scoped using warns", GlobalUsingsRuleAnalyzerTests.NamespaceFirstFileScopedUsing_Should_ReportTw0007),
       ("usings before namespace warn", GlobalUsingsRuleAnalyzerTests.UsingsBeforeNamespace_Should_ReportTw0007),
       ("block-namespace using warns", GlobalUsingsRuleAnalyzerTests.BlockNamespaceUsing_Should_ReportTw0007),
@@ -20,13 +20,16 @@ public static class Program
       ("global-usings.cs itself does not warn", GlobalUsingsRuleAnalyzerTests.GlobalUsingsFile_Should_NotReport),
       ("PascalCase filename is configurable", GlobalUsingsRuleAnalyzerTests.PascalCaseFilename_Should_SkipConfiguredFileAndAppearInMessage),
       ("excluded_files skips matching files", GlobalUsingsRuleAnalyzerTests.ExcludedFiles_Should_NotReport),
-      ("disabled by default does not warn", GlobalUsingsRuleAnalyzerTests.DisabledByDefault_Should_NotReportWithoutEnablement),
+      ("enabled by default warns", GlobalUsingsRuleAnalyzerTests.EnabledByDefault_Should_ReportWithoutEnablement),
       ..PurposeRegionAnalyzerTests.Cases,
       ..FileLengthAnalyzerTests.Cases,
       ..TypeStemIdentifierNamingAnalyzerTests.Cases,
       ..TypeStemIdentifierExemptionsAnalyzerTests.Cases,
       ..CommentRegionAnalyzerTests.Cases,
-      ..CommentRegionCodeFixTests.Cases
+      ..CommentRegionCodeFixTests.Cases,
+      ..OverrideCallsBaseAnalyzerTests.Cases,
+      ..OverrideCallsBaseCodeFixTests.Cases,
+      ..OmitsBaseCallAttributeGeneratorTests.Cases
     ];
 
     int passed = 0;

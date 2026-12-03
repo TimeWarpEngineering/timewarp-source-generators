@@ -196,7 +196,7 @@ internal static class GlobalUsingsRuleAnalyzerTests
     Expect.Equal(0, diagnostics.Length, "excluded_files should skip matching basenames.");
   }
 
-  public static async Task DisabledByDefault_Should_NotReportWithoutEnablement()
+  public static async Task EnabledByDefault_Should_ReportWithoutEnablement()
   {
     ImmutableArray<Diagnostic> diagnostics = await AnalyzerTestDriver.GetDiagnosticsAsync(
       """
@@ -210,16 +210,16 @@ internal static class GlobalUsingsRuleAnalyzerTests
       enableTw0007: false
     );
 
-    Expect.Equal(0, diagnostics.Length, "TW0007 is disabled by default until opted in.");
+    Expect.Equal(1, diagnostics.Length, "TW0007 reports without an editorconfig severity.");
   }
 
-  public static void Descriptor_Should_BeWarningDisabledByDefaultWithKebabFilename()
+  public static void Descriptor_Should_BeWarningEnabledByDefaultWithKebabFilename()
   {
     GlobalUsingsRuleAnalyzer analyzer = new();
     DiagnosticDescriptor descriptor = analyzer.SupportedDiagnostics.Single();
     Expect.Equal("TW0007", descriptor.Id, "Diagnostic id.");
     Expect.Equal(DiagnosticSeverity.Warning, descriptor.DefaultSeverity, "Default severity is warning.");
-    Expect.True(!descriptor.IsEnabledByDefault, "Must stay opt-in so package bumps do not go red.");
+    Expect.True(descriptor.IsEnabledByDefault, "TW0007 is on by default.");
     Expect.Equal("global-usings.cs", GlobalUsingsRuleAnalyzer.DefaultFileName, "Default filename is kebab.");
   }
 }
