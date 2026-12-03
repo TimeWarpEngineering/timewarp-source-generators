@@ -129,6 +129,7 @@ turned one of them on in two repos. An opt-in rule is a rule nobody runs.
 - [x] Review round 1: M1, M2, M3, M4, and M6 fixed. M5 wontfix (single-line block trivia)
 - [x] Review round 2: M7 and M8 fixed. A discarded async base call is awaited in place
 - [x] Review round 3: M9 fixed. A discarded base call matches by symbol, not by name and argument count
+- [x] Review round 4: M9 verified, no new findings. Disposition accepted-exceptions (M5 wontfix)
 
 ## Session
 
@@ -144,10 +145,13 @@ turned one of them on in two repos. An opt-in rule is a rule nobody runs.
 - Fix pass (implement-fix-3): an async override that already discards `base.M(...)` is rewritten to await that call, and a second call is not inserted. `async Task M() => base.M()` does not satisfy TWA0055. The fix prefixes `await` and leaves the expression body. Requirements and the restatement state both rules.
 - Review round 3 (2026-12-04): review oracle (Claude Opus 5.5, session id not reported), effort 2, roster general, turn cap 120. Delta 008dd6d reviewed. M7 and M8 verified for the tested shapes. New finding M9 (bug, open): the code fix matches a discarded call by name and argument count, so a bare `base.SaveAsync();` that omits an optional `CancellationToken` still gets a second inserted call. Fix pass needed. Paths: `review/round-3/general.md`, `review/round-3/merged.md`. No disposition yet. The restatement matches the task; no misread.
 - Fix pass (implement-fix-4): a discarded async base call matches when the invocation symbol's OriginalDefinition is the overridden method. An omitted optional argument is awaited in place. A same-count overload stays untouched and the real call is inserted.
+- Review round 4 (2026-12-04): review oracle (Claude Opus 5.5, session id not reported), effort 2, roster general, turn cap 120. Delta cf82ca7 reviewed. M9 verified fixed; no new findings. Disposition written: accepted-exceptions (M5 wontfix). Paths: `review/round-4/general.md`, `review/round-4/merged.md`, `review/disposition.md`. The restatement matches the task; no misread.
 
 ## Results
 
 TWA0055 warns when an override of a virtual void, Task, or ValueTask method never consumes a call to its base method. A bare Task or ValueTask call does not count, and neither does an async expression body that is only that call. The code fix inserts the call for void and async overrides. When an async override already discards a base call of the overridden method, the fix awaits that call and does not insert a second one. The match is the invocation symbol's OriginalDefinition, so an omitted optional argument is awaited in place and a same-count overload is left untouched while the real call is inserted. It keeps a verbatim `@` and offers no fix for a non-async Task or ValueTask override so the base task is not discarded. `OmitsBaseCallAttribute` is emitted embedded, so InternalsVisibleTo does not see two copies, and `dotnet_diagnostic.TWA0055.exempt_methods` is the list opt-out. TW0001, TW0007, TWA0023, TWA0053, and TWA0054 ship enabled by default at their existing severities; no other descriptor was off. A repo opts out with `dotnet_diagnostic.<id>.severity = none`. The package version is 1.0.0-beta.19.
+
+Review disposition: accepted-exceptions after 4 rounds (roster general, review oracle). Final counts: bug 5 fixed, suggestion 1 fixed, nit 4 fixed and 1 wontfix (M5, single-line block trivia), 0 open. See `review/disposition.md` and the `## Review` section.
 
 ### How to validate
 
@@ -171,6 +175,9 @@ The analyzer tests are a project console, not a Jaribu runfile (no `#if !JARIBU_
 - Round 1: M1, M2, M3, M4, and M6 fixed. M5 wontfix (single-line block trivia; see `review/round-1/merged.md`). Round 2 follows this fix pass.
 - Round 2 (2026-12-04, effort 3, roster general): M1 to M6 re-verified (5 fixed, 1 wontfix). M7 fixed: an async override that already discards `base.M(...)` is awaited in place, and a second call is not inserted. M8 fixed: `async Task M() => base.M()` does not count, and the fix prefixes `await`. Paths: `review/round-2/general.md`, `review/round-2/merged.md`.
 - Round 3 (2026-12-04, effort 2, roster general): M7 and M8 verified. M9 fixed in the following fix pass: a discarded base call matches by symbol, not by name and argument count. Counts at review time: bug 1 open / 4 fixed, suggestion 1 fixed, nit 4 fixed / 1 wontfix. Paths: `review/round-3/general.md`, `review/round-3/merged.md`.
+- Round 4 (2026-12-04, effort 2, roster general, turn cap 120): delta cf82ca7 reviewed. M9 verified fixed: the fix binds the discarded call by symbol (`OriginalDefinition`), the same check as the analyzer, with rows for an omitted optional argument and a same-count overload. No new findings.
+- **Disposition: accepted-exceptions.** Rounds 4, roster general (review oracle, Claude Opus 5.5). Final counts: bug 0 open / 5 fixed; suggestion 0 open / 1 fixed; nit 0 open / 4 fixed / 1 wontfix. Wontfix M5 (nit): the single-line-block rewrite drops trivia so fix-all stays a per-method text change; rationale in `review/round-1/merged.md` and the code-fix Design region. Paths: `review/review-framework.md`, `review/round-4/merged.md`, `review/disposition.md`.
+- Round 4: Done
 ## Notes
 
 - Attribute: `OmitsBaseCallAttribute(string reason)`, emitted by `OmitsBaseCallAttributeGenerator` into namespace `TimeWarp.SourceGenerators` as `internal` and marked `[Microsoft.CodeAnalysis.Embedded]`. The analyzer matches that simple name. `.editorconfig` key `dotnet_diagnostic.TWA0055.exempt_methods` is a `;` or `,` list of `Namespace.Type.Method`. Nested types use dots. Generic types use the name without arity (`Sample.Box.Reset` for `Box<T>.Reset`). A `global::` prefix is ignored. Overloads of one name are exempt together. An async void override's fix inserts `base.M(args);` without `await`, because the base returns void. A non-async `Task` or `ValueTask` override gets no code fix. A bare call of those returns does not satisfy the rule, and neither does an async expression body that is only that call. When an async override already discards a base call of the overridden method (the invocation symbol's `OriginalDefinition` equals that method's `OriginalDefinition`), the fix awaits that call and inserts nothing else. An omitted optional argument, a `params` list, and named arguments still match. A same-count overload does not.
