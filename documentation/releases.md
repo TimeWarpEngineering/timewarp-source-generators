@@ -1,5 +1,9 @@
 # Release Notes
 
+## 1.0.0-beta.21
+
+TWA0023 skips a public property, and the parameters of a public method, when that member implicitly implements an interface member (`IRequestHandler.Handle`, `IEntityTypeConfiguration<T>.Configure`, `IIncrementalGenerator.Initialize`). The interface fixes those names, and CA1725 fails a parameter renamed away from the interface's name. The interface's own declaration still reports, so a name we own is fixed there. A method or property that implements no interface member still reports. TWA0023 also skips `Microsoft.AspNetCore.Components.EventCallback` and `EventCallback<T>`, because `@bind-Value` requires a parameter named `ValueChanged`.
+
 ## 1.0.0-beta.20
 
 TWA0023 skips types whose names do not name the role: `Guid`, `DateTime`, `DateTimeOffset`, `DateOnly`, `TimeOnly`, `TimeSpan`, `JsonElement`, and `OneOf` / `OneOfBase` in the `OneOf` namespace at any arity. `Nullable<T>` of those is skipped too. A property is skipped only when its type is one of those. A typed id such as `TenantId`, and every other named type, still reports.

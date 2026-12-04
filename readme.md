@@ -91,7 +91,7 @@ TWA0038 reports only files the consuming repository owns. It skips a file under 
 dotnet_diagnostic.TWA0038.exclude_paths = tools/dev-cli/vendored/**; **/third-party/*.cs
 ```
 
-TWA0023 opt-out is `[TypeStemIdentifier("reason")]`. The attribute type stays in `TimeWarp.Architecture.Attributes` and is matched by simple name. The rule also skips types whose names do not name the role: `Guid`, `DateTime`, `DateTimeOffset`, `DateOnly`, `TimeOnly`, `TimeSpan`, `JsonElement`, and `OneOf` / `OneOfBase` (any arity). `Guid?` and the other nullable forms are skipped too. A property is skipped only when its type is one of those. A typed id such as `TenantId` still reports.
+TWA0023 opt-out is `[TypeStemIdentifier("reason")]`. The attribute type stays in `TimeWarp.Architecture.Attributes` and is matched by simple name. The rule also skips types whose names do not name the role: `Guid`, `DateTime`, `DateTimeOffset`, `DateOnly`, `TimeOnly`, `TimeSpan`, `JsonElement`, and `OneOf` / `OneOfBase` (any arity). `Guid?` and the other nullable forms are skipped too. A property is skipped only when its type is one of those. A typed id such as `TenantId` still reports. A public property, and the parameters of a public method, that implicitly implement an interface member are skipped, because the interface fixes those names; the interface declaration itself still reports. Blazor `EventCallback` and `EventCallback<T>` are skipped too (`@bind-Value` requires `ValueChanged`).
 
 ### Diagnostic ID prefixes (SSOT)
 
