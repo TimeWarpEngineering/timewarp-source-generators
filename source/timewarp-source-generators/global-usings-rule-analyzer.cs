@@ -8,7 +8,10 @@
 // Third-party GlobalUsingsAnalyzer 1.4.0 only walked CompilationUnitSyntax.Usings and missed
 // TimeWarp's namespace-first file-scoped layout.
 // Skip global using, using static, aliases, generated/build-output paths, the configured
-// global-usings file, and editorconfig excluded_files.
+// global-usings file, editorconfig excluded_files, and a syntax tree whose text starts
+// with #!. That file is a runfile and cannot see a project global-usings.cs, so its
+// usings stay beside its #:package lines. A file pulled in by #:include has no shebang
+// and is not skipped; the consuming repo names it in excluded_files.
 // Default filename is kebab global-usings.cs (configurable). On by default; a repo sets severity none to opt out.
 #endregion
 
@@ -61,6 +64,9 @@ public class GlobalUsingsRuleAnalyzer : DiagnosticAnalyzer
   {
     var usingDirective = (UsingDirectiveSyntax)context.Node;
 
+    if (IsShebangRunfile(usingDirective.SyntaxTree))
+      return;
+
     if (usingDirective.GlobalKeyword.IsKind(SyntaxKind.GlobalKeyword))
       return;
 
@@ -87,6 +93,14 @@ public class GlobalUsingsRuleAnalyzer : DiagnosticAnalyzer
     string usingName = usingDirective.Name?.ToString() ?? usingDirective.ToString();
     var diagnostic = Diagnostic.Create(Rule, usingDirective.GetLocation(), usingName, globalUsingsFileName);
     context.ReportDiagnostic(diagnostic);
+  }
+
+  private static bool IsShebangRunfile(SyntaxTree syntaxTree)
+  {
+    SourceText sourceText = syntaxTree.GetText();
+    return sourceText.Length >= 2
+      && sourceText[0] == '#'
+      && sourceText[1] == '!';
   }
 
   private static bool IsBuildOutputOrGeneratedPath(string filePath)

@@ -29,6 +29,7 @@ Not reported:
 - generated files and `obj/` / `bin/` / `artifacts/generated/` paths
 - the configured global-usings file itself (default `global-usings.cs`)
 - files listed in `dotnet_diagnostic.TW0007.excluded_files`
+- a file whose text starts with `#!` (a runfile; its usings stay in the file)
 
 ## Configuration
 

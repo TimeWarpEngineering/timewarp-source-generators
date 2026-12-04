@@ -21,6 +21,8 @@ public static class Program
       ("PascalCase filename is configurable", GlobalUsingsRuleAnalyzerTests.PascalCaseFilename_Should_SkipConfiguredFileAndAppearInMessage),
       ("excluded_files skips matching files", GlobalUsingsRuleAnalyzerTests.ExcludedFiles_Should_NotReport),
       ("enabled by default warns", GlobalUsingsRuleAnalyzerTests.EnabledByDefault_Should_ReportWithoutEnablement),
+      ("shebang runfile does not warn", GlobalUsingsRuleAnalyzerTests.ShebangRunfile_Should_NotReport),
+      ("file without a shebang still warns", GlobalUsingsRuleAnalyzerTests.FileWithoutShebang_Should_Report),
       ..PurposeRegionAnalyzerTests.Cases,
       ..FileLengthAnalyzerTests.Cases,
       ..TypeStemIdentifierNamingAnalyzerTests.Cases,

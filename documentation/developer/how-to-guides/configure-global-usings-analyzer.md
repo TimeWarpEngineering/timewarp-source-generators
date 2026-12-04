@@ -42,6 +42,8 @@ dotnet_diagnostic.TW0007.excluded_files = Program.cs;legacy-usings.cs
 
 `global using`, `using static`, aliases, generated files, and the configured global-usings file are skipped without extra config.
 
+A file whose text starts with `#!` is a runfile. It cannot see the project `global-usings.cs`, so TW0007 skips it and the usings stay next to its `#:package` lines. A file pulled in by `#:include` has no shebang. Name that file here when its usings must stay.
+
 ## Step 4: Move reported usings
 
 For each TW0007:

@@ -39,7 +39,7 @@ dotnet_diagnostic.TW0001.excluded_files = Program.cs;Startup.cs;*.Designer.cs
 
 ### Global Usings Rule Analyzer (TW0007)
 
-Reports file-level `using` directives that should move to kebab-case `global-usings.cs`, including usings **after** a file-scoped `namespace X;` (the gap in BDSoftware GlobalUsingsAnalyzer 1.4.0). On by default.
+Reports file-level `using` directives that should move to kebab-case `global-usings.cs`, including usings **after** a file-scoped `namespace X;` (the gap in BDSoftware GlobalUsingsAnalyzer 1.4.0). On by default. A file whose first two characters are `#!` is a runfile, so the rule skips it and the usings stay in that file. A file brought in with `#:include` has no shebang; list it in `dotnet_diagnostic.TW0007.excluded_files`.
 
 ```ini
 [*.cs]
@@ -91,7 +91,7 @@ TWA0038 reports only files the consuming repository owns. It skips a file under 
 dotnet_diagnostic.TWA0038.exclude_paths = tools/dev-cli/vendored/**; **/third-party/*.cs
 ```
 
-TWA0023 opt-out is `[TypeStemIdentifier("reason")]`. The attribute type stays in `TimeWarp.Architecture.Attributes` and is matched by simple name.
+TWA0023 opt-out is `[TypeStemIdentifier("reason")]`. The attribute type stays in `TimeWarp.Architecture.Attributes` and is matched by simple name. The rule also skips types whose names do not name the role: `Guid`, `DateTime`, `DateTimeOffset`, `DateOnly`, `TimeOnly`, `TimeSpan`, `JsonElement`, and `OneOf` / `OneOfBase` (any arity). `Guid?` and the other nullable forms are skipped too. A property is skipped only when its type is one of those. A typed id such as `TenantId` still reports.
 
 ### Diagnostic ID prefixes (SSOT)
 

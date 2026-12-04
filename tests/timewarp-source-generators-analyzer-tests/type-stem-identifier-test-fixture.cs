@@ -35,6 +35,25 @@ internal static class TypeStemIdentifierTestFixture
     Expect.Equal(0, diagnostics.Length, "Expected no TWA0023.");
   }
 
+  internal static async Task CleanBound(string source)
+  {
+    CSharpCompilation csharpCompilation = CSharpCompilation.Create(
+      "BindCheck",
+      [CSharpSyntaxTree.ParseText(source, new CSharpParseOptions(LanguageVersion.Latest))],
+      AnalyzerTestDriver.CoreReferences,
+      new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
+    );
+    string[] errors =
+    [
+      .. csharpCompilation
+        .GetDiagnostics()
+        .Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)
+        .Select(diagnostic => diagnostic.GetMessage())
+    ];
+    Expect.Equal(0, errors.Length, "Snippet must bind: " + string.Join("; ", errors));
+    await Clean(source);
+  }
+
   internal static async Task Flag(string source, params (string Snippet, string Identifier, string Stem)[] flags)
   {
     ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(source);
