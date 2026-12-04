@@ -27,6 +27,7 @@ public static class Program
       ..FileLengthAnalyzerTests.Cases,
       ..TypeStemIdentifierNamingAnalyzerTests.Cases,
       ..TypeStemIdentifierExemptionsAnalyzerTests.Cases,
+      ..TypeStemIdentifierInterfaceAnalyzerTests.Cases,
       ..CommentRegionAnalyzerTests.Cases,
       ..CommentRegionCodeFixTests.Cases,
       ..OverrideCallsBaseAnalyzerTests.Cases,

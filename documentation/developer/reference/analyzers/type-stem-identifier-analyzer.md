@@ -30,6 +30,10 @@ Primitives and untyped boxes (`string`, `List<T>`, `Task`, and the rest of that 
 
 Value-like types whose names do not name the role are also skipped, matched by metadata name: `System.Guid`, `System.DateTime`, `System.DateTimeOffset`, `System.DateOnly`, `System.TimeOnly`, `System.TimeSpan`, and `System.Text.Json.JsonElement`. `OneOf<...>` and `OneOfBase<...>` in the `OneOf` namespace are skipped at any arity. `Nullable<T>` is unwrapped first, so `Guid?` is the same skip. A property of one of these types is skipped. A property of any other named type still reports. A typed id such as `TenantId` is not in the skip set.
 
+Members whose names an interface fixes are skipped: a public property, and the parameters of a public method, that implicitly implement an interface member of the containing type (`IRequestHandler.Handle`, `IEntityTypeConfiguration<T>.Configure`). CA1725 fails a parameter renamed away from the interface's name. The interface's own declaration is still checked, so a name we own is fixed there and the implementations follow. A member that implements no interface member still reports.
+
+`Microsoft.AspNetCore.Components.EventCallback` and `EventCallback<T>` are skipped by metadata name, beside `Action` and `Func`. `@bind-Value` requires a parameter named `ValueChanged`.
+
 ```csharp
 [TypeStemIdentifier("global collision with System.Terminal")]
 private readonly TimeWarpTerminal Terminal;

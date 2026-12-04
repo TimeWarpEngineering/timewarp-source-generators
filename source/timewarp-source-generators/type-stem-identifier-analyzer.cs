@@ -1,5 +1,6 @@
 #region Purpose
-// TWA0023: a named type that already names the role is the identifier (interfaces drop a leading I).
+// TWA0023: a named type that already names the role is the identifier (interfaces drop a leading I),
+// except where an implemented interface member or a Blazor EventCallback binding fixes the name.
 #endregion
 
 #region Design
@@ -16,11 +17,19 @@
 //
 // Out: method/type/event names, extension this, setter value, discards (`_` identifier;
 // IDiscardSymbol is not ILocalSymbol; IParameterSymbol.IsDiscard), implicit/compiler-
-// generated, overrides and explicit interface implementations (and their parameters), indexers,
+// generated, overrides and explicit interface implementations (and their parameters), implicit
+// interface implementations (a public property, or a public method's parameters, that
+// FindImplementationForInterfaceMember returns for a same-name member of
+// ContainingType.AllInterfaces; the interface fixes those names and CA1725 fails a renamed
+// parameter), indexers,
 // anonymous-type members, enum members (named values, not a role of the enum type),
 // TypeKind.Error / type parameters / pointers / function pointers / dynamic. Record positional
 // parameters: analyze the parameter; skip the synthesized property (IsImplicitlyDeclared or
 // declaring syntax is ParameterSyntax) so we do not double-report.
+//
+// The interface's own declaration is still checked, so a name we own is fixed there and the
+// implementations follow. A base-class member that implements an interface only a derived class
+// declares is still checked at the base: its ContainingType does not list that interface.
 //
 // Catch and lambda parameters are in. The rule is on by default; a repo sets severity none to opt out.
 // Razor @code is out of v1 (GeneratedCodeAnalysisFlags.None). TWA0009 and TWA0021,
@@ -46,6 +55,8 @@
 //   ImmutableArray`1, ImmutableList`1, ImmutableDictionary`2, ImmutableHashSet`1;
 //   ConcurrentDictionary`2, ConcurrentBag`1; Span`1, ReadOnlySpan`1, Memory`1, ReadOnlyMemory`1;
 //   Task, Task`1, ValueTask, ValueTask`1; Action / Action`N and Func`N (all BCL arities);
+//   Microsoft.AspNetCore.Components.EventCallback and EventCallback`1 (@bind-Value requires a
+//   parameter named ValueChanged);
 //   ValueTuple* / Tuple*; non-generic System.Collections.IEnumerable / IList / IDictionary.
 //
 // Opt-out: [TypeStemIdentifier(reason)] matched by simple name TypeStemIdentifierAttribute
@@ -117,6 +128,7 @@ public sealed class TypeStemIdentifierAnalyzer : DiagnosticAnalyzer
     if (property.IsImplicitlyDeclared) return;
     if (property.IsOverride) return;
     if (property.ExplicitInterfaceImplementations.Length > 0) return;
+    if (ImplementsInterfaceMemberImplicitly(property)) return;
     if (property.ContainingType?.IsAnonymousType == true) return;
     if (IsRecordPositionalProperty(property, context.CancellationToken)) return;
     if (IsCompilerGeneratedName(property.Name)) return;
@@ -219,6 +231,7 @@ public sealed class TypeStemIdentifierAnalyzer : DiagnosticAnalyzer
 
     if (method.IsOverride) return true;
     if (method.ExplicitInterfaceImplementations.Length > 0) return true;
+    if (ImplementsInterfaceMemberImplicitly(method)) return true;
     if (method.AssociatedSymbol is IPropertySymbol { IsIndexer: true }) return true;
     if (method.AssociatedSymbol is IEventSymbol) return true;
     if (method.MethodKind is MethodKind.EventAdd or MethodKind.EventRemove) return true;
@@ -226,6 +239,26 @@ public sealed class TypeStemIdentifierAnalyzer : DiagnosticAnalyzer
         && string.Equals(parameter.Name, SetterValueParameterName, StringComparison.Ordinal))
     {
       return true;
+    }
+
+    return false;
+  }
+
+  private static bool ImplementsInterfaceMemberImplicitly(ISymbol member)
+  {
+    if (member.DeclaredAccessibility != Accessibility.Public) return false;
+
+    INamedTypeSymbol? containingType = member.ContainingType;
+    if (containingType is null || containingType.TypeKind == TypeKind.Interface) return false;
+
+    foreach (INamedTypeSymbol interfaceType in containingType.AllInterfaces)
+    {
+      foreach (ISymbol interfaceMember in interfaceType.GetMembers(member.Name))
+      {
+        ISymbol? implementation = containingType.FindImplementationForInterfaceMember(interfaceMember);
+        if (SymbolEqualityComparer.Default.Equals(implementation, member))
+          return true;
+      }
     }
 
     return false;
@@ -426,6 +459,9 @@ public sealed class TypeStemIdentifierAnalyzer : DiagnosticAnalyzer
 
     for (int arity = 1; arity <= 17; arity++)
       builder.Add("System.Func`" + arity);
+
+    builder.Add("Microsoft.AspNetCore.Components.EventCallback");
+    builder.Add("Microsoft.AspNetCore.Components.EventCallback`1");
 
     builder.Add("System.ValueTuple");
     for (int arity = 1; arity <= 8; arity++)
