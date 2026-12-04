@@ -1,5 +1,11 @@
 # Release Notes
 
+## 1.0.0-beta.20
+
+TWA0023 skips types whose names do not name the role: `Guid`, `DateTime`, `DateTimeOffset`, `DateOnly`, `TimeOnly`, `TimeSpan`, `JsonElement`, and `OneOf` / `OneOfBase` in the `OneOf` namespace at any arity. `Nullable<T>` of those is skipped too. A property is skipped only when its type is one of those. A typed id such as `TenantId`, and every other named type, still reports.
+
+TW0007 skips a file whose text starts with `#!`. A runfile keeps its usings beside its `#:package` lines. A file without a shebang still reports. A file pulled in by `#:include` has no shebang; name it in `dotnet_diagnostic.TW0007.excluded_files`.
+
 ## 1.0.0-beta.19
 
 TWA0055 reports an override of a virtual `void`, `Task`, or `ValueTask` method that does not call the base method. A bare `Task` or `ValueTask` call does not count, and neither does an async expression body that is only that call. Warning, on by default. The code fix inserts the base call as the first statement. When an async override already discards a base call of the overridden method, the fix awaits that call and does not insert another. The match is the invocation symbol, so an omitted optional argument still matches and a same-count overload does not. A non-async `Task` or `ValueTask` override gets no fix. Opt out of one method with `[OmitsBaseCall("reason")]` (the package generator emits the attribute, marked embedded so `InternalsVisibleTo` does not collide) or list base methods in `dotnet_diagnostic.TWA0055.exempt_methods`.

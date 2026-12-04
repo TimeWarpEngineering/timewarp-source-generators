@@ -27,11 +27,18 @@
 // which make the same choice, live in TimeWarp.Architecture.Analyzers.
 // Locals/foreach have no AttributeTargets.Local; their hatch is #pragma or editorconfig.
 //
-// Skip set is a hard-coded ImmutableHashSet, not editorconfig-configurable in v1:
+// Skip set is hard-coded, not editorconfig-configurable in v1:
 // - SpecialType primitives: Boolean, Byte, SByte, Int16, UInt16, Int32, UInt32, Int64, UInt64,
 //   IntPtr, UIntPtr, Char, String, Object, Single, Double, Decimal. Also TypeKind.Array.
-// - Do not skip DateTime, Guid, TimeSpan, CancellationToken, enums, ILogger<T>,
-//   IHttpClientFactory (factory fails; httpClientFactory is the rule working).
+// - Value-like types by OriginalDefinition metadata name: System.Guid, System.DateTime,
+//   System.DateTimeOffset, System.DateOnly, System.TimeOnly, System.TimeSpan,
+//   System.Text.Json.JsonElement. Nullable<T> is unwrapped first, so Guid? is the same skip.
+//   OneOf and OneOfBase match namespace OneOf (a child of the global namespace) and that
+//   type name, any arity. OneOfBase is in the skip because its name also says nothing about
+//   the role. A subclass of OneOfBase is checked under the subclass name.
+// - Still checked: CancellationToken, enums, ILogger<T>, IHttpClientFactory (factory fails;
+//   httpClientFactory is the rule working), and a typed id such as TenantId. A property uses
+//   the same type check as a field, so only a property of a skipped type is skipped.
 // - Untyped boxes by OriginalDefinition namespace + MetadataName:
 //   System.Collections.Generic.List`1, Dictionary`2, HashSet`1, Queue`1, Stack`1,
 //   IEnumerable`1, ICollection`1, IList`1, IReadOnlyList`1, IReadOnlyCollection`1,
@@ -71,6 +78,7 @@ public sealed class TypeStemIdentifierAnalyzer : DiagnosticAnalyzer
     );
 
   private static readonly ImmutableHashSet<string> UntypedBoxMetadataNames = CreateUntypedBoxMetadataNames();
+  private static readonly ImmutableHashSet<string> ValueLikeMetadataNames = CreateValueLikeMetadataNames();
 
   /// <summary>Diagnostics this analyzer reports.</summary>
   public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(Rule);
@@ -283,11 +291,26 @@ public sealed class TypeStemIdentifierAnalyzer : DiagnosticAnalyzer
 
     if (type is INamedTypeSymbol named)
     {
-      string metadataName = MetadataNameOf(named.OriginalDefinition);
+      INamedTypeSymbol namedTypeSymbol = named.OriginalDefinition;
+      if (IsOneOfFamily(namedTypeSymbol)) return true;
+
+      string metadataName = MetadataNameOf(namedTypeSymbol);
       if (UntypedBoxMetadataNames.Contains(metadataName)) return true;
+      if (ValueLikeMetadataNames.Contains(metadataName)) return true;
     }
 
     return false;
+  }
+
+  private static bool IsOneOfFamily(INamedTypeSymbol namedTypeSymbol)
+  {
+    if (namedTypeSymbol.Name is not ("OneOf" or "OneOfBase")) return false;
+
+    INamespaceSymbol namespaceSymbol = namedTypeSymbol.ContainingNamespace;
+    if (namespaceSymbol.IsGlobalNamespace) return false;
+    if (!string.Equals(namespaceSymbol.Name, "OneOf", StringComparison.Ordinal)) return false;
+
+    return namespaceSymbol.ContainingNamespace.IsGlobalNamespace;
   }
 
   private static string? GetStem(ITypeSymbol type)
@@ -412,5 +435,19 @@ public sealed class TypeStemIdentifierAnalyzer : DiagnosticAnalyzer
     }
 
     return builder.ToImmutable();
+  }
+
+  private static ImmutableHashSet<string> CreateValueLikeMetadataNames()
+  {
+    return ImmutableHashSet.Create(
+      StringComparer.Ordinal,
+      "System.Guid",
+      "System.DateTime",
+      "System.DateTimeOffset",
+      "System.DateOnly",
+      "System.TimeOnly",
+      "System.TimeSpan",
+      "System.Text.Json.JsonElement"
+    );
   }
 }

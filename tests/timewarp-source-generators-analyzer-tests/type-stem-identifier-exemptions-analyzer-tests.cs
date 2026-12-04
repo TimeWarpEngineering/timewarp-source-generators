@@ -1,5 +1,5 @@
 #region Purpose
-// TWA0023 exemption cases: opt-out attribute, skipped shapes, overrides, and pragma.
+// TWA0023 exemption cases: opt-out attribute, skipped shapes, value-like types, overrides, and pragma.
 #endregion
 
 namespace TimeWarp.SourceGenerators.AnalyzerTests;
@@ -24,6 +24,11 @@ internal static class TypeStemIdentifierExemptionsAnalyzerTests
     ("IHttpClientFactory factory warns", HttpClientFactory_Should_Report),
     ("named role types are not skipped", NamedRoleTypes_Should_Report),
     ("enum members are skipped", EnumMembers_Should_BeClean),
+    ("value-like types and OneOf are skipped", ValueLikeTypes_Should_BeClean),
+    ("typed id struct still warns", TypedIdStruct_Should_Report),
+    ("property of a non-exempt type still warns", NonExemptProperty_Should_Report),
+    ("OneOf outside the OneOf namespace still warns", ForeignOneOf_Should_Report),
+    ("OneOfBase subclass still warns", OneOfBaseSubclass_Should_Report),
   ];
 
   public static Task ReasonedOptOut_Should_BeClean() => Clean(
@@ -262,7 +267,6 @@ internal static class TypeStemIdentifierExemptionsAnalyzerTests
     #region Purpose
     // True positives: these types name the role and are not in the skip set.
     #endregion
-    using System;
     using System.Net;
     using System.Threading;
 
@@ -277,20 +281,132 @@ internal static class TypeStemIdentifierExemptionsAnalyzerTests
     {
       public void Use(
         Microsoft.Extensions.Logging.ILogger<Widget> log,
-        DateTime dt,
-        Guid id,
-        TimeSpan ts,
         CancellationToken ct,
         HttpStatusCode code)
       { }
     }
     """,
     ("ILogger<Widget> log", "log", "Logger"),
-    ("DateTime dt", "dt", "DateTime"),
-    ("Guid id", "id", "Guid"),
-    ("TimeSpan ts", "ts", "TimeSpan"),
     ("CancellationToken ct", "ct", "CancellationToken"),
     ("HttpStatusCode code", "code", "HttpStatusCode"));
+
+  public static Task ValueLikeTypes_Should_BeClean() => CleanBound(
+    """
+    #region Purpose
+    // Guid, the date and time types, JsonElement, and OneOf do not name a role.
+    #endregion
+    using System;
+
+    namespace System.Text.Json
+    {
+      public readonly struct JsonElement { }
+    }
+
+    namespace OneOf
+    {
+      public struct OneOf<T0> { }
+      public struct OneOf<T0, T1> { }
+      public struct OneOf<T0, T1, T2, T3> { }
+      public abstract class OneOfBase<T0, T1> { }
+    }
+
+    public class Sample
+    {
+      public Guid TenantId { get; }
+      public DateTime Created { get; }
+      public DateTimeOffset Updated { get; }
+      public DateOnly Day { get; }
+      public TimeOnly Clock { get; }
+      public TimeSpan Duration { get; }
+      public System.Text.Json.JsonElement Payload { get; }
+      public Guid? OptionalTenantId { get; }
+      public DateTimeOffset? OptionalUpdated { get; }
+
+      public void Use(
+        Guid id,
+        DateTime when,
+        DateTimeOffset offset,
+        DateOnly date,
+        TimeOnly time,
+        TimeSpan span,
+        System.Text.Json.JsonElement element,
+        Guid? optionalId,
+        DateTime? optionalWhen,
+        OneOf.OneOf<int> single,
+        OneOf.OneOf<int, string> pair,
+        OneOf.OneOf<int, string, bool, double> quad,
+        OneOf.OneOfBase<int, string> outcome,
+        OneOf.OneOf<int, string>? optionalPair)
+      { }
+    }
+    """);
+
+  public static Task TypedIdStruct_Should_Report() => Flag(
+    """
+    #region Purpose
+    // A typed id is named by its type, so the rule still applies.
+    #endregion
+
+    public readonly struct TenantId { }
+
+    public class Contract
+    {
+      public TenantId Id { get; }
+    }
+    """,
+    ("public TenantId Id", "Id", "TenantId"));
+
+  public static Task NonExemptProperty_Should_Report() => Flag(
+    """
+    #region Purpose
+    // A property of a named role type still reports.
+    #endregion
+    using System.Net.Http;
+
+    public class Sample
+    {
+      public HttpClient Client { get; }
+    }
+    """,
+    ("public HttpClient Client", "Client", "HttpClient"));
+
+  public static Task ForeignOneOf_Should_Report() => Flag(
+    """
+    #region Purpose
+    // OneOf outside namespace OneOf is a named role type.
+    #endregion
+
+    namespace App
+    {
+      public readonly struct OneOf { }
+    }
+
+    public class Sample
+    {
+      public App.OneOf Value { get; }
+    }
+    """,
+    ("public App.OneOf Value", "Value", "OneOf"));
+
+  public static Task OneOfBaseSubclass_Should_Report() => Flag(
+    """
+    #region Purpose
+    // A named subclass of OneOfBase is the role. The base type itself is the skip.
+    #endregion
+
+    namespace OneOf
+    {
+      public abstract class OneOfBase<T0, T1> { }
+    }
+
+    public class PaymentResult : OneOf.OneOfBase<int, string> { }
+
+    public class Sample
+    {
+      public PaymentResult Outcome { get; }
+    }
+    """,
+    ("public PaymentResult Outcome", "Outcome", "PaymentResult"));
 
   public static Task EnumMembers_Should_BeClean() => Clean(
     """

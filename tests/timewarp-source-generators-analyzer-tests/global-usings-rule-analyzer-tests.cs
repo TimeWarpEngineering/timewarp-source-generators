@@ -1,5 +1,5 @@
 #region Purpose
-// TW0007 cases: namespace-first warns; skips for global/static/alias/global-usings file; configurable filename.
+// TW0007 cases: namespace-first warns; skips for global/static/alias/global-usings file, shebang runfiles; configurable filename.
 #endregion
 
 namespace TimeWarp.SourceGenerators.AnalyzerTests;
@@ -211,6 +211,53 @@ internal static class GlobalUsingsRuleAnalyzerTests
     );
 
     Expect.Equal(1, diagnostics.Length, "TW0007 reports without an editorconfig severity.");
+  }
+
+  public static async Task ShebangRunfile_Should_NotReport()
+  {
+    const string source =
+      """
+      #!/usr/bin/dotnet --
+      using System.Text;
+      public class Widget
+      {
+      }
+      """;
+
+    SyntaxTree syntaxTree = CSharpSyntaxTree.ParseText(
+      source,
+      new CSharpParseOptions(LanguageVersion.Latest)
+    );
+    int usingCount = syntaxTree
+      .GetRoot()
+      .DescendantNodes()
+      .OfType<Microsoft.CodeAnalysis.CSharp.Syntax.UsingDirectiveSyntax>()
+      .Count();
+    Expect.Equal(1, usingCount, "The shebang file still contains its using.");
+
+    ImmutableArray<Diagnostic> diagnostics = await AnalyzerTestDriver.GetDiagnosticsAsync(
+      source,
+      "/src/run.cs"
+    );
+    Expect.Equal(0, diagnostics.Length, "A file whose text starts with #! keeps its usings.");
+  }
+
+  public static async Task FileWithoutShebang_Should_Report()
+  {
+    const string source =
+      """
+      using System.Text;
+      public class Widget
+      {
+      }
+      """;
+
+    ImmutableArray<Diagnostic> diagnostics = await AnalyzerTestDriver.GetDiagnosticsAsync(
+      source,
+      "/src/widget.cs"
+    );
+    Expect.Equal(1, diagnostics.Length, "A file without a shebang still reports TW0007.");
+    Expect.Contains("System.Text", diagnostics[0].GetMessage(), "The reported using is System.Text.");
   }
 
   public static void Descriptor_Should_BeWarningEnabledByDefaultWithKebabFilename()
