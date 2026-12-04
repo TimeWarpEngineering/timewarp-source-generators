@@ -94,6 +94,10 @@ Steven went through the cases one at a time (Steven 2026-12-04):
 - [x] Version bumped
 - [x] Build, tests and audit pass
 
+## Review
+
+- Round 1: Done
+
 ## Notes
 
 timewarp-architecture task 566 waits on the release that contains this task. Its measurements are in
@@ -129,8 +133,17 @@ Gates:
 - `ganda repo audit` — pass, 41 passed, 0 failed, 1 warning (`vscode-window-icon`, already present).
 - `./bin/dev check-version` — pass. Source `1.0.0-beta.20` is one prerelease increment ahead of NuGet `1.0.0-beta.19`. Safe to release.
 
+### Review disposition
+
+- Rounds: 1. Effort 2, roster: general (claude-opus-5-5 review oracle).
+- Final counts: bug 0, suggestion 0, nit 0 (0 open, 0 fixed, 0 wontfix).
+- Disposition: **clean**. The goal restatement matches the task, and no misread was found.
+- Paths: `review/review-framework.md`, `review/round-1/general.md`, `review/round-1/merged.md`, `review/disposition.md`.
+
 ## Session
 
 - Created: b4084b5f-e70f-48de-a646-6fb19da165f7 (2026-12-04)
 - Implementation: 2026-12-04. TWA0023 skips the value-like set and OneOf/OneOfBase. TW0007 skips shebang files. Version 1.0.0-beta.20.
 - Implement oracle: implemented by implementer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7), session 45a36b10-7037-4183-9cc6-0338b6696aef, max-turns 500, Done — 2026-12-04T11:28:28Z
+- Review oracle: claude (model claude-opus-5-5), effort 2, roster general, turn cap 120, round 1, disposition clean — 2026-12-04
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 9b9a5ff3-21a9-4c96-90bc-6aaf7b6b6a90, max-turns 120, artifacts general.md, merged.md, disposition.md — 2026-12-04T11:29:54Z
