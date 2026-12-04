@@ -91,6 +91,13 @@ are updated; version goes to 1.0.0-beta.21. Build, analyzer tests and `ganda rep
 
 - Created: b4084b5f-e70f-48de-a646-6fb19da165f7 (2026-12-04)
 - Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session d2f71702-709f-4c7b-82a6-26e238bd4dd9, max-turns 500, Done — 2026-12-04T13:18:58Z
+- Review oracle: grok (model grok-4.7), effort 2, roster general, turn cap 120 (cursor uncapped), round 1, disposition clean — 2026-12-04
+- Review oracle: review by reviewer-grok (grok, vendor xai, model grok-4.7), session 56483e0d-9981-436e-83b8-d64562e68fa0, max-turns 120, artifacts general.md, merged.md, disposition.md — 2026-12-04
+- Review oracle: review by reviewer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7), session 56483e0d-9981-436e-83b8-d64562e68fa0, max-turns 120, artifacts general.md, merged.md, disposition.md — 2026-12-04T13:28:54Z
+
+## Review
+
+- Round 1: Done
 
 ## Notes
 
@@ -114,3 +121,10 @@ Gates:
 - `ganda repo audit` (first run): failed `analyzer-suppressions`, a `#pragma warning disable TWA0023` inside a test snippet that stood in for package interfaces. Fix: the stand-in interfaces now use stem names and the implementations rename the parameters, so no suppression is needed; the property skip is covered by the neighbours test (interface `Inner` reports, `ClientHost.Inner` does not). Reran build and the analyzer tests: passed, 107/107.
 
 - `ganda repo audit` (after the fix): pass, 41 passed, 0 failed, 1 warning (`vscode-window-icon`: `.vscode/settings.json` missing; a warning that was already there, not a failure).
+
+### Review disposition
+
+- Rounds: 1. Effort 2, roster: general (grok-4.7 review oracle).
+- Final counts: bug 0, suggestion 0, nit 0 (0 open, 0 fixed, 0 wontfix).
+- Disposition: **clean**. The goal restatement matches the task, and no misread was found.
+- Paths: `review/review-framework.md`, `review/round-1/general.md`, `review/round-1/merged.md`, `review/disposition.md`.
