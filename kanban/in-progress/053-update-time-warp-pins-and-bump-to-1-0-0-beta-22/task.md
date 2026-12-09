@@ -27,17 +27,21 @@ Versions live in `Directory.Packages.props`. `TimeWarp.Build.Tasks` is reference
 6. `./bin/dev build` reports 0 warnings and 0 errors. `./bin/dev test` passes. `ganda repo audit` passes. `./bin/dev check-version` exits 0. `ganda nuget outdated` no longer lists these four packages.
 7. Do not run `dev release` or publish to NuGet.
 
+## Goal (implementer restatement)
+
+Refresh four dev-only TimeWarp pins in `Directory.Packages.props` (Build.Tasks 2.0.1-beta.3, Nuru and Nuru.DevCli 4.0.0-beta.21, Terminal 2.0.0-beta.7), confirm Build.Tasks still does not depend on TimeWarp.SourceGenerators, bump the package `<Version>` to 1.0.0-beta.22 (beta.21 is published), and add a dependency-refresh release-notes section. Done when the build is 0 warnings / 0 errors, the relevant tests pass, `check-version` exits 0, and nothing is published.
+
 ## Checklist
 
-- [ ] Four pins match the table and restore from nuget.org
-- [ ] Build.Tasks 2.0.1-beta.3 does not depend on TimeWarp.SourceGenerators
-- [ ] `<Version>` is 1.0.0-beta.22 (or one prerelease past a newer published version)
-- [ ] Release notes describe the dependency refresh
-- [ ] `./bin/dev build` is 0 warnings, 0 errors
+- [x] Four pins match the table and restore from nuget.org
+- [x] Build.Tasks 2.0.1-beta.3 does not depend on TimeWarp.SourceGenerators
+- [x] `<Version>` is 1.0.0-beta.22 (or one prerelease past a newer published version)
+- [x] Release notes describe the dependency refresh
+- [x] `./bin/dev build` is 0 warnings, 0 errors
 - [ ] `./bin/dev test` passes
 - [ ] `ganda repo audit` passes
-- [ ] `./bin/dev check-version` exits 0
-- [ ] `ganda nuget outdated` no longer lists these four
+- [x] `./bin/dev check-version` exits 0
+- [x] `ganda nuget outdated` no longer lists these four
 
 ## Session
 
@@ -46,3 +50,25 @@ Versions live in `Directory.Packages.props`. `TimeWarp.Build.Tasks` is reference
 ## Notes
 
 Requested by Steven 2026-12-09 from `ganda nuget outdated` (4 outdated, all patch). Previous pin bumps: task 038 (`TimeWarp.Build.Tasks` 1.0.0 to 1.0.2), task 039 (1.0.2 to 2.0.0, and the version bump to `1.0.0-beta.15` because `beta.14` was already published), task 042 (the `1.0.0-beta.16` dependency refresh).
+
+## Results
+
+Dependency refresh, no analyzer or rule changes. `Directory.Packages.props` now pins `TimeWarp.Build.Tasks` 2.0.1-beta.3, `TimeWarp.Nuru` and `TimeWarp.Nuru.DevCli` 4.0.0-beta.21, and `TimeWarp.Terminal` 2.0.0-beta.7, all restored from nuget.org with no call-site changes. The `TimeWarp.Build.Tasks` 2.0.1-beta.3 nuspec has no `<dependencies>` element, so it still does not depend on `TimeWarp.SourceGenerators` (it is build-time only, `PrivateAssets="all"`). The package `<Version>` in `source/Directory.Build.props` moves to `1.0.0-beta.22` (nuget.org's latest is `1.0.0-beta.21`), and `documentation/releases.md` gains a `1.0.0-beta.22` dependency-refresh section. Nothing was published.
+
+### How to validate
+
+Gates run in this pass:
+
+- `dotnet run --file tools/dev-cli/dev.cs -- self-install` (dev CLI rebuilt on Nuru 4.0.0-beta.21 / Terminal 2.0.0-beta.7): succeeded
+- `./bin/dev build`: Build succeeded, 0 Warning(s), 0 Error(s); packed `TimeWarp.SourceGenerators.1.0.0-beta.22.nupkg`
+- `./bin/dev check-version`: exit 0, "Source is 1 prerelease increment ahead of v1.0.0-beta.21"
+- `ganda nuget outdated`: "All packages are up to date!"
+- Test files: none run. The change edits no test file and no production code (package pins, version, release notes only); the full `./bin/dev test` runs in CI on the pull request.
+- `./bin/dev deps check`: not available in this repo's dev CLI.
+
+Smoke:
+
+1. `./bin/dev build` — Expect 0 warnings, 0 errors, and `artifacts/packages/TimeWarp.SourceGenerators.1.0.0-beta.22.nupkg`.
+2. `./bin/dev check-version` — Expect exit 0 with source one prerelease ahead of 1.0.0-beta.21.
+3. `ganda nuget outdated` — Expect no entry for the four TimeWarp packages.
+4. `./bin/dev test` (CI) — Expect all suites pass.

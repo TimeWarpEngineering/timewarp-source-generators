@@ -1,5 +1,12 @@
 # Release Notes
 
+## 1.0.0-beta.22
+
+Dependency refresh (task 053). No analyzer or rule changes.
+
+- Dev CLI: `TimeWarp.Nuru` and `TimeWarp.Nuru.DevCli` 4.0.0-beta.19 to 4.0.0-beta.21, and `TimeWarp.Terminal` 2.0.0-beta.5 to 2.0.0-beta.7.
+- Repository build: `TimeWarp.Build.Tasks` 2.0.1-beta.2 to 2.0.1-beta.3 (build-time only, not shipped in the package).
+
 ## 1.0.0-beta.21
 
 TWA0023 skips a public property, and the parameters of a public method, when that member implicitly implements an interface member (`IRequestHandler.Handle`, `IEntityTypeConfiguration<T>.Configure`, `IIncrementalGenerator.Initialize`). The interface fixes those names, and CA1725 fails a parameter renamed away from the interface's name. The interface's own declaration still reports, so a name we own is fixed there. A method or property that implements no interface member still reports. TWA0023 also skips `Microsoft.AspNetCore.Components.EventCallback` and `EventCallback<T>`, because `@bind-Value` requires a parameter named `ValueChanged`.
