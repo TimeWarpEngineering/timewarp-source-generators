@@ -38,8 +38,8 @@ Refresh four dev-only TimeWarp pins in `Directory.Packages.props` (Build.Tasks 2
 - [x] `<Version>` is 1.0.0-beta.22 (or one prerelease past a newer published version)
 - [x] Release notes describe the dependency refresh
 - [x] `./bin/dev build` is 0 warnings, 0 errors
-- [ ] `./bin/dev test` passes
-- [ ] `ganda repo audit` passes
+- [x] `./bin/dev test` passes
+- [ ] `ganda repo audit` passes (host audit step runs and attests it on the pushed head)
 - [x] `./bin/dev check-version` exits 0
 - [x] `ganda nuget outdated` no longer lists these four
 
@@ -47,6 +47,12 @@ Refresh four dev-only TimeWarp pins in `Directory.Packages.props` (Build.Tasks 2
 
 - Created: 01a258ab-dae7-7ac2-bdae-accbe70bbaf8 (2026-12-09)
 - Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 63f91b72-21bd-484a-bcf5-080065115393, max-turns 500, Done — 2026-12-09T02:57:54Z
+- Reviewer: grok session `01a258bc-73d6-7623-9aef-1ad1530081e2` (2026-12-09). Effort 1, roster general, turn cap 80. Round 1. Open finding M1. Disposition not written.
+- Review oracle: review by reviewer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7-build), session 01a258bc-73d6-7623-9aef-1ad1530081e2, max-turns 80, artifacts general.md, merged.md — 2026-12-09T03:02:23Z
+
+## Review
+
+- Round 1: Blocked — open M1
 
 ## Notes
 
@@ -64,7 +70,10 @@ Gates run in this pass:
 - `./bin/dev build`: Build succeeded, 0 Warning(s), 0 Error(s); packed `TimeWarp.SourceGenerators.1.0.0-beta.22.nupkg`
 - `./bin/dev check-version`: exit 0, "Source is 1 prerelease increment ahead of v1.0.0-beta.21"
 - `ganda nuget outdated`: "All packages are up to date!"
-- Test files: none run. The change edits no test file and no production code (package pins, version, release notes only); the full `./bin/dev test` runs in CI on the pull request.
+- `./bin/dev test` (fix pass for review round 1 M1): exit 0. This repo's dev CLI takes no file argument and its suite is two Release console projects, so this is the only way to run the tests that cover the pin change.
+  - `tests/timewarp-source-generators-test-console/timewarp-source-generators-test-console.csproj`: built and ran, exit 0
+  - `tests/timewarp-source-generators-analyzer-tests/timewarp-source-generators-analyzer-tests.csproj`: Passed 107, Failed 0, Total 107
+- `ganda repo audit`: not run in the implementer pass. The walk's host audit step audits and attests the pushed head after this pass and sends any failure back.
 - `./bin/dev deps check`: not available in this repo's dev CLI.
 
 Smoke:
@@ -72,4 +81,15 @@ Smoke:
 1. `./bin/dev build` — Expect 0 warnings, 0 errors, and `artifacts/packages/TimeWarp.SourceGenerators.1.0.0-beta.22.nupkg`.
 2. `./bin/dev check-version` — Expect exit 0 with source one prerelease ahead of 1.0.0-beta.21.
 3. `ganda nuget outdated` — Expect no entry for the four TimeWarp packages.
-4. `./bin/dev test` (CI) — Expect all suites pass.
+4. `./bin/dev test` — Expect test-console exits 0 and analyzer tests report Passed 107, Failed 0.
+5. `ganda repo audit` — Expect exit 0 (the host audit step runs it on the pushed head).
+
+### Review
+
+Round 1, effort 1, roster general (grok session `01a258bc-73d6-7623-9aef-1ad1530081e2`, 2026-12-09). Counts: bug 1 open / 0 fixed / 0 wontfix, suggestion 0, nit 0. Disposition is not written. M1 is open: requirement 6's `./bin/dev test` and `ganda repo audit` have no recorded pass. No wontfix and no escalation.
+
+Paths: `review/review-framework.md`, `review/round-1/general.md`, `review/round-1/merged.md`.
+
+## Learnings
+
+Misread: `## Goal (implementer restatement)` says the work is done when the build is 0 warnings and 0 errors, the relevant tests pass, `check-version` exits 0, and nothing is published. Requirement 6 also requires `./bin/dev test` to pass, `ganda repo audit` to pass, and `ganda nuget outdated` to stop listing the four packages. The restatement drops audit and the outdated check from the done line and narrows the test gate to "the relevant tests". The implementer then recorded no test run and no audit. The pin list, the Build.Tasks dependency check, the `1.0.0-beta.22` bump, and the dependency-refresh release notes in that restatement match the task. `ganda nuget outdated` was still run and recorded.
