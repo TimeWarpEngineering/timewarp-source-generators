@@ -115,6 +115,6 @@ Misread in `## Goal (implementer restatement)` acceptance criterion 2: it says t
 
 ## Parked
 
-2026-12-15 at implement: undeclared write of brief at implement
+2026-12-15 at verify: no progress at verify
 
 No failing command output.
