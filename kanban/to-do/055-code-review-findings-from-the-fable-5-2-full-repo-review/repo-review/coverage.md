@@ -17,5 +17,7 @@ A = `source/timewarp-source-generators/`, F = `source/timewarp-source-generators
 | Global-usings analyzer reference | files | skipped | Reviewer stopped at source and fixtures |
 | A/comment-*, A/purpose-*, F/comment-*, T/comment-*, T/purpose-* | comments | examined | Production and tests, including source-file-ownership.cs |
 | Comment-specific docs and external parity | comments | skipped | No external implementation comparison |
+| T/{analyzer-test-driver,program,expect,global-usings}.cs, A/build, release tracking, csprojs and props | harness | examined | Harness, tests for global usings and length, manifests and release entries |
+| Other helper call sites and A/file-name-rule-analyzer.cs | harness | sampled | Usage search and lines 80–169 here; full file in files |
 
 Static inspection only. Earlier recorded experiments and current code inspection are distinct from a new execution.
