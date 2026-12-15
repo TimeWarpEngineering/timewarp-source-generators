@@ -43,6 +43,12 @@ Acceptance:
 - Created: 137d67b1-4221-459e-8e27-5d84732b91f2 (2026-12-15)
 - Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 48898ac6-7611-4020-8c9f-8afda83a648b, max-turns 500, Done — 2026-12-15T14:00:42Z
 - Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 6f8ddf65-60cb-4116-8da3-b0708317230b, max-turns 500, Done — 2026-12-15T14:02:32Z
+- Review oracle round 1: general (grok), effort 3, turn cap 200, 2026-12-15. Open findings M1 (bug) and M2 (suggestion) in `review/round-1/merged.md`. Disposition not written.
+- Review oracle: review by reviewer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7-build), session 01a27a03-a189-7843-b9d4-a76e08e35275, max-turns 200, artifacts general.md, merged.md — 2026-12-15T14:16:29Z
+
+## Review
+
+- Round 1: Blocked — open M1, M2
 
 ## Notes
 
@@ -118,4 +124,10 @@ Fix pass 1 (verify: `source-file-line-cap`, analyzer file 525 lines), on the tre
 - `./bin/dev build`: succeeded, 0 warnings, 0 errors.
 - `dotnet tests/timewarp-source-generators-analyzer-tests/bin/Release/net11.0/timewarp-source-generators-analyzer-tests.dll`:
   Passed 133, Failed 0 (all TWA0023 cases in `type-stem-identifier-*-analyzer-tests.cs`; no test file edited).
+
+### Review round 1
+
+Roster: general, effort 3. Counts: bug 1 open, suggestion 1 open, nit 0. Disposition is not written; M1 and M2 are open in `review/round-1/merged.md`. Paths: `review/review-framework.md`, `review/round-1/general.md`, `review/round-1/merged.md`.
+
+The Goal's constructor clause (report the defining declaration) matches parent finding A4's owner rule for partial methods. The implementation reports the implementing constructor parameter instead. That is M1, not a misread of the task. No `## Learnings` entry.
 
