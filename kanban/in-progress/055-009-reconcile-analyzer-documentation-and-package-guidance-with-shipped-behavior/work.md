@@ -77,6 +77,10 @@ Scratch evidence (not kept in the repo): `/tmp/tw0001-pragma-8V2J`, a `net11.0` 
 - **C5 public type consistency.** Not sealed. `FileNameRuleAnalyzer`, `GlobalUsingsRuleAnalyzer`, `FileLengthAnalyzer` and `PurposeRegionAnalyzer` remain unsealed. `analyzer-failure-tests.cs` derives `ThrowingAnalyzer` from `GlobalUsingsRuleAnalyzer`, and sealing a public type is a breaking API change with no reported need. `FileNameRuleAnalyzer` and `GlobalUsingsRuleAnalyzer` still have no `<summary>`. That is left alone because `CS1591` is off repo-wide and the docs do not depend on it.
 - **D7 stale files.** `build-nugets.ps1` was deleted by 67c5174 (055-007) and `tools/dev-cli/source/Directory.Build.props` by a7a54c7 (055-006). `test-command.cs` Design no longer says "TW0007 analyzer-tests console". `file-name-rule-analyzer.cs` already ends in a newline. Fixed here: the readme badge, `MSBuildLoggerVerbosity` (not an MSBuild property) in the test-console csproj, the final newlines of `source/timewarp-source-generators/global-usings.cs` and `tools/dev-cli/global-usings.cs`, and the stale Purpose/comment text in the test consoles and the code-fix `global-usings.cs`. CRLF files keep CRLF.
 
+### Review round 1
+
+Effort 2, roster general. The restatement matches the task; no misread. One open bug: M1, the TW0001 reference callout and the file-name how-to still prescribe `#pragma warning disable TW0001`. Counts: bug 1 open, suggestion 0, nit 0. Disposition is not written; the fix pass is still open. Paths: `review/review-framework.md`, `review/round-1/general.md`, `review/round-1/merged.md`.
+
 ## Refactor proposal
 
 TW0001 and TW0007 `excluded_files` cannot list more than one entry from an `.editorconfig` file: the compiler cuts the value at the first `;`, and 055-004 made a comma a literal part of a name. A follow-up task should accept `,` as the separator, as `exclude_paths`, `allowed_prefixes` and `exempt_methods` already do, and add a test that parses a real `.editorconfig` with `AnalyzerConfig.Parse`. The current tests feed option dictionaries straight to the analyzer and skip the parser, which is why this went unnoticed. That changes analyzer behavior, so it is out of scope here. The repo's root `.editorconfig` TW0001 `excluded_files` line has the same truncation. No project here loads TW0001 under that file (the smoke console has its own `root = true`), so it has no effect and is left as is.
@@ -84,3 +88,9 @@ TW0001 and TW0007 `excluded_files` cannot list more than one entry from an `.edi
 ## Session
 
 - Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 9b2de219-6632-4388-8c1d-daa446207476, max-turns 500, Done — 2026-12-15T21:28:27Z
+- Review oracle: general (grok), session 01a27b9c-3bd1-70a2-809d-73fd20834630, GANDA_SESSION 887681, effort 2, turn cap 120. Round 1, M1 open. 2026-12-16
+- Review oracle: review by reviewer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7-build), session 01a27b9c-3bd1-70a2-809d-73fd20834630, max-turns 120, artifacts general.md, merged.md — 2026-12-15T21:37:00Z
+
+## Review
+
+- Round 1: Blocked — open M1
