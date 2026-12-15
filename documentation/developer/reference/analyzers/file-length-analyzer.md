@@ -27,11 +27,11 @@ dotnet_diagnostic.TWA0038.max_lines = 500
 - Paths under an `obj/` or `goldens/` directory below the project directory or `$(RepositoryRoot)`. An ancestor folder above the checkout with one of those names does not count. When neither root contains the file, the whole path is checked.
 - Files under the NuGet package root: `.cs` that a package compiles in through `contentFiles` or a `Compile` item in its build props. The package's `build/TimeWarp.SourceGenerators.props` makes `NuGetPackageRoot` visible. When that key is absent, a `/.nuget/packages/` path segment marks package content.
 - Files outside both the project directory and `$(RepositoryRoot)`. This rule applies only when both `ProjectDir` and `RepositoryRoot` are visible. When either is absent, the rule is off and such a file is reported.
-- Files that match `dotnet_diagnostic.TWA0038.exclude_paths`, a `;`- or `,`-separated glob list. `**` spans directories, and `*` and `?` stay inside one. A glob without a leading `/` matches the end of the path at a directory boundary.
+- Files that match `dotnet_diagnostic.TWA0038.exclude_paths`, a `,`-separated glob list (the analyzer also splits on `;`, but the compiler ends an `.editorconfig` value at the first `;`). `**` spans directories, and `*` and `?` stay inside one. A glob without a leading `/` matches the end of the path at a directory boundary.
 
 ```ini
 [*.cs]
-dotnet_diagnostic.TWA0038.exclude_paths = tools/dev-cli/vendored/**; **/third-party/*.cs
+dotnet_diagnostic.TWA0038.exclude_paths = tools/dev-cli/vendored/**, **/third-party/*.cs
 ```
 
 ## Suppression

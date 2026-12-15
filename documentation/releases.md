@@ -28,6 +28,25 @@ Packaging (task 055-006):
 - Every build of the analyzer project now opens the packed nupkg and fails when it declares a dependency, ships a `lib/` or `ref/` asset, or misses either DLL or props file.
 - Assembly `CommitDate` metadata comes only from `TimeWarp.Build.Tasks`. The repository's own second, empty `CommitDate` attribute is gone, and the build fails when a project has more than one or an empty one.
 
+TWA0023 parameters (task 055-002):
+
+- Lambda, anonymous-method and local-function parameters are now checked, as the reference page already said. A lambda or local function inside an override or an interface implementation is checked too. Expect new TWA0023 warnings on those parameters.
+- The receiver of a classic extension method (`this HttpClient c`) and of a C# 14 `extension(HttpClient c)` block is no longer reported.
+- A partial method, constructor or property pair reports once, on the defining declaration. It used to report once per part.
+- `[TypeStemIdentifier("reason")]` matches only the exact simple name `TypeStemIdentifierAttribute`. A name that only ends with it, such as `MyTypeStemIdentifierAttribute`, no longer opts out.
+
+Region and date grammar (task 055-005):
+
+- TWA0004, TWA0053 and TWA0054 read a region's name from the directive, so legal whitespace after `#` (`# region Purpose`, `#\tregion Design`) counts. Such a file used to get TWA0004, and its comments got TWA0053.
+- TWA0054 dates are exactly four, two and two digits. `(20260-122-031)` is no longer reported; after a keyword an overlong date matches only its id prefix. Task-number lengths and `(256)`-style sizes are unchanged, and the calendar is still not checked.
+- The TWA0053 code fix removes a full-line `/** */` doc comment together with its line break. It used to leave a blank line.
+
+Documentation (task 055-009):
+
+- In an `.editorconfig` file the compiler ends a value at the first `;` or `#`. `excluded_files = Program.cs;Startup.cs` reaches TW0001 and TW0007 as `Program.cs` only, and `allowed_prefixes`, `exclude_paths` and `exempt_methods` keep only their first `;` entry. Analyzer behavior is unchanged. The docs now separate those three lists with `,` and exclude several files from TW0001 or TW0007 with a `[{Program,Startup}.cs]` section that sets `severity = none`.
+- `#pragma warning disable TW0001` never suppressed TW0001, which reports at offset 0. The docs now name `.editorconfig` and `<NoWarn>`, and drop the `<AnalyzerSuppression>` item metadata, which MSBuild does not read.
+- The docs no longer say the package generates no source (it emits `OmitsBaseCallAttribute`) or that TWA0053 and TWA0054 are off by default, and they name the two code fixes (TWA0053, TWA0055). The TW0001 performance text now states what task 055-008 measured.
+
 ## 1.0.0-beta.22
 
 Dependency refresh (task 053). No analyzer or rule changes.

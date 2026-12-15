@@ -37,7 +37,14 @@ The diagnostic message names this file: `Move 'System.Text' to 'global-usings.cs
 ## Step 3: Exclude files if needed
 
 ```ini
-dotnet_diagnostic.TW0007.excluded_files = Program.cs;legacy-usings.cs
+dotnet_diagnostic.TW0007.excluded_files = legacy-usings.cs
+```
+
+The value is one file name pattern (`*` is the only wildcard). The compiler ends an `.editorconfig` value at the first `;` or `#`, so for several files use a section instead:
+
+```ini
+[{Program,legacy-usings}.cs]
+dotnet_diagnostic.TW0007.severity = none
 ```
 
 `global using`, `using static`, aliases, generated files, and the configured global-usings file are skipped without extra config.

@@ -1,3 +1,7 @@
+#region Purpose
+// Global usings for the analyzer and generator assembly.
+#endregion
+
 global using System;
 global using System.Collections.Immutable;
 global using System.IO;

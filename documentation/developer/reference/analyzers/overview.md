@@ -63,6 +63,7 @@ TWA0053 reports a line comment, a block comment, or an XML doc comment outside `
 - **Rule ID**: TWA0053, TWA0054
 - **Category**: Documentation
 - **Default Severity**: Warning (enabled)
+- **Code fix**: TWA0053 removes the comment. TWA0054 has none.
 
 [Full Reference](./comment-region-analyzer.md)
 
@@ -73,12 +74,17 @@ Reports an override of a virtual `void`, `Task`, or `ValueTask` method whose bod
 - **Rule ID**: TWA0055
 - **Category**: Usage
 - **Default Severity**: Warning (enabled)
+- **Code fix**: inserts the base call
 
 ```ini
 dotnet_diagnostic.TWA0055.severity = none
 ```
 
 [Full Reference](./override-calls-base-analyzer.md)
+
+## Code fixes
+
+TWA0053 and TWA0055 offer an optional code action. Every other rule reports a diagnostic and has no code fix.
 
 ## Common Configuration
 
@@ -88,9 +94,11 @@ All analyzers are configured through `.editorconfig`:
 # Opt out
 dotnet_diagnostic.TW0001.severity = none
 
-# Configure exceptions
-dotnet_diagnostic.TW0001.excluded_files = *.g.cs;*.Generated.cs
+# Configure an exception (one file name pattern)
+dotnet_diagnostic.TW0001.excluded_files = Legacy*.cs
 ```
+
+The compiler ends an `.editorconfig` value at the first `;` or `#`. Separate list entries with `,` where a key accepts it (`exclude_paths`, `allowed_prefixes`, `exempt_methods`).
 
 ## Analyzer Categories
 
@@ -101,9 +109,9 @@ dotnet_diagnostic.TW0001.excluded_files = *.g.cs;*.Generated.cs
 
 ## Suppression Methods
 
-1. **File-level pragma**:
+1. **Pragma** (not TW0001, which reports at offset 0 before any directive):
    ```csharp
-   #pragma warning disable TW0001
+   #pragma warning disable TW0007
    ```
 
 2. **Project-wide**:

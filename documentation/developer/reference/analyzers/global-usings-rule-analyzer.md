@@ -54,10 +54,10 @@ dotnet_diagnostic.TW0007.filename = GlobalUsings.cs
 ### Exceptions
 
 ```ini
-dotnet_diagnostic.TW0007.excluded_files = legacy-usings.cs;*.KeepUsings.cs
+dotnet_diagnostic.TW0007.excluded_files = *.KeepUsings.cs
 ```
 
-Each entry is a file name. `;` separates entries; a comma is part of the name. `*` is the only wildcard, every other character is literal, and matching ignores case. Files that a NuGet package compiles in are reported like the project's own files.
+Each entry is a file name. The analyzer splits the value on `;`, and a comma is part of the name. In an `.editorconfig` file the compiler ends the value at the first `;` or `#`, so only one entry reaches the analyzer. For several files, turn the rule off in a section such as `[{Program,legacy-usings}.cs]` with `dotnet_diagnostic.TW0007.severity = none`. `*` is the only wildcard, every other character is literal, and matching ignores case. Files that a NuGet package compiles in are reported like the project's own files.
 
 Default exceptions include generated and designer patterns (`*.g.cs`, `*.Generated.cs`, `*.designer.cs`, `*.razor.cs`, assembly-info / GlobalUsings.g.cs).
 
