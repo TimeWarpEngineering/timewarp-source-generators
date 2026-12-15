@@ -42,6 +42,12 @@ Acceptance criteria:
 - Created: 137d67b1-4221-459e-8e27-5d84732b91f2 (2026-12-15)
 - Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 657f694f-3ca9-40f6-b7a6-32b32d87af62, max-turns 500, Done — 2026-12-15T05:30:08Z
 - Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session f951fed8-3688-4eae-91f1-9889cefc8f03, max-turns 500, Done — 2026-12-15T10:05:53Z
+- Review oracle: general reviewer (grok 4.7), session 01a2792b-07bd-71b2-9cdc-2cec61c02982, effort 2, max-turns 120, clean — 2026-12-15
+- Review oracle: review by reviewer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7-build), session 01a2792b-07bd-71b2-9cdc-2cec61c02982, max-turns 120, artifacts general.md, merged.md, disposition.md — 2026-12-15T10:15:53Z
+
+## Review
+
+- Round 1: Done
 
 ## Notes
 
@@ -98,6 +104,15 @@ Expect: the analyzer-tests console prints `Passed: 119  Failed: 0  Total: 119`, 
 (`per-tree max_lines applies to its path only` and the rest), and the four `TW0001 ...` cases.
 Negative check: comment out `ThrowOnAnalyzerFailure(diagnostics);` in `analyzer-test-driver.cs` and rerun.
 Expect three `FAIL throwing analyzer ...` lines with full stack traces and exit code 1.
+
+### Review
+
+Round 1, effort 2, roster general. Counts: bug 0, suggestion 0, nit 0 (all open/fixed/wontfix zero). Disposition: clean. No misread between `## Goal (implementer restatement)` and the original checklist.
+
+- `kanban/in-progress/055-001-make-analyzer-failures-visible-and-test-real-file-inputs/review/review-framework.md`
+- `kanban/in-progress/055-001-make-analyzer-failures-visible-and-test-real-file-inputs/review/round-1/general.md`
+- `kanban/in-progress/055-001-make-analyzer-failures-visible-and-test-real-file-inputs/review/round-1/merged.md`
+- `kanban/in-progress/055-001-make-analyzer-failures-visible-and-test-real-file-inputs/review/disposition.md`
 
 ## Parked
 
