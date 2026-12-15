@@ -42,6 +42,7 @@ Acceptance criteria:
 ## Session
 
 - Created: 137d67b1-4221-459e-8e27-5d84732b91f2 (2026-12-15)
+- Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 6ea3400a-e19c-4d35-9702-2a12affc4086, max-turns 500, Done — 2026-12-15T05:30:31Z
 
 ## Notes
 
@@ -93,3 +94,9 @@ Expect:
 3. `failure` prints the `::error::Trusted publishing probe failed` line and exits 1 with no OK line; `success` prints `Trusted publishing OK` and exits 0.
 4. `Passed: 35  Failed: 0`: CI mode matrix and rejection, API key selection with inert fixtures, null/found/not-listed lookups, published/duplicate/unconfirmed/failed pushes, probe script with success/failure/cancelled/skipped/empty outcomes, and workflow.yml checks that only a release continues past a failed login and that no `--api-key` reaches the command line.
 5. No output (both removed). (Run locally: matched.)
+
+## Parked
+
+2026-12-15 at implement: undeclared write of brief at implement
+
+No failing command output.
