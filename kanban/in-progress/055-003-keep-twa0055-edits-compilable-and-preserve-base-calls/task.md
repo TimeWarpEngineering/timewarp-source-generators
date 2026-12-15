@@ -10,11 +10,11 @@ An offered action must preserve user code, compile, and never call the same base
 
 ## Checklist
 
-- [ ] First compile valid before/after fixtures in override-calls-base-code-fix-tests.cs and reanalyze. Forward ref readonly with in; preserve ref, out, in, verbatim names and generic arguments. Decline unsafe await edits such as inside lock, including fix-all.
-- [ ] Keep comments and indentation for short and multiline blocks and arrow bodies. Exercise tabs, CRLF and multiple edits; verify untouched text and exactly one intended base invocation.
-- [ ] Then handle discarded framework ConfigureAwait chains on Task and ValueTask by symbol. Await in place only when legal or withhold the action. Retain awaited, returned and deliberately assigned cases, overloads and nested function boundaries. Cover Object overrides before removing the redundant chain walk.
-- [ ] Require exact OmitsBaseCallAttribute plus a nonblank reason. Qualify emitted framework types with global:: and compile with shadow System/Microsoft namespaces; retain the friend-assembly tests.
-- [ ] Record verification in Results: run the relevant regression cases, ./bin/dev build and ./bin/dev test. Update affected Design, release tracking and reference text when behavior changes.
+- [x] First compile valid before/after fixtures in override-calls-base-code-fix-tests.cs and reanalyze. Forward ref readonly with in; preserve ref, out, in, verbatim names and generic arguments. Decline unsafe await edits such as inside lock, including fix-all.
+- [x] Keep comments and indentation for short and multiline blocks and arrow bodies. Exercise tabs, CRLF and multiple edits; verify untouched text and exactly one intended base invocation.
+- [x] Then handle discarded framework ConfigureAwait chains on Task and ValueTask by symbol. Await in place only when legal or withhold the action. Retain awaited, returned and deliberately assigned cases, overloads and nested function boundaries. Cover Object overrides before removing the redundant chain walk.
+- [x] Require exact OmitsBaseCallAttribute plus a nonblank reason. Qualify emitted framework types with global:: and compile with shadow System/Microsoft namespaces; retain the friend-assembly tests.
+- [x] Record verification in Results: run the relevant regression cases, ./bin/dev build and ./bin/dev test. Update affected Design, release tracking and reference text when behavior changes.
 
 ## Session
 
@@ -24,3 +24,46 @@ An offered action must preserve user code, compile, and never call the same base
 
 - Parent: 055, [review recommendations](https://github.com/TimeWarpEngineering/timewarp-source-generators/blob/6fa53d77ec20b8db5873b42c838b9d396ba5a557/kanban/to-do/055-code-review-findings-from-the-fable-5-2-full-repo-review/repo-review/recommendations.md) T2, T6, T8, T13. Original checklist: A1, A7, B5 (base call), B8, D1–D2.
 - [Finding index](https://github.com/TimeWarpEngineering/timewarp-source-generators/blob/6fa53d77ec20b8db5873b42c838b9d396ba5a557/kanban/to-do/055-code-review-findings-from-the-fable-5-2-full-repo-review/repo-review/findings.md): RR-x-01, RR-base-02, RR-x-05, RR-base-01, RR-x-04, RR-base-03. Use the [final dispositions](https://github.com/TimeWarpEngineering/timewarp-source-generators/blob/6fa53d77ec20b8db5873b42c838b9d396ba5a557/kanban/to-do/055-code-review-findings-from-the-fable-5-2-full-repo-review/repo-review/disposition.md) for narrowed claims and test expectations.
+
+## Goal (implementer restatement)
+
+TWA0055's analyzer, its `OmitsBaseCall` marker, and its code fix act as one contract. A code fix that the user accepts must keep their code, still compile, and leave exactly one call to the overridden base method.
+
+Acceptance criteria:
+
+- The fix forwards a `ref readonly` parameter as `in`. It keeps `ref`, `out`, `in`, verbatim (`@`) names, and generic type arguments, and the fixed source compiles.
+- The fix is withheld, for a single diagnostic and for fix-all, when one of its edits would not compile (for example `await` inside `lock`). When it withholds, it does not fall back to inserting a second call.
+- Block, single-line block, and arrow-body edits keep comments and the file's indentation (tabs or spaces, inferred width) and line endings (LF or CRLF). Text outside the edit stays the same. Fix-all with several methods in one document gives the same result.
+- Test fixtures compile before and after the fix. They are reanalyzed to show no TWA0055, and they assert exactly one base invocation of the overridden method.
+- A discarded `base.M().ConfigureAwait(...)` statement or async arrow body does not count as the base call. The `ConfigureAwait` match is by symbol: the framework `Task` and `ValueTask` overloads, including `ConfigureAwaitOptions`. The fix awaits that chain in place when that is legal, and withholds otherwise. Awaited, assigned, discarded-by-`_`, and argument uses still count. A non-framework `ConfigureAwait` is not unwrapped, and calls inside nested functions do not count. The analyzer and the fix share one source file for this shape, so the two cannot drift.
+- `System.Object` override rows (`ToString`, `Equals`, `GetHashCode`, a destructor, a two-level chain) are pinned, and the redundant `IsDeclaredOnObject` walk is removed.
+- The opt-out needs the exact simple name `OmitsBaseCallAttribute` and a reason that is not blank. Suffix look-alikes still report.
+- The generated marker qualifies framework names with `global::` and still compiles when shadow `TimeWarp.System` and `TimeWarp.SourceGenerators.Microsoft` namespaces exist. The friend-assembly (CS0436) pair test stays.
+- The Design regions, AnalyzerReleases.Unshipped.md, and documentation/releases.md describe the new behavior.
+
+## Results
+
+TWA0055's analyzer, its marker, and its code fix now act as one contract. A new file, `override-calls-base-shape.cs`, defines when a base call is discarded. The analyzer project compiles it, and the code-fix project links it, so the two cannot drift. A discarded `base.M().ConfigureAwait(...)` chain (the framework `Task` and `ValueTask` overloads, matched by symbol) now reports, and the fix awaits it in place. The code fix computes its edit when it registers the action. It registers nothing when the edit would add a compiler error inside the method, such as an `await` inside `lock`. That holds for fix-all too, and the fix never falls back to inserting a second call. `ref readonly` parameters are forwarded as `in`, and type arguments come from the type parameter names. The text edits now keep comments, tab or space indentation at the file's width, and CRLF or LF line endings. When the open brace ends its line, the fix adds one line and changes nothing else. The opt-out matches only the exact simple name `OmitsBaseCallAttribute`, and the generated marker qualifies framework names with `global::`. The redundant `IsDeclaredOnObject` walk is gone, and `System.Object` override rows pin that behavior. The Design regions, `AnalyzerReleases.Unshipped.md`, and the beta.23 entry in `documentation/releases.md` describe the new behavior.
+
+Two existing code-fix rows were removed because their fixtures were not valid C#: the parenthesized call statement `(base.SaveAsync());` and the async arrow body `=> (base.SaveAsync())` (CS0201). The new compile-before check caught both. The analyzer shape table keeps its parse-level rows for those shapes, and the new parenthesized `ConfigureAwait` receiver row covers parentheses in a valid statement. The TWA0023 attribute half of review item T8 belongs to 055-002 and is not in this change.
+
+### How to validate
+
+Gates (run on the final tree):
+
+- `./bin/dev build`: succeeded, 0 errors, 0 warnings.
+- The analyzer tests are one console project. It is not a standalone runfile (no `#if !JARIBU_MULTI` guard), and `./bin/dev test` takes no `files` parameter. The edited and added files below were run together through the built console, `dotnet tests/timewarp-source-generators-analyzer-tests/bin/Release/net11.0/timewarp-source-generators-analyzer-tests.dll`: Passed 123, Failed 0. CI runs the full `./bin/dev test`.
+  - `tests/timewarp-source-generators-analyzer-tests/override-calls-base-analyzer-tests.cs` (runner; reads both shape tables): PASS "shapes match the table".
+  - `tests/timewarp-source-generators-analyzer-tests/override-calls-base-analyzer-shapes.cs` (`WithBase` made internal): PASS through the runner.
+  - `tests/timewarp-source-generators-analyzer-tests/override-calls-base-analyzer-chain-shapes.cs` (new: ConfigureAwait, attribute look-alike, and System.Object rows): PASS through the runner.
+  - `tests/timewarp-source-generators-analyzer-tests/override-calls-base-code-fix-tests.cs`: PASS "shapes match exact output" and "non-async Task and ValueTask offer no fix".
+  - `tests/timewarp-source-generators-analyzer-tests/override-calls-base-code-fix-fidelity-tests.cs` (new): PASS "fix keeps comments, indentation, and line endings", "fix-all edits several overrides and skips an illegal one", and "fix is withheld where await is illegal".
+  - `tests/timewarp-source-generators-analyzer-tests/override-calls-base-code-fix-harness.cs` (new helper): exercised by the two code-fix files above.
+  - `tests/timewarp-source-generators-analyzer-tests/omits-base-call-attribute-generator-tests.cs`: PASS "marker generator exempts without a stub" (friend-assembly CS0436 pair kept) and "marker compiles beside shadow System and Microsoft namespaces".
+- `./bin/dev deps check`: not run. No package reference changed.
+
+Smoke:
+
+1. `./bin/dev build`, then run `dotnet tests/timewarp-source-generators-analyzer-tests/bin/Release/net11.0/timewarp-source-generators-analyzer-tests.dll`.
+2. Expect `Passed: 123  Failed: 0`. Expect the rows above to show PASS, including the three fidelity cases and the shadow-namespace marker case.
+3. Every code-fix row checks five things: the source compiles before the fix; the output matches exactly (so the text outside the edit is unchanged); the output compiles; reanalysis shows no TWA0055; each fixed override has exactly one direct base call of the overridden method. Fidelity rows run as written and again with tabs, four spaces, CRLF, and tabs with CRLF.

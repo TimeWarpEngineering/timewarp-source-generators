@@ -2,7 +2,17 @@
 
 ## 1.0.0-beta.23
 
-Packaging only (task 055-006). No analyzer or rule changes.
+TWA0055 (task 055-003):
+
+- A discarded `ConfigureAwait` chain no longer counts as the base call. `base.SaveAsync().ConfigureAwait(false);` as a statement, or as an async expression body, now reports. The match is by symbol: the framework `Task` and `ValueTask` `ConfigureAwait` overloads, including `ConfigureAwaitOptions`. Awaiting, assigning, discard-assigning (`_ =`), or passing the chain still counts. A `ConfigureAwait` you declare yourself is not looked through.
+- The code fix awaits a discarded chain in place (`await base.SaveAsync().ConfigureAwait(false);`) and does not insert a second call. The analyzer and the fix compile one shared definition of a discarded call.
+- The code fix offers no action, for one diagnostic or fix-all, when its edit would add a compiler error. Awaiting a discarded call inside `lock` is one case. It never falls back to inserting another call.
+- The code fix forwards a `ref readonly` parameter as `in`, and passes the method's type parameter names as type arguments.
+- The code fix keeps comments, the file's indentation (tabs or spaces, at the file's width), and its line endings (LF or CRLF). When the open brace ends its line, the fix adds one line and changes nothing else. A single-line block or an expression body becomes a block that keeps the original text, comments included.
+- `[OmitsBaseCall]` matches only the exact simple name `OmitsBaseCallAttribute`. An attribute whose name only ends with it, such as `NotOmitsBaseCallAttribute`, no longer suppresses TWA0055.
+- The generated `OmitsBaseCallAttribute` qualifies framework names with `global::`, so it compiles in a project that declares a namespace such as `TimeWarp.System`.
+
+Packaging (task 055-006):
 
 - The package no longer declares a `Microsoft.CodeAnalysis.CSharp` dependency. The compiler and the IDE already host Roslyn, so a consuming project stops restoring it from this package. The analyzer and code-fix DLLs stay under `analyzers/dotnet/cs`, the props stay under `build/` and `buildTransitive/`, and there is still no `lib/` asset.
 - Every build of the analyzer project now opens the packed nupkg and fails when it declares a dependency, ships a `lib/` or `ref/` asset, or misses either DLL or props file.

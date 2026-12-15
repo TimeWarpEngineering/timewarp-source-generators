@@ -7,6 +7,10 @@
 // this generator. This file runs the generator, then the analyzer, with no stub. A second
 // compilation references the first through InternalsVisibleTo. Embedded hides the marker
 // so the two copies do not report CS0436. The same pair without Embedded does.
+// The marker also compiles beside consumer namespaces TimeWarp.System,
+// TimeWarp.SourceGenerators.System, and TimeWarp.SourceGenerators.Microsoft, which would
+// capture an unqualified System or Microsoft name. The same marker with global:: removed
+// fails there, so the check proves the qualification is what keeps it compiling.
 #endregion
 
 namespace TimeWarp.SourceGenerators.AnalyzerTests;
@@ -15,8 +19,33 @@ internal static class OmitsBaseCallAttributeGeneratorTests
 {
   public static readonly (string Name, Func<Task> Body)[] Cases =
   [
-    ("marker generator exempts without a stub", Generator_Should_ExemptWithoutAStub)
+    ("marker generator exempts without a stub", Generator_Should_ExemptWithoutAStub),
+    ("marker compiles beside shadow System and Microsoft namespaces", Generator_Should_CompileBesideShadowNamespaces)
   ];
+
+  private const string ShadowNamespaces =
+    """
+    namespace TimeWarp.System
+    {
+      public class Marker
+      {
+      }
+    }
+
+    namespace TimeWarp.SourceGenerators.System
+    {
+      public class Marker
+      {
+      }
+    }
+
+    namespace TimeWarp.SourceGenerators.Microsoft
+    {
+      public class Marker
+      {
+      }
+    }
+    """;
 
   private const string Reasoned =
     """
@@ -88,7 +117,7 @@ internal static class OmitsBaseCallAttributeGeneratorTests
 
     string combined = string.Join("\n", run.GeneratedSources.Select(source => source.SourceText.ToString()));
     Expect.Contains("class OmitsBaseCallAttribute", combined, "Emits the marker.");
-    Expect.Contains("[Microsoft.CodeAnalysis.Embedded]", combined, "Marks the marker embedded.");
+    Expect.Contains("[global::Microsoft.CodeAnalysis.Embedded]", combined, "Marks the marker embedded.");
     Expect.Contains("class EmbeddedAttribute", combined, "Emits EmbeddedAttribute.");
 
     string[] generated = [.. run.GeneratedSources.Select(source => source.SourceText.ToString())];
@@ -98,9 +127,9 @@ internal static class OmitsBaseCallAttributeGeneratorTests
     Expect.Equal(1, await ReportCountAsync(NoMarker, generated), "Without the marker the override still reports.");
 
     string marker = generated.Single(source => source.Contains("class OmitsBaseCallAttribute", StringComparison.Ordinal));
-    string unmarked = marker.Replace("[Microsoft.CodeAnalysis.Embedded]", "", StringComparison.Ordinal);
+    string unmarked = marker.Replace("[global::Microsoft.CodeAnalysis.Embedded]", "", StringComparison.Ordinal);
     Expect.True(
-      !unmarked.Contains("[Microsoft.CodeAnalysis.Embedded]", StringComparison.Ordinal),
+      !unmarked.Contains("Microsoft.CodeAnalysis.Embedded", StringComparison.Ordinal),
       "The unmarked copy drops Embedded.");
     string[] unmarkedSources = [.. generated.Select(source => source == marker ? unmarked : source)];
 
@@ -108,6 +137,27 @@ internal static class OmitsBaseCallAttributeGeneratorTests
       ConflictCount(unmarkedSources) > 0,
       "Without Embedded, InternalsVisibleTo reports CS0436.");
     Expect.Equal(0, ConflictCount(generated), "Embedded keeps the marker out of the referencing assembly.");
+  }
+
+  public static async Task Generator_Should_CompileBesideShadowNamespaces()
+  {
+    GeneratorDriverRunResult result = AnalyzerTestDriver.RunGenerators(
+      new OmitsBaseCallAttributeGenerator(),
+      "namespace Sample; public class Marker { }");
+    string[] generated = [.. result.Results.Single().GeneratedSources.Select(source => source.SourceText.ToString())];
+    string reasonedBlock = Reasoned.Replace("namespace Sample;", "namespace Sample\n{", StringComparison.Ordinal) + "\n}\n";
+    string user = ShadowNamespaces + "\n\n" + reasonedBlock;
+
+    CSharpCompilation compilation = Compile("App", [user, .. generated], extra: null);
+    Diagnostic[] errors = [.. compilation.GetDiagnostics().Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)];
+    Expect.Equal(0, errors.Length, "The qualified marker binds beside shadow namespaces: " + string.Join("; ", errors));
+    Expect.Equal(0, await ReportCountAsync(user, generated), "The marker still exempts beside shadow namespaces.");
+
+    string[] unqualified = [.. generated.Select(source => source.Replace("global::", "", StringComparison.Ordinal))];
+    CSharpCompilation broken = Compile("App", [user, .. unqualified], extra: null);
+    Expect.True(
+      broken.GetDiagnostics().Any(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error),
+      "Without global:: a shadow namespace captures the marker's framework names.");
   }
 
   private static async Task<int> ReportCountAsync(string user, string[] generated)
