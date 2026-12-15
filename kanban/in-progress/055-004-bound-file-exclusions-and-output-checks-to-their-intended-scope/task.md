@@ -53,12 +53,14 @@ Acceptance:
 - Implement oracle: implement-fix-2 by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session b1866e41-9c41-4778-befe-b0f935b2f5b2, max-turns 500, Done — 2026-12-15T14:35:10Z
 - Review oracle round 2: reviewer-grok (grok), effort 1, roster general, turn cap 80, print mode — 2026-12-15. M1 and M2 confirmed fixed. No new findings. Disposition: clean. Artifacts: `review/review-framework.md`, `review/round-2/general.md`, `review/round-2/merged.md`, `review/disposition.md`.
 - Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 0ef9dea6-051b-421e-b441-15d72c7953a9, max-turns 500, Done — 2026-12-15T15:14:48Z
+- Review oracle round 3: reviewer-grok (grok), effort 1, roster general, turn cap 80, print mode — 2026-12-15. M1 and M2 remain fixed after the origin/master merge. No new findings. Disposition: clean. Artifacts: `review/review-framework.md`, `review/round-3/general.md`, `review/round-3/merged.md`, `review/disposition.md`.
 
 ## Review
 
 - Round 1: Blocked — open M1, M2
 - Fix pass 2: M1 fixed (beta.23 release bullets now name each rule's own folder list: TW0001/TW0007 `obj/`, `bin/`, `artifacts/generated/` case-insensitive; TWA0038/53/54 `obj/`, `goldens/` case-sensitive). M2 fixed (`file-name-rule-analyzer.cs` ends with a newline).
 - Round 2: Done
+- Round 3: Done
 ## Notes
 
 - Parent: 055, [review recommendations](https://github.com/TimeWarpEngineering/timewarp-source-generators/blob/6fa53d77ec20b8db5873b42c838b9d396ba5a557/kanban/to-do/055-code-review-findings-from-the-fable-5-2-full-repo-review/repo-review/recommendations.md) T5, T9. Original checklist: A5–A6, B6–B7.
@@ -142,15 +144,15 @@ stays a literal character (pinned by tests).
 
 ### Review disposition
 
-Rounds: 2. Roster: general. Effort: round 1 was 3 (turn cap 200); round 2 was 1 (turn cap 80, 105-line by-diff budget).
+Rounds: 3. Roster: general. Effort: round 1 was 3 (turn cap 200); rounds 2 and 3 were 1 (turn cap 80).
 
-Final counts (round 2 ledger): bug 0, suggestion 1 fixed, nit 1 fixed. Open 0. Wontfix 0.
+Final counts (round 3 ledger): bug 0, suggestion 1 fixed, nit 1 fixed. Open 0. Wontfix 0.
 
-Disposition: clean. M1 (release note assigned one folder list to every rule) and M2 (missing final newline on `file-name-rule-analyzer.cs`) were fixed in `91c7b5d` and confirmed in round 2. No new findings. The restatement matches the original checklist and T5/T9; no misread.
+Disposition: clean. M1 (release note assigned one folder list to every rule) and M2 (missing final newline on `file-name-rule-analyzer.cs`) were fixed in `91c7b5d`, confirmed in round 2, and confirmed again in round 3 after merge `0185040`. The beta.23 section still names each rule's folder list. The analyzer file still ends with a newline. The merge kept this task's unshipped rows, the comment-region ownership sentence, and the three test registrations. No new findings. The restatement matches the original checklist and T5/T9; no misread.
 
-Paths: `review/review-framework.md`, `review/round-1/merged.md`, `review/round-2/general.md`, `review/round-2/merged.md`, `review/disposition.md`.
+Paths: `review/review-framework.md`, `review/round-1/merged.md`, `review/round-2/merged.md`, `review/round-3/general.md`, `review/round-3/merged.md`, `review/disposition.md`.
 
-Build, test, and audit were not re-run in review. Fix-pass 2 recorded `./bin/dev build` pass and the analyzer console Passed 132, Failed 0.
+Build, test, and audit were not re-run in review. The merge record above covers the integrated tree: `./bin/dev build` pass and the analyzer console Passed 165, Failed 0.
 
 ## Parked
 
