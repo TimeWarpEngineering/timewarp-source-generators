@@ -37,6 +37,8 @@ public static class Program
       ..TypeStemIdentifierNamingAnalyzerTests.Cases,
       ..TypeStemIdentifierExemptionsAnalyzerTests.Cases,
       ..TypeStemIdentifierInterfaceAnalyzerTests.Cases,
+      ..TypeStemIdentifierParameterAnalyzerTests.Cases,
+      ..TypeStemIdentifierDeclarationAnalyzerTests.Cases,
       ..CommentRegionAnalyzerTests.Cases,
       ..ContextRegionTests.Cases,
       ..CommentDatingTests.Cases,
