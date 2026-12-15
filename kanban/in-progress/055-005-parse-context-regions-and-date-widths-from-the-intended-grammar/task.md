@@ -128,3 +128,9 @@ Round 1, effort 2, roster general. Counts: bug 0, suggestion 0, nit 0 (all open/
 ## Learnings
 
 Misread in `## Goal (implementer restatement)`: the last acceptance bullet says "Results record the gates" and does not name `./bin/dev test`. Checklist item 5 requires the relevant regression cases, `./bin/dev build`, and `./bin/dev test`. Results record the build and the analyzer-tests console (`Passed: 132  Failed: 0  Total: 132`) and state that full `./bin/dev test` was not run. That console covers this change. The same split was accepted on task 055-001. Not a product defect. The other restatement criteria match the checklist.
+
+## Parked
+
+2026-12-15 at ci: No CI checks ran on PR #67 into master (waited 10m; saw no workflow run for head 0d4155f); a workflow on master triggers pull_request, but no check registered; the usual cause is a paths filter on that pull_request trigger, which is off the CI standard (one workflow.yml, no paths on pull_request, so every pull request reports CI). Fix: run ganda repo audit in that repo (check workflow-file) and land its fix. Refusing merge. Exception only: --allow-no-ci merges unverified.
+
+No failing command output.
