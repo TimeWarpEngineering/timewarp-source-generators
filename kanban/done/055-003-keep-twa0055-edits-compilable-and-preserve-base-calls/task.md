@@ -94,12 +94,6 @@ Smoke:
 2. Expect `Passed: 136  Failed: 0`. Expect the rows above to show PASS, including the three fidelity cases and the shadow-namespace marker case.
 3. Every code-fix row checks five things: the source compiles before the fix; the output matches exactly (so the text outside the edit is unchanged); the output compiles; reanalysis shows no TWA0055; each fixed override has exactly one direct base call of the overridden method. Fidelity rows run as written and again with tabs, four spaces, CRLF, and tabs with CRLF.
 
-## Parked
-
-2026-12-15 at ci: No CI checks ran on PR #68 into master (waited 10m; saw no workflow run for head 5d4591a); a workflow on master triggers pull_request, but no check registered; the usual cause is a paths filter on that pull_request trigger, which is off the CI standard (one workflow.yml, no paths on pull_request, so every pull request reports CI). Fix: run ganda repo audit in that repo (check workflow-file) and land its fix. Refusing merge. Exception only: --allow-no-ci merges unverified.
-
-No failing command output.
-
 ## Resume note
 
 2026-12-15: GitHub reports [PR #68](https://github.com/TimeWarpEngineering/timewarp-source-generators/pull/68) conflicts with master after 055-005 merged. Fetch and merge origin/master into this task branch, preserving both sides' entries in `source/timewarp-source-generators/AnalyzerReleases.Unshipped.md` and all test registrations. Check the integrated build and analyzer tests and record the results. Keep the normal review and CI gates; the workflow trigger needs no change.
