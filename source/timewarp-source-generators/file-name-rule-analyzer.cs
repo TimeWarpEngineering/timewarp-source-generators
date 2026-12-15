@@ -10,6 +10,11 @@
 // dotnet_diagnostic.TW0001.excluded_files basenames, matched by SourcePathMatching where "*" is
 // the only wildcard. There is no package-ownership gate: package content is reported like an
 // owned file (scope matrix in task 055-004).
+// SelectMany re-enumerates every tree on each compilation change, but the driver compares its
+// outputs by position: an edited or appended tree reruns AnalyzeFileNaming for that tree only, and
+// removing or inserting a tree reruns the trees after it (no more than a cold run, about 5 us a
+// tree). Task 055-008 measured this (spikes/analyzer-hot-paths/findings.md) and kept the generator
+// registration; a syntax-tree analyzer would have no rerun cost to remove.
 #endregion
 
 namespace TimeWarp.SourceGenerators;

@@ -59,6 +59,12 @@
 // which make the same choice, live in TimeWarp.Architecture.Analyzers.
 // Locals/foreach have no AttributeTargets.Local; their hatch is #pragma or editorconfig.
 //
+// ImplementsInterfaceMemberImplicitly runs once per parameter, not once per method. Task 055-008
+// measured a per-method cache (spikes/analyzer-hot-paths/findings.md): real TimeWarp methods average
+// about two checked parameters and GetMembers(name) misses cheaply, so the cache would save under
+// 1 ms per full analysis. It only pays on types with dozens of same-name interface members, and it
+// would need per-compilation state. Re-measure with that spike before caching.
+//
 // The skip set (types whose name says nothing about the role) lives in TypeStemSkipSet.
 //
 // Opt-out: [TypeStemIdentifier(reason)] matched by the exact simple name
