@@ -4,9 +4,10 @@
 
 #region Design
 // One table, one row per shape from task 050. The rows live in
-// OverrideCallsBaseAnalyzerShapes. A referenced-assembly row emits a library so the
-// base body is not in the compilation. The attribute stub is matched by simple name
-// because CompilationWithAnalyzers does not run the marker generator.
+// OverrideCallsBaseAnalyzerShapes and OverrideCallsBaseAnalyzerChainShapes. A
+// referenced-assembly row emits a library so the base body is not in the compilation. The
+// attribute stub is matched by its exact simple name because CompilationWithAnalyzers does
+// not run the marker generator.
 #endregion
 
 namespace TimeWarp.SourceGenerators.AnalyzerTests;
@@ -32,7 +33,8 @@ internal static class OverrideCallsBaseAnalyzerTests
   public static async Task Shapes_Should_MatchTheTable()
   {
     List<string> failures = [];
-    foreach (OverrideCallsBaseAnalyzerShapes.Shape shape in OverrideCallsBaseAnalyzerShapes.All)
+    foreach (OverrideCallsBaseAnalyzerShapes.Shape shape in
+      OverrideCallsBaseAnalyzerShapes.All.Concat(OverrideCallsBaseAnalyzerChainShapes.All))
     {
       try
       {

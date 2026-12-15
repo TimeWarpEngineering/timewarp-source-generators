@@ -425,7 +425,7 @@ internal static class OverrideCallsBaseAnalyzerShapes
       """, [], "")
   ];
 
-  private static string WithBase(string derived) =>
+  internal static string WithBase(string derived) =>
     """
     namespace Sample;
 

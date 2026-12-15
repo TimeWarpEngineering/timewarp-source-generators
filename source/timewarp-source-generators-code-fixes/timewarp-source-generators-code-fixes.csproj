@@ -12,4 +12,10 @@
     <InternalsVisibleTo Include="timewarp-source-generators-analyzer-tests" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- The analyzer and the fix share one definition of a discarded base call (TWA0055). This
+         project cannot reference the analyzer assembly, so the file is compiled into both. -->
+    <Compile Include="..\timewarp-source-generators\override-calls-base-shape.cs" Link="override-calls-base-shape.cs" />
+  </ItemGroup>
+
 </Project>

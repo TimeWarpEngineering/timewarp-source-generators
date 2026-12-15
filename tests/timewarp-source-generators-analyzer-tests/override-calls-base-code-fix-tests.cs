@@ -3,11 +3,18 @@
 #endregion
 
 #region Design
-// The table rows share one base class. Only the override text differs.
+// The table rows share one base class (Wrap). Only the override text differs.
 // Indent is written with spaces in the member strings so the comparison does not depend on
 // raw-string dedent. The omitted-optional row uses its own base, so base.SaveAsync() binds
 // to the method that declares the optional CancellationToken. The same-count overload row
 // leaves that overload untouched and inserts the overridden call.
+// Every row goes through OverrideCallsBaseCodeFixHarness.AssertFixAsync: the source compiles
+// before and after, the output is exact, TWA0055 clears, and one base call remains. A
+// parenthesized call statement or async arrow body such as (base.SaveAsync()) is CS0201, so
+// it has no row here. The parenthesized ConfigureAwait receiver row covers parentheses in a
+// valid statement.
+// Comment, indentation, line-ending, fix-all, and withheld cases live in
+// OverrideCallsBaseCodeFixFidelityTests.
 #endregion
 
 namespace TimeWarp.SourceGenerators.AnalyzerTests;
@@ -151,34 +158,12 @@ internal static class OverrideCallsBaseCodeFixTests
         }
       """),
     (
-      "parenthesized async bare call",
-      """
-        public override async System.Threading.Tasks.Task SaveAsync()
-        {
-          (base.SaveAsync());
-        }
-      """,
-      """
-        public override async System.Threading.Tasks.Task SaveAsync()
-        {
-          await (base.SaveAsync());
-        }
-      """),
-    (
       "async expression body discards the base task",
       """
         public override async System.Threading.Tasks.Task SaveAsync() => base.SaveAsync();
       """,
       """
         public override async System.Threading.Tasks.Task SaveAsync() => await base.SaveAsync();
-      """),
-    (
-      "parenthesized async expression body discards the base task",
-      """
-        public override async System.Threading.Tasks.Task SaveAsync() => (base.SaveAsync());
-      """,
-      """
-        public override async System.Threading.Tasks.Task SaveAsync() => await (base.SaveAsync());
       """),
     (
       "same-count overload is not the overridden method",
@@ -224,6 +209,111 @@ internal static class OverrideCallsBaseCodeFixTests
           base.Update(ref left, out middle, in right);
           middle = left;
         }
+      """),
+    (
+      "ref readonly is forwarded as in",
+      """
+        public override void Peek(ref readonly int value)
+        {
+          Write();
+        }
+      """,
+      """
+        public override void Peek(ref readonly int value)
+        {
+          base.Peek(in value);
+          Write();
+        }
+      """),
+    (
+      "generic method",
+      """
+        public override void Store<TItem>(TItem item)
+        {
+        }
+      """,
+      """
+        public override void Store<TItem>(TItem item)
+        {
+          base.Store<TItem>(item);
+        }
+      """),
+    (
+      "discarded ConfigureAwait chain",
+      """
+        public override async System.Threading.Tasks.Task SaveAsync()
+        {
+          base.SaveAsync().ConfigureAwait(false);
+        }
+      """,
+      """
+        public override async System.Threading.Tasks.Task SaveAsync()
+        {
+          await base.SaveAsync().ConfigureAwait(false);
+        }
+      """),
+    (
+      "discarded ValueTask ConfigureAwait chain",
+      """
+        public override async System.Threading.Tasks.ValueTask ResetAsync()
+        {
+          (base.ResetAsync()).ConfigureAwait(false);
+        }
+      """,
+      """
+        public override async System.Threading.Tasks.ValueTask ResetAsync()
+        {
+          await (base.ResetAsync()).ConfigureAwait(false);
+        }
+      """),
+    (
+      "discarded ConfigureAwaitOptions chain",
+      """
+        public override async System.Threading.Tasks.Task SaveAsync()
+        {
+          base.SaveAsync().ConfigureAwait(System.Threading.Tasks.ConfigureAwaitOptions.None);
+        }
+      """,
+      """
+        public override async System.Threading.Tasks.Task SaveAsync()
+        {
+          await base.SaveAsync().ConfigureAwait(System.Threading.Tasks.ConfigureAwaitOptions.None);
+        }
+      """),
+    (
+      "async expression body discards the ConfigureAwait chain",
+      """
+        public override async System.Threading.Tasks.Task SaveAsync() => base.SaveAsync().ConfigureAwait(false);
+      """,
+      """
+        public override async System.Threading.Tasks.Task SaveAsync() => await base.SaveAsync().ConfigureAwait(false);
+      """),
+    (
+      "ConfigureAwait chain only in a local function",
+      """
+        public override async System.Threading.Tasks.Task SaveAsync()
+        {
+          void Local()
+          {
+            base.SaveAsync().ConfigureAwait(false);
+          }
+
+          Local();
+          await WriteAsync();
+        }
+      """,
+      """
+        public override async System.Threading.Tasks.Task SaveAsync()
+        {
+          await base.SaveAsync();
+          void Local()
+          {
+            base.SaveAsync().ConfigureAwait(false);
+          }
+
+          Local();
+          await WriteAsync();
+        }
       """)
   ];
 
@@ -247,25 +337,9 @@ internal static class OverrideCallsBaseCodeFixTests
 
     foreach (string member in members)
     {
-      string source = Wrap(member);
-      AdhocWorkspace workspace = new();
-      Project project = workspace.AddProject("App", LanguageNames.CSharp);
-      Document document = workspace.AddDocument(project.Id, "widget.cs", SourceText.From(source));
-      SyntaxTree tree = (await document.GetSyntaxTreeAsync())!;
-      ImmutableArray<Diagnostic> diagnostics = await AnalyzerTestDriver.AnalyzeTreeAsync(
-        new OverrideCallsBaseAnalyzer(),
-        tree,
-        [OverrideCallsBaseAnalyzer.DiagnosticId]);
-      Diagnostic diagnostic = diagnostics.Single();
-
-      List<CodeAction> actions = [];
-      CodeFixContext codeFixContext = new(
-        document,
-        diagnostic,
-        (action, _) => actions.Add(action),
-        CancellationToken.None);
-      await new OverrideCallsBaseCodeFixProvider().RegisterCodeFixesAsync(codeFixContext);
-      Expect.Equal(0, actions.Count, "No fix for a non-async Task or ValueTask override.");
+      int[] counts = await OverrideCallsBaseCodeFixHarness.ActionCountsAsync(Wrap(member));
+      Expect.Equal(1, counts.Length, "One TWA0055 diagnostic.");
+      Expect.Equal(0, counts[0], "No fix for a non-async Task or ValueTask override.");
     }
   }
 
@@ -274,10 +348,10 @@ internal static class OverrideCallsBaseCodeFixTests
     List<string> failures = [];
     foreach ((string name, string before, string after) in Shapes)
     {
-      await AssertShapeAsync(name, Wrap(before), Wrap(after), failures);
+      await OverrideCallsBaseCodeFixHarness.AssertFixAsync(name, Wrap(before), Wrap(after), failures);
     }
 
-    await AssertShapeAsync(
+    await OverrideCallsBaseCodeFixHarness.AssertFixAsync(
       "omitted optional argument",
       OptionalArgumentSource("base.SaveAsync();"),
       OptionalArgumentSource("await base.SaveAsync();"),
@@ -289,65 +363,8 @@ internal static class OverrideCallsBaseCodeFixTests
     }
   }
 
-  private static async Task AssertShapeAsync(
-    string name,
-    string source,
-    string expected,
-    List<string> failures)
-  {
-    try
-    {
-      string updated = await ApplyAsync(source);
-      Expect.Equal(expected, updated, name);
-      ImmutableArray<Diagnostic> remaining = await AnalyzerTestDriver.AnalyzeAsync(
-        new OverrideCallsBaseAnalyzer(),
-        updated,
-        "/src/widget.cs");
-      Expect.Equal(0, remaining.Length, name + " clears TWA0055.");
-    }
-    catch (Exception exception)
-    {
-      failures.Add(name + ": " + exception.Message);
-    }
-  }
-
-  private static async Task<string> ApplyAsync(string source)
-  {
-    using AdhocWorkspace workspace = new();
-    Project project = workspace.AddProject("App", LanguageNames.CSharp);
-    Solution solution = workspace.CurrentSolution
-      .WithProjectMetadataReferences(project.Id, AnalyzerTestDriver.CoreReferences)
-      .WithProjectCompilationOptions(project.Id, new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary))
-      .WithProjectParseOptions(project.Id, new CSharpParseOptions(LanguageVersion.Latest));
-    if (!workspace.TryApplyChanges(solution))
-    {
-      throw new InvalidOperationException("Could not add metadata references.");
-    }
-
-    Document document = workspace.AddDocument(project.Id, "widget.cs", SourceText.From(source));
-    SyntaxTree tree = (await document.GetSyntaxTreeAsync())!;
-    ImmutableArray<Diagnostic> diagnostics = await AnalyzerTestDriver.AnalyzeTreeAsync(
-      new OverrideCallsBaseAnalyzer(),
-      tree,
-      [OverrideCallsBaseAnalyzer.DiagnosticId]);
-    Diagnostic diagnostic = diagnostics.Single();
-
-    List<CodeAction> actions = [];
-    CodeFixContext codeFixContext = new(
-      document,
-      diagnostic,
-      (action, _) => actions.Add(action),
-      CancellationToken.None);
-    await new OverrideCallsBaseCodeFixProvider().RegisterCodeFixesAsync(codeFixContext);
-    Expect.Equal(1, actions.Count, "One base-call action.");
-
-    ImmutableArray<CodeActionOperation> operations = await actions[0].GetOperationsAsync(CancellationToken.None);
-    ApplyChangesOperation apply = operations.OfType<ApplyChangesOperation>().Single();
-    SourceText text = await apply.ChangedSolution.Projects.Single().Documents.Single().GetTextAsync();
-    return text.ToString();
-  }
-
-  private static string Wrap(string members) =>
+  /// <summary>The shared base class followed by the members of a Widget subclass.</summary>
+  internal static string Wrap(string members) =>
     """
     namespace Sample;
 
@@ -357,9 +374,21 @@ internal static class OverrideCallsBaseCodeFixTests
       {
       }
 
+      public virtual void Close()
+      {
+      }
+
       public virtual void Update(ref int left, out int middle, in int right)
       {
         middle = left;
+      }
+
+      public virtual void Peek(ref readonly int value)
+      {
+      }
+
+      public virtual void Store<TItem>(TItem item)
+      {
       }
 
       public virtual System.Threading.Tasks.Task SaveAsync()

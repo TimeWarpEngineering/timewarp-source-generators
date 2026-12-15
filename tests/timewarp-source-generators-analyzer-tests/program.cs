@@ -43,6 +43,7 @@ public static class Program
       ..CommentRegionCodeFixTests.Cases,
       ..OverrideCallsBaseAnalyzerTests.Cases,
       ..OverrideCallsBaseCodeFixTests.Cases,
+      ..OverrideCallsBaseCodeFixFidelityTests.Cases,
       ..OmitsBaseCallAttributeGeneratorTests.Cases
     ];
 
