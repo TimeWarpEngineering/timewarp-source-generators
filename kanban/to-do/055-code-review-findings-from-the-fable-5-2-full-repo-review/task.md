@@ -7,9 +7,27 @@ the code-fix project, both test projects, the dev CLI, the build props, and the 
 This task holds the findings. Each finding marked **confirmed** was reproduced by running the
 built analyzers and code fixes against a snippet. The rest are from reading the code.
 
-Fix the findings in the checklist. A finding may be closed as "by design" with one sentence
-in `## Results` when the current behavior is what we want; in that case fix the Design region
-or the reference doc so it says so.
+This is the review parent. The implementation units are its nine child tasks below. Use their
+acceptance criteria and the [final dispositions](repo-review/disposition.md) over the original
+proposals where they differ. The findings below preserve the original evidence, not a second
+implementation backlog. The [review map](repo-review/synthesis.md) reconciles the earlier reviews.
+
+| Child | Scope | Proposals | Depends on |
+|---|---|---|---|
+| 055-001 | Make analyzer failures visible and test real file inputs | T1, T4 | — |
+| 055-002 | Correct TWA0023 parameter coverage before automated renames | T3, T8 | 055-001 |
+| 055-003 | Keep TWA0055 edits compilable and preserve base calls | T2, T6, T8, T13 | 055-001 |
+| 055-004 | Bound file exclusions and output checks to their intended scope | T5, T9 | 055-001 |
+| 055-005 | Parse context regions and date widths from the intended grammar | T10, T12 | 055-001 |
+| 055-006 | Deduplicate build metadata and keep Roslyn private in the analyzer package | T11, T15, T16 | — |
+| 055-007 | Make CI probes and workflow outcomes truthful | T7, T14 | — |
+| 055-008 | Measure analyzer hot paths before changing registration | T17 | 055-002, 055-004, 055-005 |
+| 055-009 | Reconcile analyzer documentation and package guidance with shipped behavior | T18 | 055-003, 055-006, 055-007, 055-008 |
+
+Start with 055-001. Build and workflow work can proceed independently. T8 is split by
+attribute between 055-002 and 055-003. Task 054 owns the separate rename code fix and
+requires 055-002. No agent-facing command, agent skill or release is part of this breakdown.
+Each child records its verification, any by-design decisions, and relevant release tracking.
 
 ## Findings
 
@@ -189,38 +207,29 @@ MSBuild property. `test-command.cs` Design still says "the TW0007 analyzer-tests
 
 ## Checklist
 
-- [ ] A1 `ref readonly` argument in the TWA0055 fix, with a test that compiles the fixed text
-- [ ] A2 extension `this` and extension-block receiver skipped, with tests
-- [ ] A3 lambda and local-function parameters checked, or docs corrected, with tests
-- [ ] A4 partial method parameter reported once, with a test
-- [ ] A5 glob metacharacters escaped in TW0001 and TW0007, with a test
-- [ ] A6 ownership test applied to TWA0004, TW0007, TWA0023, TWA0055, TW0001, with tests
-- [ ] A7 `base.M().ConfigureAwait(false);` still reported, with a test
-- [ ] A8 `SetAssemblyMetaData` target and `convert-timestamp.ps1` removed
-- [ ] B1 decision recorded on TWA0054 number false positives
-- [ ] B2 a Design region around declarations does not exempt their comments
-- [ ] B3 empty Purpose region reported
-- [ ] B4 `# region` spelled with a space is recognized; one shared `RegionName`
-- [ ] B5 opt-out attributes matched by exact name
-- [ ] B6 `excluded_files` accepts `,` as well as `;`
-- [ ] B7 one build-output and one glob implementation in `SourceFileOwnership`
-- [ ] B8 `global::` in the generated attribute source
-- [ ] C1 TW0001 becomes a `DiagnosticAnalyzer`; `RS2001` suppression removed
-- [ ] C2 TW0007 decides per tree
-- [ ] C3 TWA0004 uses the directive chain
-- [ ] C4 decision recorded on dogfooding and on `///` under TWA0053
-- [ ] C5 analyzer types sealed and documented
-- [ ] D1 tab indent in the TWA0055 fix
-- [ ] D3 to D8 tooling items
-- [ ] `AnalyzerReleases` and the reference docs match the new behavior
-- [ ] Version bumped
+- [x] Reconcile both reviews and record challenged findings in [repo-review](repo-review/state.md).
+- [ ] 055-001 — Make analyzer failures visible and test real file inputs
+- [ ] 055-002 — Correct TWA0023 parameter coverage before automated renames
+- [ ] 055-003 — Keep TWA0055 edits compilable and preserve base calls
+- [ ] 055-004 — Bound file exclusions and output checks to their intended scope
+- [ ] 055-005 — Parse context regions and date widths from the intended grammar
+- [ ] 055-006 — Deduplicate build metadata and keep Roslyn private in the analyzer package
+- [ ] 055-007 — Make CI probes and workflow outcomes truthful
+- [ ] 055-008 — Measure analyzer hot paths before changing registration
+- [ ] 055-009 — Reconcile analyzer documentation and package guidance with shipped behavior
 
 ## Session
+
+- Implementation breakdown: gpt-6.3-astra / 137d67b1-4221-459e-8e27-5d84732b91f2 (2026-12-15); 18 recommendations assigned to nine children.
+
+- Repository review: gpt-6.3-astra / 137d67b1-4221-459e-8e27-5d84732b91f2 (2026-12-15), [checkpoints](repo-review/state.md).
 
 - Created: e409d22a-69d0-4096-9439-eb12aa239aa0 (2026-12-14)
 - Review: Claude Fable 5.2, session e409d22a-69d0-4096-9439-eb12aa239aa0 (2026-12-15)
 
 ## Notes
+
+- [Comprehensive review of 8c07230](repo-review/state.md) · [finding index](repo-review/findings.md); review only, separate from the implementation checklist.
 
 How the confirmed findings were reproduced: a scratch console referenced both source projects
 and `Microsoft.CodeAnalysis.CSharp.Workspaces` 5.12.0, compiled one snippet per finding with
@@ -229,7 +238,8 @@ first registered action in an `AdhocWorkspace` and compiled the result. The scra
 was not kept. Each checklist item that says "with a test" should add the snippet named in the
 finding to the analyzer-tests console.
 
-A6 and B7 change which files get diagnostics, and C1 changes TW0001 from generator to
-analyzer. Neither changes an id or an editorconfig key. The package is a beta.
+The original A6, B6 and B7 proposals need per-rule fixtures before changing file policy.
+C1 is conditional on evidence, not a mandatory conversion. Keep diagnostic IDs and configuration
+keys stable. Follow the existing version gate for each independently landed change.
 
 Not run: `dev test` and `ganda repo audit`. The review did not change product code.
