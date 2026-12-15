@@ -48,11 +48,13 @@ Acceptance:
 - Implement oracle: implement-fix-2 by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 001748c6-65f9-4847-b9c3-8543f14cfb8f, max-turns 500, Done — 2026-12-15T14:20:01Z
 - Review oracle round 2: general (grok), effort 2, turn cap 120, 2026-12-15. No new findings. M1 and M2 carried as fixed. Disposition clean in `review/disposition.md`. No vendor session id was exposed.
 - Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 04647468-9ed7-42ee-bdfc-73f0537456f6, max-turns 500, Done — 2026-12-15T15:03:37Z
+- Review oracle round 3: general (grok), effort 1, turn cap 80, 2026-12-15. No new findings. M1 and M2 carried as fixed. Disposition clean in `review/disposition.md`. No vendor session id was exposed.
 
 ## Review
 
 - Round 1: Blocked — open M1, M2; both fixed in fix pass 2
 - Round 2: Done
+- Round 3: Done
 ## Notes
 
 - Parent: 055, [review recommendations](https://github.com/TimeWarpEngineering/timewarp-source-generators/blob/6fa53d77ec20b8db5873b42c838b9d396ba5a557/kanban/to-do/055-code-review-findings-from-the-fable-5-2-full-repo-review/repo-review/recommendations.md) T3, T8. Original checklist: A2–A4, B5 (type stem).
@@ -158,13 +160,13 @@ Merge with master (resume after PR #69 conflicts), on the merged tree:
 
 ### Review
 
-Rounds: 2. Roster: general. Round 1 effort 3, turn cap 200. Round 2 effort 2, turn cap 120, scoped to the fix since round 1 (`ddb3b25`).
+Rounds: 3. Roster: general. Round 1 effort 3, turn cap 200. Round 2 effort 2, turn cap 120, scoped to the fix since round 1 (`ddb3b25`). Round 3 effort 1, turn cap 80, scoped to the delta since round 2 (merge `ffe3008` of origin/master, plus the park, resume, and land notes).
 
 Final counts: bug 1 fixed, suggestion 1 fixed, nit 0. Open: 0.
 
-Disposition: clean. M1 (a partial constructor reported the implementing parameter) and M2 (the Design and the reference cited CS8826 for the other part) are fixed. Round 2 found no new issues. No wontfix and no escalation.
+Disposition: clean. M1 (a partial constructor reported the implementing parameter) and M2 (the Design and the reference cited CS8826 for the other part) are fixed. Round 2 and round 3 found no new issues. No wontfix and no escalation.
 
-Paths: `review/review-framework.md`, `review/round-1/merged.md`, `review/round-2/general.md`, `review/round-2/merged.md`, `review/disposition.md`.
+Paths: `review/review-framework.md`, `review/round-1/merged.md`, `review/round-2/general.md`, `review/round-2/merged.md`, `review/round-3/general.md`, `review/round-3/merged.md`, `review/disposition.md`.
 
 The Goal restatement matches the original checklist and parent finding A4 (skip the implementation of a partial pair). The defining-constructor clause is that rule applied to constructors, not a misread. No `## Learnings` entry.
 
