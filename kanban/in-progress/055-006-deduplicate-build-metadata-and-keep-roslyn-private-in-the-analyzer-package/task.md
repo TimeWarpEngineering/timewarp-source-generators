@@ -61,6 +61,7 @@ Gates and checks (tree at this commit; rerun after merging `origin/master`, whic
 
 - `./bin/dev build` → exit 0, 0 warnings, 0 errors; packed `TimeWarp.SourceGenerators.1.0.0-beta.23.nupkg` and `VerifyAnalyzerPackage` passed (rerun on the merged tree: same result, archive and `CommitDate` rechecked).
 - Test files: none added or edited. The covering tests are the two console test projects (`tests/timewarp-source-generators-analyzer-tests`, `tests/timewarp-source-generators-test-console`); they are not standalone runfiles (no `#if !JARIBU_MULTI` guard) and the change touches no analyzer code, so CI runs them via `./bin/dev test`.
+- `./bin/dev test` (fix pass 2, review round 1 M1; tree at `7e3be1e`) → exit 0. `tests/timewarp-source-generators-test-console` built and ran (kebab-case, multi-dot and PascalCase outputs printed); `tests/timewarp-source-generators-analyzer-tests`: Passed 107, Failed 0, Total 107. Both test builds: 0 warnings, 0 errors; the pack inside them produced `TimeWarp.SourceGenerators.1.0.0-beta.23.nupkg` and `VerifyAnalyzerPackage` passed.
 - `./bin/dev deps check`: not applicable (no package version changed; the dev CLI has no `deps` command).
 - `./bin/dev check-version` → `1.0.0-beta.23` is new.
 - Packed archive (beta.23): `analyzers/dotnet/cs/timewarp-source-generators.dll`, `analyzers/dotnet/cs/timewarp-source-generators-code-fixes.dll`, `build/TimeWarp.SourceGenerators.props`, `buildTransitive/TimeWarp.SourceGenerators.props`, `readme.md`, `logo.png`; no `lib/`; nuspec `<dependencies>` holds only an empty `net11.0` group (beta.22 declared `Microsoft.CodeAnalysis.CSharp`).
@@ -91,6 +92,7 @@ Round 1, effort 1, roster general. Counts: bug 1 open, suggestion 0, nit 0. Disp
 - Created: 137d67b1-4221-459e-8e27-5d84732b91f2 (2026-12-15)
 - Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session fbdd471e-32af-45bd-b575-e98069b1d8dd, max-turns 500, Done — 2026-12-15T05:30:20Z
 - Implement oracle (epoch 2): walk parked on a host IR error ("undeclared write of brief"), not on the product change; merged `origin/master` (kanban files only), reran `./bin/dev build`, no product change needed — 2026-12-15
+- Fix pass 2: ran `./bin/dev test` and recorded 107/107 passed under Results (review round 1 M1); no product change — 2026-12-15
 - Fix pass 1: split `RepositoryRoot` into the audit-readable declaration plus normalization — 2026-12-15
 - Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 539a6833-d74e-4984-990d-657b152e01c4, max-turns 500, Done — 2026-12-15T10:05:50Z
 - Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 3a273b14-3335-4115-8d35-8ff468af03e4, max-turns 500, Done — 2026-12-15T10:08:14Z
