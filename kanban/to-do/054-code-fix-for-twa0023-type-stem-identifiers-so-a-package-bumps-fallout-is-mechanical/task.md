@@ -18,6 +18,10 @@ timewarp-ganda task 798 moves the bump out of unrelated walks and into its own t
 still pays for the fallout. With a code fix, `dotnet format analyzers --diagnostics TWA0023`
 (or the IDE fix-all) does that work in seconds.
 
+## Depends on
+
+- 055-002
+
 ## Requirements
 
 - A `CodeFixProvider` for TWA0023 with fix-all (document, project, solution), in
@@ -41,6 +45,10 @@ still pays for the fallout. With a code fix, `dotnet format analyzers --diagnost
 
 ## Session
 
+- Dependency linked: gpt-6.3-astra / 137d67b1-4221-459e-8e27-5d84732b91f2 (2026-12-15), review 055.
+
 - Created: 520329 (2026-12-11), filed by the timewarp-ganda 798 implementer
 
 ## Notes
+
+055-002 establishes which parameters should be reported and where. Use those fixtures as the rename baseline so a receiver or duplicate partial declaration is not renamed from a bad diagnostic. See [RR-x-03](https://github.com/TimeWarpEngineering/timewarp-source-generators/blob/6fa53d77ec20b8db5873b42c838b9d396ba5a557/kanban/to-do/055-code-review-findings-from-the-fable-5-2-full-repo-review/repo-review/synthesis.md#rr-x-03) and its [final disposition](https://github.com/TimeWarpEngineering/timewarp-source-generators/blob/6fa53d77ec20b8db5873b42c838b9d396ba5a557/kanban/to-do/055-code-review-findings-from-the-fable-5-2-full-repo-review/repo-review/disposition.md).
