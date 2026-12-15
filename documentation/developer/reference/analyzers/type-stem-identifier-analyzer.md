@@ -6,7 +6,7 @@ For a named type that already names the role, the identifier is the type name. I
 
 This rule moved from `TimeWarp.Architecture.Analyzers`. The id is still **TWA0023**. It is on by default.
 
-The opt-out attribute stays in `TimeWarp.Architecture.Attributes`. The analyzer matches the simple name `TypeStemIdentifierAttribute` and requires a non-empty reason. It does not reference that package.
+The opt-out attribute stays in `TimeWarp.Architecture.Attributes`. The analyzer matches the exact simple name `TypeStemIdentifierAttribute`, in any namespace, and requires a non-empty reason. A name that only ends with it, such as `MyTypeStemIdentifierAttribute`, does not opt out. The analyzer does not reference that package.
 
 ## Rule Details
 
@@ -22,11 +22,15 @@ dotnet_diagnostic.TWA0023.severity = warning
 
 ## Checked
 
-Fields, properties (not indexers), parameters (methods, constructors, primary constructors, lambdas), locals, out-var and deconstruction designations, `foreach`, and `catch`.
+Fields, properties (not indexers), parameters, locals, out-var, deconstruction and `is` designations, `foreach`, and `catch`.
+
+Parameters are checked on methods, constructors, primary constructors, record positional parameters, operators, conversions, delegates, lambdas, anonymous methods, and local functions. A lambda or local function inside an override or an interface implementation is checked, even though the enclosing member's own parameters are not.
+
+A partial pair reports once. A partial method or property reports on its defining declaration, the part you write when a generator emits the implementation. A partial constructor reports on its implementing declaration, because the analyzer driver visits only that part. If the two parts name a parameter differently, CS8826 reports the mismatch.
 
 ## Not checked
 
-Primitives and untyped boxes (`string`, `List<T>`, `Task`, and the rest of that skip set), arrays, discards, method and type names, overrides, explicit interface implementations, setter `value`, extension `this`, enum members, and compiler-generated names.
+Primitives and untyped boxes (`string`, `List<T>`, `Task`, and the rest of that skip set), arrays, discards, method and type names, overrides, explicit interface implementations, setter `value`, explicit extension receivers (the `this` parameter of a classic extension method and the receiver of an `extension(...)` block), enum members, and compiler-generated names.
 
 Value-like types whose names do not name the role are also skipped, matched by metadata name: `System.Guid`, `System.DateTime`, `System.DateTimeOffset`, `System.DateOnly`, `System.TimeOnly`, `System.TimeSpan`, and `System.Text.Json.JsonElement`. `OneOf<...>` and `OneOfBase<...>` in the `OneOf` namespace are skipped at any arity. `Nullable<T>` is unwrapped first, so `Guid?` is the same skip. A property of one of these types is skipped. A property of any other named type still reports. A typed id such as `TenantId` is not in the skip set.
 

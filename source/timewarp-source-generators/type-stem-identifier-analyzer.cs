@@ -10,12 +10,31 @@
 // Length > 1, name[0] == 'I', and name[1] is uppercase; identifier must end with the stem
 // (OrdinalIgnoreCase). Vendor-prefix clipping (TimeWarpTerminal → Terminal) is attribute-only.
 //
-// In: fields, properties (not indexers), parameters (methods, ctors, primary ctors, lambdas),
+// In: fields, properties (not indexers), parameters (methods, ctors, primary ctors, record
+// positional, operators, conversions, delegates, lambdas, anonymous methods, local functions),
 // locals, out-var / deconstruction / is designations, foreach, catch. Locals via syntax
 // (VariableDeclarator / SingleVariableDesignation / ForEachStatement / CatchDeclaration) —
 // RegisterSymbolAction does not support SymbolKind.Local.
 //
-// Out: method/type/event names, extension this, setter value, discards (`_` identifier;
+// Parameters have one owner: a SyntaxKind.Parameter node action, so each ParameterSyntax with an
+// identifier is checked once at its own identifier. A Parameter symbol action never visits lambda,
+// anonymous-method or local-function parameters, and it visits both parts of a partial method.
+// Parameters with no syntax (setter value, top-level args, record members) are never visited.
+// Operator, conversion and delegate parameters are reported like any method parameter; Design
+// names no exemption for them.
+//
+// Explicit receivers are out: parameter 0 of a classic extension method (IsExtensionMethod) and
+// the receiver of an extension(...) block (ContainingSymbol is a named type with IsExtension).
+// IParameterSymbol.IsThis is the hidden instance parameter, which has no syntax, so it is not the
+// receiver test. Other parameters of extension members, and extension properties, are checked.
+//
+// Partial pairs report once. A partial method or property reports on its defining declaration
+// (PartialDefinitionPart is null), which is the part the user writes when a generator emits the
+// implementation. A partial constructor reports on its implementing declaration: the analyzer
+// driver visits only that part of a constructor pair, so the defining part is skipped. When the two
+// parts use different parameter names, CS8826 covers the other part.
+//
+// Out: method/type/event names, explicit receivers, setter value, discards (`_` identifier;
 // IDiscardSymbol is not ILocalSymbol; IParameterSymbol.IsDiscard), implicit/compiler-
 // generated, overrides and explicit interface implementations (and their parameters), implicit
 // interface implementations (a public property, or a public method's parameters, that
@@ -25,7 +44,8 @@
 // anonymous-type members, enum members (named values, not a role of the enum type),
 // TypeKind.Error / type parameters / pointers / function pointers / dynamic. Record positional
 // parameters: analyze the parameter; skip the synthesized property (IsImplicitlyDeclared or
-// declaring syntax is ParameterSyntax) so we do not double-report.
+// declaring syntax is ParameterSyntax) so we do not double-report. A lambda or local function
+// inside an override or interface implementation is its own method, so its parameters are checked.
 //
 // The interface's own declaration is still checked, so a name we own is fixed there and the
 // implementations follow. A base-class member that implements an interface only a derived class
@@ -59,9 +79,10 @@
 //   parameter named ValueChanged);
 //   ValueTuple* / Tuple*; non-generic System.Collections.IEnumerable / IList / IDictionary.
 //
-// Opt-out: [TypeStemIdentifier(reason)] matched by simple name TypeStemIdentifierAttribute
-// (no ProjectReference to Attributes). Ctor argument 0 must be a non-empty non-whitespace
-// constant string; empty / "   " still flags TWA0023 (no second id).
+// Opt-out: [TypeStemIdentifier(reason)] matched by the exact simple name
+// TypeStemIdentifierAttribute in any namespace (no ProjectReference to Attributes). A name that
+// only ends with it (MyTypeStemIdentifierAttribute) is not the opt-out. Ctor argument 0 must be a
+// non-empty non-whitespace constant string; null, empty and "   " still flag TWA0023 (no second id).
 #endregion
 
 namespace TimeWarp.SourceGenerators;
@@ -101,7 +122,7 @@ public sealed class TypeStemIdentifierAnalyzer : DiagnosticAnalyzer
     context.EnableConcurrentExecution();
     context.RegisterSymbolAction(AnalyzeField, SymbolKind.Field);
     context.RegisterSymbolAction(AnalyzeProperty, SymbolKind.Property);
-    context.RegisterSymbolAction(AnalyzeParameter, SymbolKind.Parameter);
+    context.RegisterSyntaxNodeAction(AnalyzeParameter, SyntaxKind.Parameter);
     context.RegisterSyntaxNodeAction(AnalyzeVariableDeclarator, SyntaxKind.VariableDeclarator);
     context.RegisterSyntaxNodeAction(AnalyzeSingleVariableDesignation, SyntaxKind.SingleVariableDesignation);
     context.RegisterSyntaxNodeAction(AnalyzeForEachStatement, SyntaxKind.ForEachStatement);
@@ -126,6 +147,7 @@ public sealed class TypeStemIdentifierAnalyzer : DiagnosticAnalyzer
     IPropertySymbol property = (IPropertySymbol)context.Symbol;
     if (property.IsIndexer) return;
     if (property.IsImplicitlyDeclared) return;
+    if (property.PartialDefinitionPart is not null) return;
     if (property.IsOverride) return;
     if (property.ExplicitInterfaceImplementations.Length > 0) return;
     if (ImplementsInterfaceMemberImplicitly(property)) return;
@@ -139,15 +161,22 @@ public sealed class TypeStemIdentifierAnalyzer : DiagnosticAnalyzer
     AnalyzeIdentifier(property.Type, property.Name, location, property.GetAttributes(), context.ReportDiagnostic);
   }
 
-  private static void AnalyzeParameter(SymbolAnalysisContext context)
+  private static void AnalyzeParameter(SyntaxNodeAnalysisContext context)
   {
-    IParameterSymbol parameter = (IParameterSymbol)context.Symbol;
+    ParameterSyntax parameterSyntax = (ParameterSyntax)context.Node;
+    if (parameterSyntax.Identifier.IsKind(SyntaxKind.None)) return;
+    if (context.SemanticModel.GetDeclaredSymbol(parameterSyntax, context.CancellationToken) is not IParameterSymbol parameter)
+      return;
+
     if (ShouldSkipParameter(parameter)) return;
 
-    Location? location = GetIdentifierLocation(parameter, context.CancellationToken);
-    if (location is null) return;
-
-    AnalyzeIdentifier(parameter.Type, parameter.Name, location, parameter.GetAttributes(), context.ReportDiagnostic);
+    AnalyzeIdentifier(
+      parameter.Type,
+      parameter.Name,
+      parameterSyntax.Identifier.GetLocation(),
+      parameter.GetAttributes(),
+      context.ReportDiagnostic
+    );
   }
 
   private static void AnalyzeVariableDeclarator(SyntaxNodeAnalysisContext context)
@@ -218,7 +247,6 @@ public sealed class TypeStemIdentifierAnalyzer : DiagnosticAnalyzer
 
   private static bool ShouldSkipParameter(IParameterSymbol parameter)
   {
-    if (parameter.IsThis) return true;
     if (parameter.IsDiscard) return true;
     if (parameter.IsImplicitlyDeclared) return true;
     if (IsCompilerGeneratedName(parameter.Name)) return true;
@@ -226,9 +254,14 @@ public sealed class TypeStemIdentifierAnalyzer : DiagnosticAnalyzer
     if (parameter.ContainingSymbol is IPropertySymbol { IsIndexer: true })
       return true;
 
+    if (parameter.ContainingSymbol is INamedTypeSymbol { IsExtension: true })
+      return true;
+
     if (parameter.ContainingSymbol is not IMethodSymbol method)
       return false;
 
+    if (method.IsExtensionMethod && parameter.Ordinal == 0) return true;
+    if (IsNonReportingPartialPart(method)) return true;
     if (method.IsOverride) return true;
     if (method.ExplicitInterfaceImplementations.Length > 0) return true;
     if (ImplementsInterfaceMemberImplicitly(method)) return true;
@@ -242,6 +275,14 @@ public sealed class TypeStemIdentifierAnalyzer : DiagnosticAnalyzer
     }
 
     return false;
+  }
+
+  private static bool IsNonReportingPartialPart(IMethodSymbol method)
+  {
+    if (method.MethodKind == MethodKind.Constructor)
+      return method.PartialImplementationPart is not null;
+
+    return method.PartialDefinitionPart is not null;
   }
 
   private static bool ImplementsInterfaceMemberImplicitly(ISymbol member)
@@ -283,11 +324,7 @@ public sealed class TypeStemIdentifierAnalyzer : DiagnosticAnalyzer
     {
       string? name = attributeData.AttributeClass?.Name;
       if (name is null) continue;
-      if (!name.Equals(OptOutAttributeName, StringComparison.Ordinal)
-          && !name.EndsWith(OptOutAttributeName, StringComparison.Ordinal))
-      {
-        continue;
-      }
+      if (!name.Equals(OptOutAttributeName, StringComparison.Ordinal)) continue;
 
       if (attributeData.ConstructorArguments.Length < 1) continue;
       if (attributeData.ConstructorArguments[0].Value is string reason
@@ -400,7 +437,6 @@ public sealed class TypeStemIdentifierAnalyzer : DiagnosticAnalyzer
       {
         VariableDeclaratorSyntax variableDeclarator => variableDeclarator.Identifier,
         PropertyDeclarationSyntax propertyDeclaration => propertyDeclaration.Identifier,
-        ParameterSyntax parameter => parameter.Identifier,
         _ => default
       };
 
