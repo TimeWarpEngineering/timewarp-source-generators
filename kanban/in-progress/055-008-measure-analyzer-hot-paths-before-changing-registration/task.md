@@ -49,11 +49,22 @@ Acceptance criteria:
 
 - Created: 137d67b1-4221-459e-8e27-5d84732b91f2 (2026-12-15)
 - Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 8f621d50-8f4c-4242-8669-60fe0617f2c0, max-turns 500, Done — 2026-12-15T15:55:50Z
+- Review oracle: general reviewer, effort 3, round 1, 2026-12-15. Open findings M1, M2, M3 in `review/round-1/merged.md`. Session id was not exposed to this run.
+- Review oracle: review by reviewer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7-build), session 01a27a6b-81ce-7132-bcfa-6da1fddac713, max-turns 200, artifacts general.md, merged.md — 2026-12-15T16:06:54Z
+
+## Review
+
+- Round 1: Blocked — open M1, M2, M3
 
 ## Notes
 
 - Parent: 055, [review recommendations](https://github.com/TimeWarpEngineering/timewarp-source-generators/blob/6fa53d77ec20b8db5873b42c838b9d396ba5a557/kanban/to-do/055-code-review-findings-from-the-fable-5-2-full-repo-review/repo-review/recommendations.md) T17. Original checklist: C1–C3.
 - [Finding index](https://github.com/TimeWarpEngineering/timewarp-source-generators/blob/6fa53d77ec20b8db5873b42c838b9d396ba5a557/kanban/to-do/055-code-review-findings-from-the-fable-5-2-full-repo-review/repo-review/findings.md): RR-x-09, RR-stem-04. Use the [final dispositions](https://github.com/TimeWarpEngineering/timewarp-source-generators/blob/6fa53d77ec20b8db5873b42c838b9d396ba5a557/kanban/to-do/055-code-review-findings-from-the-fable-5-2-full-repo-review/repo-review/disposition.md) for narrowed claims and test expectations.
+
+## Learnings
+
+- Misread: the restatement's acceptance line records the gates as `./bin/dev build` and the covering test files. The original checklist also requires a recorded `./bin/dev test` run. Results names those files and says CI runs them (M3).
+- Misread: the restatement says a TW0001 analyzer alternative is compared on cost and parity and kept out unless it is better. The original checklist says to compare an alternative only with evidence and to keep the current registration when it is not an improvement. It does not require the alternative to be built. The implementation did not build one, which matches the original checklist.
 
 ## Results
 
