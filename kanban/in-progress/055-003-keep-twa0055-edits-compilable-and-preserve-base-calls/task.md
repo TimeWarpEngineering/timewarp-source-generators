@@ -23,15 +23,17 @@ An offered action must preserve user code, compile, and never call the same base
 - Review oracle: general, effort 3, round 1, 2026-12-15. Open finding M1 in `review/round-1/merged.md`. Disposition waits on the fix pass.
 - Review oracle: review by reviewer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7-build), session 01a27a04-0271-7410-a067-fd3a8986b958, max-turns 200, artifacts general.md, merged.md — 2026-12-15T14:19:00Z
 - Implement oracle: implement-fix-2 by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session e0ba1da7-329a-437f-8393-7caa35972c31, max-turns 500, Done — 2026-12-15T14:19:53Z
+- Review oracle: review-2 by reviewer-grok (grok, vendor xai, model grok-4.7), session 01a27a13-87a1-7042-97c5-1788e2a59159, general, effort 1, max-turns 80, artifacts `review/round-2/general.md`, `review/round-2/merged.md`, `review/disposition.md` — 2026-12-15
 
 ## Learnings
 
-- Misread: `## Goal (implementer restatement)` limits the behavior write-up to the Design regions, `AnalyzerReleases.Unshipped.md`, and `documentation/releases.md`. The checklist also requires the reference text. `documentation/developer/reference/analyzers/override-calls-base-analyzer.md` still describes the old fix and the old discard rule. See `review/round-1/merged.md` M1.
+- Misread (round 1): `## Goal (implementer restatement)` then limited the behavior write-up to the Design regions, `AnalyzerReleases.Unshipped.md`, and `documentation/releases.md`. The checklist also requires the reference text. See `review/round-1/merged.md` M1.
+- Round 2: the restatement now names `documentation/developer/reference/analyzers/override-calls-base-analyzer.md`, which matches the checklist. The page was updated in the fix pass. No remaining mismatch between the restatement and the task.
 
 ## Review
 
 - Round 1: Blocked — open M1
-
+- Round 2: Done
 ## Notes
 
 - Parent: 055, [review recommendations](https://github.com/TimeWarpEngineering/timewarp-source-generators/blob/6fa53d77ec20b8db5873b42c838b9d396ba5a557/kanban/to-do/055-code-review-findings-from-the-fable-5-2-full-repo-review/repo-review/recommendations.md) T2, T6, T8, T13. Original checklist: A1, A7, B5 (base call), B8, D1–D2.
@@ -60,6 +62,8 @@ TWA0055's analyzer, its marker, and its code fix now act as one contract. A new 
 Two existing code-fix rows were removed because their fixtures were not valid C#: the parenthesized call statement `(base.SaveAsync());` and the async arrow body `=> (base.SaveAsync())` (CS0201). The new compile-before check caught both. The analyzer shape table keeps its parse-level rows for those shapes, and the new parenthesized `ConfigureAwait` receiver row covers parentheses in a valid statement. The TWA0023 attribute half of review item T8 belongs to 055-002 and is not in this change.
 
 Fix pass 1 (review round 1 M1): the developer reference page `documentation/developer/reference/analyzers/override-calls-base-analyzer.md` now matches the analyzer and the fix. The Reported section says a discarded framework `ConfigureAwait` chain on `Task` or `ValueTask` does not count. The Opt out section says the match is the exact simple name `OmitsBaseCallAttribute` and the reason must be nonblank. The Code fix section says `ref readonly` is forwarded as `in`, a discarded `ConfigureAwait` chain is awaited in place, comments, indentation, and line endings are kept, and no action is offered when the edit would add a compiler error.
+
+Review disposition: clean, after 2 rounds. Roster: general. Effort 3 in round 1 (1761 lines) and effort 1 in round 2 (98-line fix delta). Counts: suggestion 1 fixed, 0 open, 0 wontfix; bug 0; nit 0. M1 is fixed. No escalation. Paths: `review/review-framework.md`, `review/round-1/merged.md`, `review/round-2/merged.md`, `review/disposition.md`.
 
 ### How to validate
 
