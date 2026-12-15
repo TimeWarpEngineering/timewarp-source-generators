@@ -2,19 +2,21 @@
 
 **Date:** 2026-12-15
 **Host task:** kanban/in-progress/055-004-bound-file-exclusions-and-output-checks-to-their-intended-scope/
-**Diff scope:** branch `task/055-004-bound-file-exclusions-and-output-checks-to-their` vs merge-base `e57f9f0` (`master...HEAD`, 6 commits). Product diff is the shared path matcher, TW0001, TW0007, SourceFileOwnership, the new analyzer tests, and the docs and release notes that describe them. Untracked kitchen: `review/`.
-**Plan / brief:** Bound TW0001 and TW0007 `excluded_files` to a literal-safe basename matcher, and bound output-folder checks to the path below the deepest known root, keeping each rule's own folder list. Pin package-content scope per rule without adding an ownership gate.
-**Effort:** 3
+**Diff scope:** Round 2 reviews the fix delta since round 1, commit `91c7b5d`: `documentation/releases.md` and `source/timewarp-source-generators/file-name-rule-analyzer.cs`. No later product commit. Product paths in the working tree are clean. Round 1 scope, kept for the trail: branch `task/055-004-bound-file-exclusions-and-output-checks-to-their` vs merge-base `e57f9f0`.
+**Plan / brief:** Re-verify round 1 M1 (per-rule folder lists in the beta.23 release note) and M2 (final newline on `file-name-rule-analyzer.cs`). The task still bounds TW0001 and TW0007 `excluded_files` to a literal-safe basename matcher and bounds output-folder checks below the deepest known root, each rule keeping its own folder list.
+**Effort:** 1 (general only)
 **Reviewer roster:** general
-**Session IDs:** reviewer-grok (grok), print-mode review oracle, 2026-12-15. Implementer sessions are on `task.md`.
+**Session IDs:** review round 2, reviewer-grok (grok), print-mode review oracle, 2026-12-15. Round 1 reviewer session and implementer sessions are on `task.md`.
 
 ## Budget (by-diff)
 
-- Lines changed: 1185
-- Effort: 3
+- Lines changed: 105
+- Effort: 1
 - TCB hits: none
 - Roster axes: general
-- Turn cap: 200 (--max-turns; cursor uncapped)
+- Turn cap: 80 (--max-turns; cursor uncapped)
+
+Round 1 budget, kept for the trail: 1185 lines changed, effort 3, roster general, turn cap 200.
 
 ## Ground rules
 
