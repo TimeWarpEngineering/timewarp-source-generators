@@ -54,6 +54,7 @@ Acceptance:
 ## Review
 
 - Round 1: Blocked — open M1, M2
+- Fix pass 2: M1 fixed (beta.23 release bullets now name each rule's own folder list: TW0001/TW0007 `obj/`, `bin/`, `artifacts/generated/` case-insensitive; TWA0038/53/54 `obj/`, `goldens/` case-sensitive). M2 fixed (`file-name-rule-analyzer.cs` ends with a newline).
 
 ## Notes
 
@@ -71,7 +72,7 @@ crashes the rule, `Widget[1]*.cs` no longer matches `Widget1Store.cs`, and a com
 no longer hides authored files from TW0001, TW0007, TWA0038 or TWA0053/54. Each rule keeps its own
 list: obj/bin/artifacts-generated case-insensitive for TW0001/TW0007, obj/goldens ordinal for
 ownership. A path under no known root is tested whole, as before. One behavior aligns:
-TW0001/TW0007 now also skip a relative `obj/` path, as ownership already did. A new per-rule matrix
+TW0001/TW0007 now also skip a relative `obj/`, `bin/` or `artifacts/generated/` path, as ownership already skipped a relative `obj/` or `goldens/` path. A new per-rule matrix
 test pins package-content vs owned-file scope for eight rules. No ownership gate was added (TWA0004
 stays ungated). `file-name-rule-analyzer.cs` gained Purpose/Design regions and moved from CRLF to
 LF, which `.editorconfig` requires (`end_of_line = lf`). That inflates its raw diff; `git diff
@@ -93,6 +94,7 @@ Gates:
   - `tests/timewarp-source-generators-analyzer-tests/comment-region-analyzer-tests.cs` (edited): pass, including the new ancestor obj assertions
   - `tests/timewarp-source-generators-analyzer-tests/program.cs` (edited, registration only): pass
 - `./bin/dev deps check`: not run, because no package reference changed.
+- Fix pass 2 (review round 1 M1, M2; release note and final newline only): `./bin/dev build`: pass, 0 warnings, 0 errors. `dotnet tests/timewarp-source-generators-analyzer-tests/bin/Release/net11.0/timewarp-source-generators-analyzer-tests.dll`: Passed 132, Failed 0 (covers `file-name-rule-analyzer-tests.cs` and `file-scope-rule-tests.cs` for the touched analyzer).
 - Full `./bin/dev test`: left to CI per the walk rules.
 
 ### How to validate
