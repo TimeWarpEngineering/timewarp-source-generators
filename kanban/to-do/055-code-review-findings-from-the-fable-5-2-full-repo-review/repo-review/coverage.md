@@ -19,5 +19,8 @@ A = `source/timewarp-source-generators/`, F = `source/timewarp-source-generators
 | Comment-specific docs and external parity | comments | skipped | No external implementation comparison |
 | T/{analyzer-test-driver,program,expect,global-usings}.cs, A/build, release tracking, csprojs and props | harness | examined | Harness, tests for global usings and length, manifests and release entries |
 | Other helper call sites and A/file-name-rule-analyzer.cs | harness | sampled | Usage search and lines 80–169 here; full file in files |
+| D/dev.cs, four command endpoints, workflow.yml, .timewarp/dev.jsonc, root and source build props, msbuild, root ps1 | pipeline | examined | CI, local workflow, test runner and packaging scripts |
+| P source, D/global-usings.cs, incoming trace helper, suppression baseline | pipeline | skipped | Not traced for build outcomes; manifest inventory separate |
+| External DevCli and build task internals | pipeline | skipped | External source outside boundary; selected package assets separately sampled |
 
 Static inspection only. Earlier recorded experiments and current code inspection are distinct from a new execution.
