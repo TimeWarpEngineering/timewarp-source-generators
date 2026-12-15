@@ -4,6 +4,7 @@
 #region Design
 // Discovers the repository root dynamically using Git.FindRoot()
 // Builds the solution at the repo root in Release (source packs via GeneratePackageOnBuild)
+// The analyzer project's VerifyAnalyzerPackage target then checks that nupkg is analyzer-only
 // Handler stores Command and Ct as fields so private methods are zero-parameter
 // Streams MSBuild output via Amuru RunAsync by default; --quiet uses CaptureAsync
 #endregion

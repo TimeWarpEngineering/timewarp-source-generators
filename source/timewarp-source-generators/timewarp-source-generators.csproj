@@ -25,6 +25,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The root Directory.Build.props adds the compile reference. The compiler hosts Roslyn, so an
+         analyzer-only package must not declare it as a dependency (task 055-006). -->
+    <PackageReference Update="Microsoft.CodeAnalysis.CSharp" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
     <None Include="$(OutputPath)\$(AssemblyName).dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
     <None Include="$(RepositoryRoot)readme.md" Pack="true" PackagePath=""/>
     <!-- Makes NuGetPackageRoot, ProjectDir, and RepositoryRoot visible to TWA0038 (task 040). -->
@@ -49,6 +55,36 @@
     <ItemGroup>
       <None Include="@(_CodeFixAssembly)" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
     </ItemGroup>
+  </Target>
+
+  <!-- Opens the nupkg this build packed and fails when it is not analyzer-only: a declared
+       dependency (Roslyn included), a lib/ or ref/ asset, a missing analyzer or code-fix DLL under
+       analyzers/dotnet/cs, or missing build/buildTransitive props. Runs on every pack, which
+       GeneratePackageOnBuild makes every build of this project (task 055-006). -->
+  <Target Name="VerifyAnalyzerPackage" AfterTargets="Pack" Condition="'$(IsPackable)' == 'true'">
+    <PropertyGroup>
+      <_AnalyzerPackageFile>$(PackageOutputAbsolutePath)$(PackageId).$(PackageVersion).nupkg</_AnalyzerPackageFile>
+      <_AnalyzerPackageCheckDirectory>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', 'package-check'))</_AnalyzerPackageCheckDirectory>
+      <_AnalyzerPackageCodeFixFile>@(_CodeFixAssembly->'%(Filename)%(Extension)')</_AnalyzerPackageCodeFixFile>
+    </PropertyGroup>
+    <Error Condition="!Exists('$(_AnalyzerPackageFile)')" Text="Packed analyzer package not found: $(_AnalyzerPackageFile)" />
+    <RemoveDir Directories="$(_AnalyzerPackageCheckDirectory)" />
+    <Unzip SourceFiles="$(_AnalyzerPackageFile)" DestinationFolder="$(_AnalyzerPackageCheckDirectory)" />
+    <ItemGroup>
+      <_AnalyzerPackageNuspec Include="$(_AnalyzerPackageCheckDirectory)*.nuspec" />
+      <_AnalyzerPackageRuntimeAsset Include="$(_AnalyzerPackageCheckDirectory)lib/**;$(_AnalyzerPackageCheckDirectory)ref/**" />
+      <_AnalyzerPackageRequiredFile Include="$(_AnalyzerPackageCheckDirectory)analyzers/dotnet/cs/$(AssemblyName).dll" />
+      <_AnalyzerPackageRequiredFile Include="$(_AnalyzerPackageCheckDirectory)analyzers/dotnet/cs/$(_AnalyzerPackageCodeFixFile)" />
+      <_AnalyzerPackageRequiredFile Include="$(_AnalyzerPackageCheckDirectory)build/$(PackageId).props" />
+      <_AnalyzerPackageRequiredFile Include="$(_AnalyzerPackageCheckDirectory)buildTransitive/$(PackageId).props" />
+    </ItemGroup>
+    <XmlPeek XmlInputPath="@(_AnalyzerPackageNuspec)" Query="//*[local-name()='dependency']/@id">
+      <Output TaskParameter="Result" ItemName="_AnalyzerPackageDependency" />
+    </XmlPeek>
+    <Error Condition="'$(_AnalyzerPackageCodeFixFile)' == ''" Text="No code-fix assembly was added to $(_AnalyzerPackageFile)." />
+    <Error Condition="'@(_AnalyzerPackageDependency)' != ''" Text="$(_AnalyzerPackageFile) declares dependencies (@(_AnalyzerPackageDependency)). An analyzer-only package declares none; mark the reference PrivateAssets=&quot;all&quot;." />
+    <Error Condition="'@(_AnalyzerPackageRuntimeAsset)' != ''" Text="$(_AnalyzerPackageFile) contains lib/ or ref/ assets: @(_AnalyzerPackageRuntimeAsset)" />
+    <Error Condition="!Exists('%(_AnalyzerPackageRequiredFile.Identity)')" Text="$(_AnalyzerPackageFile) is missing %(_AnalyzerPackageRequiredFile.Identity)" />
   </Target>
 
 </Project>

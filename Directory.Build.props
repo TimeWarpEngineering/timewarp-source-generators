@@ -1,16 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project>
+  <!-- RepositoryRoot, SourceDirectory, PackagesDirectory and the other repository paths. -->
   <Import Project="$(MSBuildThisFileDirectory)msbuild/repository.props" />
-
-  <!-- Custom path definitions for repository structure -->
-  <PropertyGroup Label="Custom Repository Variables">
-    <RepositoryName>timewarp-source-generators</RepositoryName>
-    <RepositoryRoot>$(MSBuildThisFileDirectory)</RepositoryRoot>
-    <SourceDirectory>$(RepositoryRoot)source/</SourceDirectory>
-    <TestsDirectory>$(RepositoryRoot)tests/</TestsDirectory>
-    <ArtifactsDirectory>$(RepositoryRoot)artifacts/</ArtifactsDirectory>
-    <PackagesDirectory>$(ArtifactsDirectory)packages/</PackagesDirectory>
-  </PropertyGroup>
 
   <!-- MSBuild and NuGet behavior configuration -->
   <PropertyGroup Label="MSBuild/NuGet Configuration">
@@ -53,25 +44,6 @@
     <DebugType>portable</DebugType>
   </PropertyGroup>
 
-  <!-- Git commit metadata for assembly info -->
-  <Target Name="SetAssemblyMetaData" BeforeTargets="PreBuildEvent">
-    <Exec Command="git log -1 --format=%%ct" ConsoleToMSBuild="true" Condition="'$(OS)' == 'Windows_NT'">
-      <Output TaskParameter="ConsoleOutput" PropertyName="GitCommitTimestamp" />
-    </Exec>
-    <Exec Command="git log -1 --format=%ct" ConsoleToMSBuild="true" Condition="'$(OS)' != 'Windows_NT'">
-      <Output TaskParameter="ConsoleOutput" PropertyName="GitCommitTimestamp" />
-    </Exec>
-    <Exec Command="pwsh -ExecutionPolicy Bypass -NoProfile -File &quot;$(MSBuildThisFileDirectory)convert-timestamp.ps1&quot; -GitCommitTimestamp $(GitCommitTimestamp)" ConsoleToMSBuild="true">
-      <Output TaskParameter="ConsoleOutput" PropertyName="CommitDate" />
-    </Exec>
-    <ItemGroup>
-      <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
-        <_Parameter1>CommitDate</_Parameter1>
-        <_Parameter2>$(LastCommitDate)</_Parameter2>
-      </AssemblyAttribute>
-    </ItemGroup>
-  </Target>
-
   <!-- Common analyzers for all projects -->
   <ItemGroup Label="Code Analyzers">
     <PackageReference Include="Microsoft.CodeAnalysis.Analyzers">
@@ -83,8 +55,31 @@
     <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.txt" />
   </ItemGroup>
 
-  <!-- Git commit metadata for assemblies (repo-wide) -->
+  <!-- Git commit metadata for assemblies (repo-wide). TimeWarp.Build.Tasks is the only producer of
+       the CommitHash and CommitDate AssemblyMetadata attributes (task 055-006). -->
   <ItemGroup Label="Build Tasks">
     <PackageReference Include="TimeWarp.Build.Tasks" PrivateAssets="all" />
   </ItemGroup>
+
+  <!-- Fails the build when CommitDate metadata is duplicated or empty, or missing although
+       TimeWarpSetGitMetadata read a commit. Runs after GetAssemblyAttributes has added every
+       AssemblyAttribute item and before the attribute file is written. -->
+  <Target Name="VerifyCommitDateMetadata" BeforeTargets="CoreGenerateAssemblyInfo" Condition="'$(DesignTimeBuild)' != 'true'">
+    <ItemGroup>
+      <_CommitDateAttribute Include="@(AssemblyAttribute->WithMetadataValue('_Parameter1', 'CommitDate'))" />
+      <_EmptyCommitDateAttribute Include="@(_CommitDateAttribute)" Condition="'%(_CommitDateAttribute._Parameter2)' == ''" />
+    </ItemGroup>
+    <PropertyGroup>
+      <_CommitDateAttributeCount>@(_CommitDateAttribute->Count())</_CommitDateAttributeCount>
+    </PropertyGroup>
+    <Error
+      Condition="'@(_EmptyCommitDateAttribute)' != ''"
+      Text="$(MSBuildProjectName) has an empty CommitDate AssemblyMetadata attribute. TimeWarp.Build.Tasks is the only CommitDate producer; remove the other one." />
+    <Error
+      Condition="$(_CommitDateAttributeCount) &gt; 1"
+      Text="$(MSBuildProjectName) has $(_CommitDateAttributeCount) CommitDate AssemblyMetadata attributes. TimeWarp.Build.Tasks is the only CommitDate producer; remove the others." />
+    <Error
+      Condition="'$(CommitHash)' != '' And $(_CommitDateAttributeCount) != 1"
+      Text="$(MSBuildProjectName) read commit $(CommitHash) but has no CommitDate AssemblyMetadata attribute." />
+  </Target>
 </Project>

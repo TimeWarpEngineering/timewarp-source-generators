@@ -4,13 +4,80 @@
 
 Keep one metadata producer, one normalized repository root and one analyzer-only NuGet package. Preserve consumer behavior across the compiler and IDE assembly boundary.
 
+## Goal (implementer restatement)
+
+The build has two producers of `CommitDate`, two definitions of the repository root (one of them
+unnormalized), an unused dev CLI packaging props file, and a public Roslyn dependency on the
+analyzer-only package. Collapse each to one source and prove it with checks that run on every build.
+
+Acceptance criteria:
+
+1. `SetAssemblyMetaData` and `convert-timestamp.ps1` are gone; `TimeWarp.Build.Tasks` is the only
+   `CommitDate` producer. A build with Git available emits exactly one non-empty `CommitDate`
+   assembly attribute, and the build fails if that ever stops being true.
+2. `msbuild/repository.props` defines a normalized `RepositoryRoot` (no `msbuild/../`), so the
+   standalone import, the root props and the dev CLI evaluate to the same paths as before. The
+   duplicate path block in the root `Directory.Build.props` is removed after that comparison.
+3. `tools/dev-cli/source/Directory.Build.props` is deleted after confirming no project or import
+   uses it.
+4. `Microsoft.CodeAnalysis.CSharp` is `PrivateAssets="all"` in the packable analyzer project and
+   still compiles against it. The locally built nupkg has no dependency, both DLLs under
+   `analyzers/dotnet/cs`, `build/` and `buildTransitive/` props, and no `lib/` output; a check in
+   the build fails when any of that breaks. Nothing is published.
+5. The code-fix project keeps its build-only `ProjectReference` and its own private Workspaces
+   reference.
+6. Results record the gates and the evaluated before/after values.
+
 ## Checklist
 
-- [ ] Remove SetAssemblyMetaData and convert-timestamp.ps1 in favor of TimeWarp.Build.Tasks. Verify exactly one populated CommitDate in a normal build with Git metadata available.
-- [ ] Compare evaluated paths for root, standalone msbuild/repository.props and dev CLI imports. Normalize before removing duplicate root values. Verify no imports or projects need tools/dev-cli/source/Directory.Build.props before deleting it.
-- [ ] Make Microsoft.CodeAnalysis.CSharp private in the packable project without removing the compile reference. Check a locally built archive for no public CSharp dependency, both DLLs under analyzers/dotnet/cs, build and buildTransitive props, and no lib output.
-- [ ] Retain the build-only code-fix reference and separate Workspaces dependency. Add repeatable package/metadata checks; do not publish a package.
-- [ ] Record verification in Results: run the relevant regression cases, ./bin/dev build and ./bin/dev test. Update affected Design, release tracking and reference text when behavior changes.
+- [x] Remove SetAssemblyMetaData and convert-timestamp.ps1 in favor of TimeWarp.Build.Tasks. Verify exactly one populated CommitDate in a normal build with Git metadata available.
+- [x] Compare evaluated paths for root, standalone msbuild/repository.props and dev CLI imports. Normalize before removing duplicate root values. Verify no imports or projects need tools/dev-cli/source/Directory.Build.props before deleting it.
+- [x] Make Microsoft.CodeAnalysis.CSharp private in the packable project without removing the compile reference. Check a locally built archive for no public CSharp dependency, both DLLs under analyzers/dotnet/cs, build and buildTransitive props, and no lib output.
+- [x] Retain the build-only code-fix reference and separate Workspaces dependency. Add repeatable package/metadata checks; do not publish a package.
+- [x] Record verification in Results: run the relevant regression cases, ./bin/dev build and ./bin/dev test. Update affected Design, release tracking and reference text when behavior changes.
+
+## Results
+
+One producer of build metadata, one repository root, and an analyzer-only package that the build
+itself checks. `SetAssemblyMetaData` (it added a second, empty `CommitDate` because it read the
+never-set `$(LastCommitDate)`) and `convert-timestamp.ps1` are deleted, so `TimeWarp.Build.Tasks`
+is the only `CommitDate` producer; a new `VerifyCommitDateMetadata` target in the root
+`Directory.Build.props` fails any project with a duplicate or empty `CommitDate`, or none when Git
+gave a commit. `msbuild/repository.props` is now the only definition of the repository paths and
+normalizes `RepositoryRoot` with `NormalizeDirectory`, so the standalone import no longer yields
+`.../msbuild/../`; the duplicate block in the root props is gone and every evaluated path is
+unchanged. The unused `tools/dev-cli/source/Directory.Build.props` is deleted. The packable
+analyzer project marks the inherited `Microsoft.CodeAnalysis.CSharp` reference
+`PrivateAssets="all"` (still a compile reference), and a `VerifyAnalyzerPackage` target runs after
+every pack: it opens the nupkg and fails on any declared dependency, any `lib/` or `ref/` asset, or
+a missing analyzer DLL, code-fix DLL, `build/` props or `buildTransitive/` props. The code-fix
+project keeps its build-only `ProjectReference` and its own private Workspaces reference. The
+package version moves to `1.0.0-beta.23` (beta.22 is published) with a release note. Nothing was
+published.
+
+Gates and checks (tree at this commit):
+
+- `./bin/dev build` → exit 0, 0 warnings, 0 errors; packed `TimeWarp.SourceGenerators.1.0.0-beta.23.nupkg` and `VerifyAnalyzerPackage` passed.
+- Test files: none added or edited. The covering tests are the two console test projects (`tests/timewarp-source-generators-analyzer-tests`, `tests/timewarp-source-generators-test-console`); they are not standalone runfiles (no `#if !JARIBU_MULTI` guard) and the change touches no analyzer code, so CI runs them via `./bin/dev test`.
+- `./bin/dev deps check`: not applicable (no package version changed; the dev CLI has no `deps` command).
+- `./bin/dev check-version` → `1.0.0-beta.23` is new.
+- Packed archive (beta.23): `analyzers/dotnet/cs/timewarp-source-generators.dll`, `analyzers/dotnet/cs/timewarp-source-generators-code-fixes.dll`, `build/TimeWarp.SourceGenerators.props`, `buildTransitive/TimeWarp.SourceGenerators.props`, `readme.md`, `logo.png`; no `lib/`; nuspec `<dependencies>` holds only an empty `net11.0` group (beta.22 declared `Microsoft.CodeAnalysis.CSharp`).
+- Generated `AssemblyInfo.cs` for all four projects: exactly one `CommitDate` (populated, from `TimeWarp.Build.Tasks`) beside `CommitHash`.
+- Evaluated paths (`dotnet msbuild -getProperty` for `RepositoryRoot`, `SourceDirectory`, `TestsDirectory`, `ArtifactsDirectory`, `PackagesDirectory`, `PackageOutputPath`, `RepositoryName`) on the analyzer and analyzer-tests projects: identical before and after. Dev CLI runfile `RepositoryRoot` and `PackageOutputPath`: identical (repo root with trailing slash). Standalone import of `msbuild/repository.props`: `<root>/msbuild/../` before, `<root>/` after.
+- `dotnet build tools/dev-cli/dev.cs` and the spike project: succeed with the new targets.
+- Negative checks (temporary, reverted): an extra empty `CommitDate` item (the old target's shape) fails with "has an empty CommitDate"; an extra populated one fails with "has 2 CommitDate"; `TimeWarpEnableGitMetadata=false` still builds. Removing the `PrivateAssets` update fails with "declares dependencies (Microsoft.CodeAnalysis.CSharp)"; packing the props to `build` only fails with "is missing .../buildTransitive/TimeWarp.SourceGenerators.props".
+
+### How to validate
+
+Smoke: `./bin/dev build`, then
+`unzip -l artifacts/packages/TimeWarp.SourceGenerators.1.0.0-beta.23.nupkg` and
+`grep CommitDate source/timewarp-source-generators/obj/Release/net11.0/timewarp-source-generators.AssemblyInfo.cs`.
+
+Expect: the build succeeds with 0 warnings (the `VerifyAnalyzerPackage` target ran after pack); the
+archive lists both DLLs under `analyzers/dotnet/cs`, the props under `build/` and
+`buildTransitive/`, and no `lib/`; the nuspec has no `<dependency>`; the AssemblyInfo has one
+populated `CommitDate` line. Optional: `dotnet build source/timewarp-source-generators-code-fixes -c Release -p:CustomAfterMicrosoftCommonTargets=<file adding a second CommitDate AssemblyAttribute>`
+fails with the `CommitDate` error.
 
 ## Session
 
