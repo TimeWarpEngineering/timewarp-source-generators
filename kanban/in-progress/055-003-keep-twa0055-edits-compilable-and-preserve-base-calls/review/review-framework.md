@@ -1,0 +1,29 @@
+# Review framework — task 055-003
+
+**Date:** 2026-12-15
+**Host task:** kanban/in-progress/055-003-keep-twa0055-edits-compilable-and-preserve-base-calls/
+**Diff scope:** branch `task/055-003-keep-twa0055-edits-compilable-and-preserve-base` vs merge-base `8014be85` (master). Three commits. Product and test diff is the TWA0055 analyzer, shared shape, code fix, marker generator, analyzer tests, `AnalyzerReleases.Unshipped.md`, and `documentation/releases.md`.
+**Plan / brief:** Keep a TWA0055 edit compilable, preserve the user's text, and leave one call to the overridden method. Checklist items from parent 055: T2, T6, T8, T13 (A1, A7, B5 for this attribute, B8, D1–D2).
+**Effort:** 3 (by-diff, 1761 lines). Roster axes: general.
+**Reviewer roster:** general
+**Session IDs:** Implementer session `4af2b572-c74d-477c-9d30-18485b45caf8` (claude). Reviewer: this walk, general, 2026-12-15.
+
+## Budget (by-diff)
+
+- Lines changed: 1761
+- Effort: 3
+- TCB hits: none
+- Roster axes: general
+- Turn cap: 200 (--max-turns; cursor uncapped)
+
+## Ground rules
+
+- Reviewers are read-only on product code; they write only under `review/round-N/` and the task kitchen fields this review owns (`## Learnings`, `## Session`, later `## Results` disposition)
+- Severity: bug | suggestion | nit — Status starts as open
+- Apply the `tw-review-standards` **Evidence policy** and **Review rubric**
+- Address the diff and surrounding call sites; re-verify falsifiable claims by reading the diff and the kitchen `## Results` and `### How to validate` record
+- Do not re-run a full build, a full test run, an audit, or the hooks; those belong to the implementer's recorded results, the host audit node, and CI
+- Exception: one targeted command may check one suspected bug; the finding names the command and the reason. A full build, full test run, or audit is never that command
+- A missing or thin recorded result is a finding, not a reason to run the gates
+- Prior rounds are immutable; new work goes in `round-(N+1)/`
+- No screenshots were listed under `evidence/`
