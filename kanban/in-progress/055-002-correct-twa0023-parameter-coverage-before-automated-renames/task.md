@@ -46,11 +46,12 @@ Acceptance:
 - Review oracle round 1: general (grok), effort 3, turn cap 200, 2026-12-15. Open findings M1 (bug) and M2 (suggestion) in `review/round-1/merged.md`. Disposition not written.
 - Review oracle: review by reviewer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7-build), session 01a27a03-a189-7843-b9d4-a76e08e35275, max-turns 200, artifacts general.md, merged.md — 2026-12-15T14:16:29Z
 - Implement oracle: implement-fix-2 by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 001748c6-65f9-4847-b9c3-8543f14cfb8f, max-turns 500, Done — 2026-12-15T14:20:01Z
+- Review oracle round 2: general (grok), effort 2, turn cap 120, 2026-12-15. No new findings. M1 and M2 carried as fixed. Disposition clean in `review/disposition.md`. No vendor session id was exposed.
 
 ## Review
 
 - Round 1: Blocked — open M1, M2; both fixed in fix pass 2
-
+- Round 2: Done
 ## Notes
 
 - Parent: 055, [review recommendations](https://github.com/TimeWarpEngineering/timewarp-source-generators/blob/6fa53d77ec20b8db5873b42c838b9d396ba5a557/kanban/to-do/055-code-review-findings-from-the-fable-5-2-full-repo-review/repo-review/recommendations.md) T3, T8. Original checklist: A2–A4, B5 (type stem).
@@ -142,9 +143,15 @@ Fix pass 2 (review round 1 M1, M2), on the committed tree:
     the cross-file and single-vs-split cases now expecting the constructor flag in `Definition.cs`.
 - `./bin/dev deps check`: not needed, no package reference changed.
 
-### Review round 1
+### Review
 
-Roster: general, effort 3. Counts: bug 1 open, suggestion 1 open, nit 0. Disposition is not written; M1 and M2 are open in `review/round-1/merged.md`. Paths: `review/review-framework.md`, `review/round-1/general.md`, `review/round-1/merged.md`.
+Rounds: 2. Roster: general. Round 1 effort 3, turn cap 200. Round 2 effort 2, turn cap 120, scoped to the fix since round 1 (`ddb3b25`).
 
-The Goal's constructor clause (report the defining declaration) matches parent finding A4's owner rule for partial methods. The implementation reports the implementing constructor parameter instead. That is M1, not a misread of the task. No `## Learnings` entry.
+Final counts: bug 1 fixed, suggestion 1 fixed, nit 0. Open: 0.
+
+Disposition: clean. M1 (a partial constructor reported the implementing parameter) and M2 (the Design and the reference cited CS8826 for the other part) are fixed. Round 2 found no new issues. No wontfix and no escalation.
+
+Paths: `review/review-framework.md`, `review/round-1/merged.md`, `review/round-2/general.md`, `review/round-2/merged.md`, `review/disposition.md`.
+
+The Goal restatement matches the original checklist and parent finding A4 (skip the implementation of a partial pair). The defining-constructor clause is that rule applied to constructors, not a misread. No `## Learnings` entry.
 
