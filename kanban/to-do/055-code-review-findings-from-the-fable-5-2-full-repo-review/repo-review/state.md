@@ -1,8 +1,8 @@
 # Repository review state
 
-- Phase: synthesis
+- Phase: challenge
 - Status: active
-- Next action: Synthesize six boundary files linked below, reconcile earlier review and verify cross-boundary claims.
+- Next action: Round 1: independently challenge every open row of findings.md using linked evidence, merged evidence and synthesis.md.
 - Snapshot: 8c072308a7790109408b2ce56cff2a9fd6b1a152 (see [scope](scope.md), local change identity)
 - Updated: 2026-12-15 by gpt-6.3-astra / 137d67b1-4221-459e-8e27-5d84732b91f2
 
@@ -24,6 +24,7 @@
 - 2026-12-15 boundary comments done, claude-haiku-5-5 / 0c6e5b35-7226-449c-b59a-c208c4a14aa1 → [comments](boundaries/comments/haiku-0c6e5b35-7226-449c-b59a-c208c4a14aa1.md)
 - 2026-12-15 boundary harness done, claude-haiku-5-5 / 05631817-2a7e-4f3f-800e-612cd9d4027b → [harness](boundaries/harness/haiku-05631817-2a7e-4f3f-800e-612cd9d4027b.md)
 - 2026-12-15 boundary pipeline done, claude-sonnet-5-5 / 94d234c3-c455-4ef1-94d7-c7d8edc9e8bb → [pipeline](boundaries/pipeline/sonnet-94d234c3-c455-4ef1-94d7-c7d8edc9e8bb.md)
+- 2026-12-15 synthesis done, gpt-6.3-astra / 137d67b1-4221-459e-8e27-5d84732b91f2 → [synthesis](synthesis.md); 34 IDs, 4 merged, 30 open
 
 ## Failures
 

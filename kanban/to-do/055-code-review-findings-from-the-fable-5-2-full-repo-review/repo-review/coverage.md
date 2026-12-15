@@ -22,5 +22,7 @@ A = `source/timewarp-source-generators/`, F = `source/timewarp-source-generators
 | D/dev.cs, four command endpoints, workflow.yml, .timewarp/dev.jsonc, root and source build props, msbuild, root ps1 | pipeline | examined | CI, local workflow, test runner and packaging scripts |
 | P source, D/global-usings.cs, incoming trace helper, suppression baseline | pipeline | skipped | Not traced for build outcomes; manifest inventory separate |
 | External DevCli and build task internals | pipeline | skipped | External source outside boundary; selected package assets separately sampled |
+| Selected README, developer overview, how-to and analyzer reference pages | synthesis | sampled | Locations in RR-x-12 and stem review; other documentation not verified |
+| Build.Tasks 2.0.1-beta.3/build/TimeWarp.Build.Tasks.props | synthesis | examined | Metadata injection compared with root target; package binary not inspected |
 
 Static inspection only. Earlier recorded experiments and current code inspection are distinct from a new execution.
