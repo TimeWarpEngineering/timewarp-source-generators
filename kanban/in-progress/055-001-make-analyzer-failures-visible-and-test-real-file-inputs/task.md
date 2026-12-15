@@ -40,6 +40,7 @@ Acceptance criteria:
 ## Session
 
 - Created: 137d67b1-4221-459e-8e27-5d84732b91f2 (2026-12-15)
+- Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 657f694f-3ca9-40f6-b7a6-32b32d87af62, max-turns 500, Done — 2026-12-15T05:30:08Z
 
 ## Notes
 
@@ -93,3 +94,8 @@ Expect: the analyzer-tests console prints `Passed: 119  Failed: 0  Total: 119`, 
 Negative check: comment out `ThrowOnAnalyzerFailure(diagnostics);` in `analyzer-test-driver.cs` and rerun.
 Expect three `FAIL throwing analyzer ...` lines with full stack traces and exit code 1.
 
+## Parked
+
+2026-12-15 at implement: undeclared write of brief at implement
+
+No failing command output.
