@@ -98,6 +98,7 @@ Gates:
 - `./bin/dev deps check`: not run, because no package reference changed.
 - Fix pass 2 (review round 1 M1, M2; release note and final newline only): `./bin/dev build`: pass, 0 warnings, 0 errors. `dotnet tests/timewarp-source-generators-analyzer-tests/bin/Release/net11.0/timewarp-source-generators-analyzer-tests.dll`: Passed 132, Failed 0 (covers `file-name-rule-analyzer-tests.cs` and `file-scope-rule-tests.cs` for the touched analyzer).
 - Full `./bin/dev test`: left to CI per the walk rules.
+- Merge of origin/master (resume after PR #70 conflicts, 2026-12-15): conflicts in `AnalyzerReleases.Unshipped.md` (kept every sibling note from 055-002/003/005 and re-added this task's TW0001, TW0007 and TWA0038 text), `documentation/releases.md` (beta.23 now has TWA0055 055-003, then this task's section, then Packaging 055-006) and this task file. `program.cs` merged clean with all registrations. `./bin/dev build`: pass, 0 warnings, 0 errors. `dotnet tests/timewarp-source-generators-analyzer-tests/bin/Release/net11.0/timewarp-source-generators-analyzer-tests.dll`: Passed 165, Failed 0 (the integrated suite, siblings' cases included; the five key cases below all PASS).
 
 ### How to validate
 
@@ -106,7 +107,7 @@ Smoke: `./bin/dev build`, then
 
 Expect:
 
-- `Passed: 132  Failed: 0`.
+- `Passed: 165  Failed: 0` (after the origin/master merge; 132 before it).
 - `PASS TW0001/TW0007 excluded_files treats regex characters literally`. The `legacy(*.cs` entry does
   not throw, because the driver fails on a generator exception or AD0001.
 - `PASS TW0001/TW0007 ancestor bin/obj above the roots still reports`: files under

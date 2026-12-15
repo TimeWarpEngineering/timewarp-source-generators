@@ -12,6 +12,10 @@
 // the spaces in front go only when a space follows, and with a space on neither side the comment
 // becomes one space. A documentation comment that already ends in a line break loses only its
 // indent, so the next member keeps its own. The spans do not overlap.
+// Lines are classified by FullSpan: a /** */ comment's Span starts after "/**", so Span would
+// read "/**" as code and leave a blank line.
+// IsComment repeats the analyzer's ContextRegion.IsComment: this assembly builds first and the
+// analyzer assembly must not reference Workspaces. A test asserts the two agree on every kind.
 // TWA0054 has no fix.
 #endregion
 
@@ -173,14 +177,15 @@ public sealed class CommentRegionCodeFixProvider : CodeFixProvider
     if (comment.SyntaxTree is not SyntaxTree tree) return (true, false, false, false);
 
     SourceText text = tree.GetText();
-    TextLine startLine = text.Lines.GetLineFromPosition(comment.SpanStart);
-    int lastCharacter = comment.Span.End > comment.SpanStart ? comment.Span.End - 1 : comment.SpanStart;
+    TextSpan commentSpan = comment.FullSpan;
+    TextLine startLine = text.Lines.GetLineFromPosition(commentSpan.Start);
+    int lastCharacter = commentSpan.End > commentSpan.Start ? commentSpan.End - 1 : commentSpan.Start;
     TextLine endLine = text.Lines.GetLineFromPosition(lastCharacter);
     SyntaxNode root = tree.GetRoot();
     List<TextSpan> startSpans = CommentSpans(root, startLine);
     List<TextSpan> endSpans = startLine.Start == endLine.Start ? startSpans : CommentSpans(root, endLine);
-    bool codeBefore = HasCode(text, startLine, startLine.Start, comment.SpanStart, startSpans);
-    bool codeAfter = HasCode(text, endLine, comment.Span.End, endLine.End, endSpans);
+    bool codeBefore = HasCode(text, startLine, startLine.Start, commentSpan.Start, startSpans);
+    bool codeAfter = HasCode(text, endLine, commentSpan.End, endLine.End, endSpans);
     bool commentBefore = HasOtherComment(startSpans, comment, before: true);
     bool commentAfter = HasOtherComment(endSpans, comment, before: false);
     return (codeBefore, codeAfter, commentBefore, commentAfter);
@@ -194,7 +199,7 @@ public sealed class CommentRegionCodeFixProvider : CodeFixProvider
     {
       if (!IsComment(trivia)) continue;
 
-      spans.Add(trivia.Span);
+      spans.Add(trivia.FullSpan);
     }
 
     return spans;
@@ -229,19 +234,19 @@ public sealed class CommentRegionCodeFixProvider : CodeFixProvider
   {
     foreach (TextSpan span in commentSpans)
     {
-      if (span.Start == comment.SpanStart && span.End == comment.Span.End) continue;
-      if (before && span.End <= comment.SpanStart) return true;
-      if (!before && span.Start >= comment.Span.End) return true;
+      if (span == comment.FullSpan) continue;
+      if (before && span.End <= comment.FullSpan.Start) return true;
+      if (!before && span.Start >= comment.FullSpan.End) return true;
     }
 
     return false;
   }
 
   private static bool HasSeparatorBefore(SyntaxTrivia comment) =>
-    IsSeparator(comment, comment.SpanStart - 1);
+    IsSeparator(comment, comment.FullSpan.Start - 1);
 
   private static bool HasSeparatorAfter(SyntaxTrivia comment) =>
-    IsSeparator(comment, comment.Span.End);
+    IsSeparator(comment, comment.FullSpan.End);
 
   private static bool IsSeparator(SyntaxTrivia comment, int position)
   {
@@ -260,7 +265,8 @@ public sealed class CommentRegionCodeFixProvider : CodeFixProvider
     return text.Length > 0 && (text[^1] == '\n' || text[^1] == '\r');
   }
 
-  private static bool IsComment(SyntaxTrivia trivia) =>
+  /// <summary>True when <paramref name="trivia"/> is a line, block, or XML doc comment; matches the analyzer's ContextRegion.IsComment.</summary>
+  internal static bool IsComment(SyntaxTrivia trivia) =>
     trivia.IsKind(SyntaxKind.SingleLineCommentTrivia)
     || trivia.IsKind(SyntaxKind.MultiLineCommentTrivia)
     || trivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia)
