@@ -35,3 +35,12 @@
 **Effort:** 2 (general only), from the Budget block above
 **Reviewer roster:** general
 **Session IDs:** review-2 oracle, grok, this session (no vendor session id was exposed)
+
+## Round 3
+
+**Date:** 2026-12-15
+**Diff scope:** the delta since round 2, after `57aa738`. First-parent: `eeeecd3` (park note), `c89d479` (resume note), `ffe3008` (merge origin/master at `99fe2c1`), `a02fb0b` (kanban land). Product files touched by the merge that this task owns: `source/timewarp-source-generators/AnalyzerReleases.Unshipped.md` and `tests/timewarp-source-generators-analyzer-tests/program.cs`. The analyzer, skip set, reference page, and TWA0023 fixtures are unchanged.
+**Plan / brief:** Re-verify M1 and M2 on that delta. The merge must keep this task’s TWA0023 unshipped note and both TWA0023 test registrations, and take the sibling release-note and registration lines from master.
+**Effort:** 1 (general only)
+**Reviewer roster:** general
+**Session IDs:** review-3 oracle, grok, this session (no vendor session id was exposed). Turn cap 80.
