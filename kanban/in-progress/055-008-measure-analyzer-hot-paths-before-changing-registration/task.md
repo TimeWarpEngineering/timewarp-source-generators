@@ -53,6 +53,7 @@ Acceptance criteria:
 - Review oracle: review by reviewer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7-build), session 01a27a6b-81ce-7132-bcfa-6da1fddac713, max-turns 200, artifacts general.md, merged.md — 2026-12-15T16:06:54Z
 - Implement-fix-2 oracle: implementer-claude (claude-opus-5-5), 2026-12-15. Fixed M1, M2; M3 wontfix (walk rules forbid the full `./bin/dev test`; recorded under Gates). Markdown-only pass, so the earlier `./bin/dev build` result stands for this tree's code.
 - Implement oracle: implement-fix-2 by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 44ea75cf-c89b-452d-be4f-8c66584eb4eb, max-turns 500, Done — 2026-12-15T16:08:35Z
+- Implement-fix-2 oracle (resume): implementer-claude (claude-opus-5-5), 2026-12-15. Recorded the independent `./bin/dev test` run (exit 0) under Gates and moved M3 to fixed. Checklist wording left as written. Markdown-only pass.
 
 ## Review
 
@@ -65,7 +66,7 @@ Acceptance criteria:
 
 ## Learnings
 
-- Misread: the restatement's acceptance line records the gates as `./bin/dev build` and the covering test files. The original checklist also requires a recorded `./bin/dev test` run. Results names those files and says CI runs them (M3).
+- Misread: the restatement's acceptance line records the gates as `./bin/dev build` and the covering test files. The original checklist also requires a recorded `./bin/dev test` run. Results names those files and says CI runs them (M3). Fixed by recording the independent `./bin/dev test` run (exit 0) under Gates.
 - Review M1: the TWA0004 rule-time cells in findings.md and Results were retyped, not taken from the
   raw log, and a grep count (976/599) was quoted that the log does not hold. Fixed by recomputing
   every summary cell from `results-2026-12-15.md` and deleting the unlogged count.
@@ -137,17 +138,18 @@ is not built by CI.
 - `./bin/dev build`: succeeded, 0 warnings, 0 errors.
 - `dotnet build spikes/analyzer-hot-paths/analyzer-hot-paths.csproj -c Release`: succeeded, 0
   warnings (the spike is outside the solution).
-- `./bin/dev test`: not run locally. The `ganda task work` gate rules forbid the full suite in the
-  walk (CI runs `./bin/dev test` on the pull request), and `./bin/dev test` takes no file argument
-  in this repo, so the covering files cannot be run alone through it. The pull request's CI check is
-  the recorded run.
+- `./bin/dev test`: exit 0. Run by an independent verification outside the walk on the clean
+  claimed worktree at `22e78d1` (see Resume note): generator console succeeded, analyzer tests
+  165 passed / 0 failed, dev CLI tests 35 passed / 0 failed. Later commits change only `task.md`
+  and the review record, so this result stands for the committed code. The walk itself does not run
+  the full suite; CI runs it again on the pull request.
 - Test files covering the edited analyzers. Each is not a standalone runfile (no `#if !JARIBU_MULTI`
-  guard): it runs in the analyzer-tests console, which CI runs. The source edits are comments only.
-  - `tests/timewarp-source-generators-analyzer-tests/global-usings-rule-analyzer-tests.cs`: not standalone; CI runs it.
-  - `tests/timewarp-source-generators-analyzer-tests/file-name-rule-analyzer-tests.cs`: not standalone; CI runs it.
-  - `tests/timewarp-source-generators-analyzer-tests/type-stem-identifier-parameter-analyzer-tests.cs`: not standalone; CI runs it.
-  - `tests/timewarp-source-generators-analyzer-tests/type-stem-identifier-interface-analyzer-tests.cs`: not standalone; CI runs it.
-  - `tests/timewarp-source-generators-analyzer-tests/purpose-region-analyzer-tests.cs`: not standalone; CI runs it.
+  guard): it runs in the analyzer-tests console, which the `./bin/dev test` run above passed (165 / 0). The source edits are comments only.
+  - `tests/timewarp-source-generators-analyzer-tests/global-usings-rule-analyzer-tests.cs`: not standalone; passed in the `./bin/dev test` analyzer console.
+  - `tests/timewarp-source-generators-analyzer-tests/file-name-rule-analyzer-tests.cs`: not standalone; passed in the `./bin/dev test` analyzer console.
+  - `tests/timewarp-source-generators-analyzer-tests/type-stem-identifier-parameter-analyzer-tests.cs`: not standalone; passed in the `./bin/dev test` analyzer console.
+  - `tests/timewarp-source-generators-analyzer-tests/type-stem-identifier-interface-analyzer-tests.cs`: not standalone; passed in the `./bin/dev test` analyzer console.
+  - `tests/timewarp-source-generators-analyzer-tests/purpose-region-analyzer-tests.cs`: not standalone; passed in the `./bin/dev test` analyzer console.
 - `./bin/dev deps check`: not applicable. No package reference changed in product projects. The spike
   references only centrally managed packages.
 
@@ -171,8 +173,8 @@ Expect:
   scale table.
 - With `--section tw0007` the nuru rows show 0 B per call (only global usings). With
   `--section twa0023` the nuru "Parameters per method" is about 2.
-- `./bin/dev build` passes, and CI's `./bin/dev test` passes unchanged, since the analyzers changed
-  only in comments.
+- `./bin/dev build` passes, and `./bin/dev test` passes (165 analyzer tests, 35 dev CLI tests), since
+  the analyzers changed only in comments.
 
 ## Parked
 

@@ -6,7 +6,7 @@
 
 | Severity | open | fixed | wontfix |
 |----------|------|-------|---------|
-| bug | 0 | 1 | 1 |
+| bug | 0 | 2 | 0 |
 | suggestion | 0 | 1 | 0 |
 | nit | 0 | 0 | 0 |
 
@@ -26,12 +26,12 @@
 - Source: general
 - Disposition notes: findings.md and task.md now quote the ganda TW0001 cold-run median (27.0 ms, 13.7 µs a tree, 1.2% of binding) with the minimum (9.1 ms) beside it. The Results summary says the largest measured cost is 1.2% and that only this median exceeds 0.5%. The "about 5 µs a tree" rate is tied to the incremental-table cold medians (10.1–10.3 ms). (implement-fix-2, 2026-12-15)
 
-### M3 — Severity: bug — Status: wontfix
+### M3 — Severity: bug — Status: fixed
 - File: kanban/in-progress/055-008-measure-analyzer-hot-paths-before-changing-registration/task.md:46
 - Description: Violation. The original checklist requires a recorded `./bin/dev test` run, and that item is checked. Trigger: `## Results` records `./bin/dev build` and a Release build of the spike, then names the analyzer test files and says CI runs them. It does not record that `./bin/dev test` ran. Impact: the gate the task required is absent from the record. The product edits are comments, so this is a missing record, not a suspected test failure. Gates were not re-run in this review.
 - Suggestion: Run `./bin/dev test` and record the command and the outcome under Gates. Do not treat "CI runs it" as that run. Recurrence: the checklist line stays the gate; Results quotes the command and the outcome.
 - Source: general
-- Disposition notes: The `ganda task work` implementer rules forbid the full `./bin/dev test` inside the walk; CI runs it on the pull request. `./bin/dev test` here takes no file argument, and the covering test files are not standalone runfiles. Results Gates now states that `./bin/dev test` was not run locally and why, and the checklist line points to that record. The product edits are comment-only. (implement-fix-2, 2026-12-15)
+- Disposition notes: `./bin/dev test` ran on the clean claimed worktree at `22e78d1` (independent verification outside the walk): exit 0, generator console succeeded, analyzer tests 165 passed / 0 failed, dev CLI tests 35 passed / 0 failed. Results Gates records the command and that outcome. Later commits change only markdown, so the run covers the committed code. The checklist line keeps its original wording. (implement-fix-2 resume, 2026-12-15)
 
 ## Duplicates / conflicts
 
