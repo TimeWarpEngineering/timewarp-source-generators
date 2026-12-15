@@ -27,9 +27,13 @@ Acceptance criteria:
    the secret to `dev workflow` through environment variables only (release events only), and the
    CLI chooses OIDC first, then the secret, and never prints the value. The `--api-key` option goes.
    Checks cover the selection with inert fixture strings.
-5. With callers checked, delete the no-op `verify-samples` route and the obsolete `build-nugets.ps1`.
+5. With callers checked, delete the obsolete `build-nugets.ps1`. The `verify-samples` route stays
+   because `ganda repo audit` (dev-cli-capabilities) requires it, but it no longer claims success
+   without checking: it builds each project under `samples/`, or says there is nothing to verify.
    Update endpoint help and the stale test-command Design text.
-6. Record `./bin/dev build` and the new test project's result under Results.
+6. The new test console fixes RS0030 (banned `System.Console`) by writing through
+   `TimeWarp.Terminal.Terminal` instead of suppressing it.
+7. Record `./bin/dev build` and the new test project's result under Results.
 
 ## Checklist
 
@@ -65,16 +69,20 @@ that skipped an existing version says no new version was published, an exit-0 pu
 NuGet's "Your package was pushed." is "unconfirmed", and only a confirmed push prints "Published".
 The release API key no longer appears on a command line: `--api-key` is gone, the workflow sets
 `NUGET_API_KEY_OIDC` and `NUGET_API_KEY_SECRET` on release events only, and `dev workflow` picks
-OIDC first, then the secret, printing only the source. The no-op `verify-samples` route and the
-obsolete `build-nugets.ps1` were deleted (no callers in workflows, dev CLI, docs or readme). The
+OIDC first, then the secret, printing only the source. The obsolete `build-nugets.ps1` was deleted (no callers in
+workflows, dev CLI, docs or readme). The `verify-samples` stub, which printed "Samples verified
+successfully!" without checking anything, now builds each project under `samples/` and fails on
+a failed build, or prints "No sample projects under samples/; nothing to verify." when there are
+none (this repo has none). The route stays because the repo audit requires it. The
 pure decision logic lives in `tools/dev-cli/ci/` and is checked by a new console,
-`tests/timewarp-source-generators-dev-cli-tests`, which `dev test` (and so CI) now runs; the
-test-command Design text was refreshed.
+`tests/timewarp-source-generators-dev-cli-tests`, which `dev test` (and so CI) now runs; it
+writes through `TimeWarp.Terminal` (no RS0030 suppression). The test-command Design text was
+refreshed.
 
 Gates:
 
-- `./bin/dev build` (final tree, after `dev self-install` rebuilt the changed dev CLI): exit 0, Build succeeded.
-- `dotnet run --project tests/timewarp-source-generators-dev-cli-tests/timewarp-source-generators-dev-cli-tests.csproj -c Release --no-build`: exit 0, Passed 35, Failed 0. This is a console project, not a standalone Jaribu runfile (no `#if !JARIBU_MULTI` guard); CI also runs it through `dev test`.
+- `./bin/dev build` (final tree, after `dev self-install` rebuilt the changed dev CLI): exit 0, Build succeeded, 0 errors (fix pass: RS0030 NoWarn removed, verify-samples restored).
+- `dotnet run --project tests/timewarp-source-generators-dev-cli-tests/timewarp-source-generators-dev-cli-tests.csproj -c Release`: exit 0, Passed 35, Failed 0 (fix pass rerun). This is a console project, not a standalone Jaribu runfile (no `#if !JARIBU_MULTI` guard); CI also runs it through `dev test`.
 - `./bin/dev deps check`: not available in this repo's dev CLI. The change adds package references (TimeWarp.Amuru, TimeWarp.Nuru.DevCli with `ExcludeAssets="all"`) to the new test project at the existing central versions; no version changed.
 - Full `./bin/dev test` not run locally per walk rules; CI runs it on the pull request.
 
@@ -86,7 +94,7 @@ Smoke:
 2. `env -u NUGET_API_KEY_OIDC -u NUGET_API_KEY_SECRET GITHUB_EVENT_NAME=release ./bin/dev workflow; echo $?`
 3. `pwsh -NoProfile -File .github/scripts/trusted-publishing-probe.ps1 -LoginOutcome failure; echo $?` and the same with `-LoginOutcome success`.
 4. `dotnet run --project tests/timewarp-source-generators-dev-cli-tests/timewarp-source-generators-dev-cli-tests.csproj -c Release`
-5. `./bin/dev --capabilities | grep -E 'verify-samples|api-key'`
+5. `./bin/dev --capabilities | grep -E 'api-key'` and `./bin/dev verify-samples; echo $?`
 
 Expect:
 
@@ -94,7 +102,7 @@ Expect:
 2. `::error::No NuGet API key: NUGET_API_KEY_OIDC and NUGET_API_KEY_SECRET are both empty.` and exit 1 before the version check, build or push. (Run locally: matched.)
 3. `failure` prints the `::error::Trusted publishing probe failed` line and exits 1 with no OK line; `success` prints `Trusted publishing OK` and exits 0.
 4. `Passed: 35  Failed: 0`: CI mode matrix and rejection, API key selection with inert fixtures, null/found/not-listed lookups, published/duplicate/unconfirmed/failed pushes, probe script with success/failure/cancelled/skipped/empty outcomes, and workflow.yml checks that only a release continues past a failed login and that no `--api-key` reaches the command line.
-5. No output (both removed). (Run locally: matched.)
+5. No `api-key` output; `verify-samples` prints `No sample projects under samples/; nothing to verify.` and exits 0. (Run locally: matched.)
 
 ## Parked
 
