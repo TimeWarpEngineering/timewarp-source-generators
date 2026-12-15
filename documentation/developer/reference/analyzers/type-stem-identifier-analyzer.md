@@ -26,7 +26,7 @@ Fields, properties (not indexers), parameters, locals, out-var, deconstruction a
 
 Parameters are checked on methods, constructors, primary constructors, record positional parameters, operators, conversions, delegates, lambdas, anonymous methods, and local functions. A lambda or local function inside an override or an interface implementation is checked, even though the enclosing member's own parameters are not.
 
-A partial pair reports once. A partial method or property reports on its defining declaration, the part you write when a generator emits the implementation. A partial constructor reports on its implementing declaration, because the analyzer driver visits only that part. If the two parts name a parameter differently, CS8826 reports the mismatch.
+A partial pair reports once. A partial method, constructor or property reports on its defining declaration, the part you write when a generator emits the implementation. The implementing part is not checked, so when the two parts name a parameter differently only the defining name is reported.
 
 ## Not checked
 

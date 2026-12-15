@@ -28,11 +28,14 @@
 // IParameterSymbol.IsThis is the hidden instance parameter, which has no syntax, so it is not the
 // receiver test. Other parameters of extension members, and extension properties, are checked.
 //
-// Partial pairs report once. A partial method or property reports on its defining declaration
-// (PartialDefinitionPart is null), which is the part the user writes when a generator emits the
-// implementation. A partial constructor reports on its implementing declaration: the analyzer
-// driver visits only that part of a constructor pair, so the defining part is skipped. When the two
-// parts use different parameter names, CS8826 covers the other part.
+// Partial pairs report once. A partial method, constructor or property reports on its defining
+// declaration (PartialDefinitionPart is null), which is the part the user writes when a generator
+// emits the implementation. The implementing part is skipped, so a pair whose parts name a
+// parameter differently reports only the defining name. The analyzer driver runs no syntax node
+// action inside the defining declaration of a partial constructor, so partial-constructor
+// parameters are owned by a NamedType symbol action that reports at the defining ParameterSyntax.
+// The Parameter node action skips both constructor parts. The driver drops a diagnostic whose
+// location is in generated code, so a generated implementation leaves the definition checked.
 //
 // Out: method/type/event names, explicit receivers, setter value, discards (`_` identifier;
 // IDiscardSymbol is not ILocalSymbol; IParameterSymbol.IsDiscard), implicit/compiler-
@@ -98,6 +101,7 @@ public sealed class TypeStemIdentifierAnalyzer : DiagnosticAnalyzer
     context.EnableConcurrentExecution();
     context.RegisterSymbolAction(AnalyzeField, SymbolKind.Field);
     context.RegisterSymbolAction(AnalyzeProperty, SymbolKind.Property);
+    context.RegisterSymbolAction(AnalyzePartialConstructors, SymbolKind.NamedType);
     context.RegisterSyntaxNodeAction(AnalyzeParameter, SyntaxKind.Parameter);
     context.RegisterSyntaxNodeAction(AnalyzeVariableDeclarator, SyntaxKind.VariableDeclarator);
     context.RegisterSyntaxNodeAction(AnalyzeSingleVariableDesignation, SyntaxKind.SingleVariableDesignation);
@@ -135,6 +139,28 @@ public sealed class TypeStemIdentifierAnalyzer : DiagnosticAnalyzer
     if (location is null) return;
 
     AnalyzeIdentifier(property.Type, property.Name, location, property.GetAttributes(), context.ReportDiagnostic);
+  }
+
+  private static void AnalyzePartialConstructors(SymbolAnalysisContext context)
+  {
+    INamedTypeSymbol type = (INamedTypeSymbol)context.Symbol;
+    HashSet<IMethodSymbol> definitions = new(SymbolEqualityComparer.Default);
+    foreach (IMethodSymbol constructor in type.InstanceConstructors)
+    {
+      IMethodSymbol definition = constructor.PartialDefinitionPart ?? constructor;
+      if (definition.PartialImplementationPart is null) continue;
+      if (!definitions.Add(definition)) continue;
+
+      foreach (IParameterSymbol parameter in definition.Parameters)
+      {
+        if (parameter.IsDiscard || IsCompilerGeneratedName(parameter.Name)) continue;
+
+        Location? location = GetIdentifierLocation(parameter, context.CancellationToken);
+        if (location is null) continue;
+
+        AnalyzeIdentifier(parameter.Type, parameter.Name, location, parameter.GetAttributes(), context.ReportDiagnostic);
+      }
+    }
   }
 
   private static void AnalyzeParameter(SyntaxNodeAnalysisContext context)
@@ -237,7 +263,8 @@ public sealed class TypeStemIdentifierAnalyzer : DiagnosticAnalyzer
       return false;
 
     if (method.IsExtensionMethod && parameter.Ordinal == 0) return true;
-    if (IsNonReportingPartialPart(method)) return true;
+    if (method.PartialDefinitionPart is not null) return true;
+    if (method.MethodKind == MethodKind.Constructor && method.PartialImplementationPart is not null) return true;
     if (method.IsOverride) return true;
     if (method.ExplicitInterfaceImplementations.Length > 0) return true;
     if (ImplementsInterfaceMemberImplicitly(method)) return true;
@@ -253,13 +280,6 @@ public sealed class TypeStemIdentifierAnalyzer : DiagnosticAnalyzer
     return false;
   }
 
-  private static bool IsNonReportingPartialPart(IMethodSymbol method)
-  {
-    if (method.MethodKind == MethodKind.Constructor)
-      return method.PartialImplementationPart is not null;
-
-    return method.PartialDefinitionPart is not null;
-  }
 
   private static bool ImplementsInterfaceMemberImplicitly(ISymbol member)
   {
@@ -351,6 +371,7 @@ public sealed class TypeStemIdentifierAnalyzer : DiagnosticAnalyzer
       {
         VariableDeclaratorSyntax variableDeclarator => variableDeclarator.Identifier,
         PropertyDeclarationSyntax propertyDeclaration => propertyDeclaration.Identifier,
+        ParameterSyntax parameterSyntax => parameterSyntax.Identifier,
         _ => default
       };
 
