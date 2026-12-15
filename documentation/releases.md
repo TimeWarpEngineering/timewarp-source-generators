@@ -1,5 +1,13 @@
 # Release Notes
 
+## 1.0.0-beta.23
+
+Packaging only (task 055-006). No analyzer or rule changes.
+
+- The package no longer declares a `Microsoft.CodeAnalysis.CSharp` dependency. The compiler and the IDE already host Roslyn, so a consuming project stops restoring it from this package. The analyzer and code-fix DLLs stay under `analyzers/dotnet/cs`, the props stay under `build/` and `buildTransitive/`, and there is still no `lib/` asset.
+- Every build of the analyzer project now opens the packed nupkg and fails when it declares a dependency, ships a `lib/` or `ref/` asset, or misses either DLL or props file.
+- Assembly `CommitDate` metadata comes only from `TimeWarp.Build.Tasks`. The repository's own second, empty `CommitDate` attribute is gone, and the build fails when a project has more than one or an empty one.
+
 ## 1.0.0-beta.22
 
 Dependency refresh (task 053). No analyzer or rule changes.

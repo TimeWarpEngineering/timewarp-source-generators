@@ -1,8 +1,13 @@
 <Project>
-  <!-- Repository path definitions - can be imported standalone without build configuration -->
+  <!-- Repository path definitions - can be imported standalone without build configuration.
+       This is the only definition of these paths. RepositoryRoot is declared as
+       $(MSBuildThisFileDirectory)../ (the form the ganda repository-root-alignment audit reads) and
+       then normalized, so a standalone import does not yield .../msbuild/../; TWA0038 reads it as
+       build_property.RepositoryRoot (task 055-006). -->
   <PropertyGroup Label="Repository Structure">
     <RepositoryName>timewarp-source-generators</RepositoryName>
     <RepositoryRoot>$(MSBuildThisFileDirectory)../</RepositoryRoot>
+    <RepositoryRoot>$([MSBuild]::NormalizeDirectory('$(RepositoryRoot)'))</RepositoryRoot>
     <SourceDirectory>$(RepositoryRoot)source/</SourceDirectory>
     <TestsDirectory>$(RepositoryRoot)tests/</TestsDirectory>
     <SamplesDirectory>$(RepositoryRoot)samples/</SamplesDirectory>
