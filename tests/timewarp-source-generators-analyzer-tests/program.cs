@@ -38,6 +38,8 @@ public static class Program
       ..TypeStemIdentifierExemptionsAnalyzerTests.Cases,
       ..TypeStemIdentifierInterfaceAnalyzerTests.Cases,
       ..CommentRegionAnalyzerTests.Cases,
+      ..ContextRegionTests.Cases,
+      ..CommentDatingTests.Cases,
       ..CommentRegionCodeFixTests.Cases,
       ..OverrideCallsBaseAnalyzerTests.Cases,
       ..OverrideCallsBaseCodeFixTests.Cases,

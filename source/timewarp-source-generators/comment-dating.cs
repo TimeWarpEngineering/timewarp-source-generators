@@ -7,6 +7,9 @@
 // One forward pass, case-insensitive, first match wins, non-overlapping. A keyword needs a
 // following id or YYYY-MM-DD. A parenthesized id or date is the same tokens between parentheses.
 // An id is three or more digits, or that plus a hyphen and three more digits.
+// A date is exactly four, two, and two digits; the calendar is not checked. (20260-122-031) is
+// not a date, and its id prefix 20260-122 stops at a hyphen, not ')', so nothing matches.
+// After a keyword an overlong date is not a date either; the id prefix still matches.
 // A bare number, a one- or two-digit number, a version, and since_745 do not match: the keyword
 // must be a whole word and the id must be at least three digits. (YYYY-MM-DD, author) does not
 // match, because a comma precedes the closing parenthesis. A parenthesized size such as (256)
@@ -191,6 +194,7 @@ internal static class CommentDating
   private static bool TryDate(string text, int index, out int length)
   {
     if (TakeDigits(text, index, 4, out int year)
+      && year == 4
       && HasDashDigits(text, index + year, 2, out int month)
       && HasDashDigits(text, index + year + month, 2, out int day)
       && IsBoundary(text, index + year + month + day))
@@ -230,7 +234,7 @@ internal static class CommentDating
     return true;
   }
 
-  private static bool HasDashDigits(string text, int index, int minimum, out int length)
+  private static bool HasDashDigits(string text, int index, int width, out int length)
   {
     if (index >= text.Length || text[index] != '-')
     {
@@ -238,7 +242,7 @@ internal static class CommentDating
       return false;
     }
 
-    if (!TakeDigits(text, index + 1, minimum, out int digits))
+    if (!TakeDigits(text, index + 1, width, out int digits) || digits != width)
     {
       length = 0;
       return false;
