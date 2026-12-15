@@ -52,6 +52,7 @@ Acceptance criteria:
 - Review oracle: general reviewer, effort 3, round 1, 2026-12-15. Open findings M1, M2, M3 in `review/round-1/merged.md`. Session id was not exposed to this run.
 - Review oracle: review by reviewer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7-build), session 01a27a6b-81ce-7132-bcfa-6da1fddac713, max-turns 200, artifacts general.md, merged.md — 2026-12-15T16:06:54Z
 - Implement-fix-2 oracle: implementer-claude (claude-opus-5-5), 2026-12-15. Fixed M1, M2; M3 wontfix (walk rules forbid the full `./bin/dev test`; recorded under Gates). Markdown-only pass, so the earlier `./bin/dev build` result stands for this tree's code.
+- Implement oracle: implement-fix-2 by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 44ea75cf-c89b-452d-be4f-8c66584eb4eb, max-turns 500, Done — 2026-12-15T16:08:35Z
 
 ## Review
 
@@ -172,3 +173,9 @@ Expect:
   `--section twa0023` the nuru "Parameters per method" is about 2.
 - `./bin/dev build` passes, and CI's `./bin/dev test` passes unchanged, since the analyzers changed
   only in comments.
+
+## Parked
+
+2026-12-15 at implement: undeclared write of brief at implement
+
+No failing command output.
