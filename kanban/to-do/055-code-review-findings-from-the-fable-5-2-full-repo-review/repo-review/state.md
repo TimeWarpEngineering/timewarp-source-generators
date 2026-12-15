@@ -1,8 +1,8 @@
 # Repository review state
 
-- Phase: disposition
+- Phase: recommendations
 - Status: active
-- Next action: Disposition for every ID per findings.md and linked evidence. RR-x-14 arose at the round cap: escalate, no third round.
+- Next action: Resolve the RR-x-14 fact route at disposition.md by reading A/comment-dating.cs:58–79,191–264. Prepare recommendations and proposed architecture for eligible findings.
 - Snapshot: 8c072308a7790109408b2ce56cff2a9fd6b1a152 (see [scope](scope.md), local change identity)
 - Updated: 2026-12-15 by gpt-6.3-astra / 137d67b1-4221-459e-8e27-5d84732b91f2
 
@@ -30,6 +30,7 @@
 - 2026-12-15 challenge round 1, claude-sonnet-5-5 / c662eb19-30f0-4445-bc8e-4c33e07d9fbf → [9 verdicts](challenge/round-1/sonnet-c662eb19-30f0-4445-bc8e-4c33e07d9fbf.md)
 - 2026-12-15 challenge round 1, claude-sonnet-5-5 / a094a52a-6e6c-4a11-9431-e1e80df850c4 → [8 verdicts](challenge/round-1/sonnet-a094a52a-6e6c-4a11-9431-e1e80df850c4.md)
 - 2026-12-15 challenge round 2, gpt-6.1-sol-medium / 9714684d-3cab-4bd9-87d5-5a58f653bc2b → [11 verdicts](challenge/round-2/sol-9714684d-3cab-4bd9-87d5-5a58f653bc2b.md)
+- 2026-12-15 disposition done, gpt-5.4-mini-high / 031cfd95-50e2-4fa9-90b6-b21473c5ac5e → [disposition](disposition.md); RR-x-14 routed for fact check
 
 ## Failures
 
