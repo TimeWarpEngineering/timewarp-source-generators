@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>TimeWarp.SourceGenerators.DevCliTests</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The dev CLI's pure CI decision logic, compiled here so its outcomes are checked
+         without a real release, login or publish. Task 055-007. -->
+    <Compile Include="..\..\tools\dev-cli\ci\*.cs" Link="ci\%(Filename)%(Extension)" />
+    <!-- dev workflow takes its mode from the shared CiModeDetector. Only that one source file
+         is compiled; ExcludeAssets keeps the rest of the DevCli sources out. -->
+    <PackageReference Include="TimeWarp.Nuru.DevCli" ExcludeAssets="all" PrivateAssets="all" GeneratePathProperty="true" />
+    <Compile Include="$(PkgTimeWarp_Nuru_DevCli)/content/any/services/ci-mode.cs" Link="devcli/ci-mode.cs" />
+    <!-- Runs the trusted-publishing probe script with simulated login outcomes. -->
+    <PackageReference Include="TimeWarp.Amuru" />
+    <!-- Output goes through TimeWarp.Terminal; System.Console is banned (RS0030). -->
+    <PackageReference Include="TimeWarp.Terminal" />
+  </ItemGroup>
+
+</Project>

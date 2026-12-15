@@ -2,7 +2,9 @@
 // Run the test suite
 #endregion
 #region Design
-// Builds and runs test-console then the TW0007 analyzer-tests console in Release
+// Builds and runs each console in TestProjectRelativePaths in Release: the
+// generator test-console, the analyzer and code-fix tests console, and the
+// dev-cli tests console (CI mode, release outcome and probe checks; task 055-007)
 // Fails on non-zero exit from build or run
 // Handler stores Command and Ct as fields so private methods are zero-parameter
 // Streams output via Amuru RunAsync by default; --quiet uses CaptureAsync
@@ -28,7 +30,8 @@ internal sealed class TestCommand : ICommand<Unit>
     private static readonly string[] TestProjectRelativePaths =
     [
       "tests/timewarp-source-generators-test-console/timewarp-source-generators-test-console.csproj",
-      "tests/timewarp-source-generators-analyzer-tests/timewarp-source-generators-analyzer-tests.csproj"
+      "tests/timewarp-source-generators-analyzer-tests/timewarp-source-generators-analyzer-tests.csproj",
+      "tests/timewarp-source-generators-dev-cli-tests/timewarp-source-generators-dev-cli-tests.csproj"
     ];
 
     private readonly ITerminal Terminal;

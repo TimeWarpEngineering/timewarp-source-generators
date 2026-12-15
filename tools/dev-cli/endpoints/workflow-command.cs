@@ -2,7 +2,11 @@
 // Executes the full CI/CD pipeline with mode detection
 #endregion
 #region Design
-// Auto-detects mode from GITHUB_EVENT_NAME or accepts explicit --mode flag
+// Auto-detects mode from GITHUB_EVENT_NAME or accepts explicit --mode flag.
+// The mode comes from the shared CiModeDetector (TimeWarp.Nuru.DevCli):
+// push -> merge, release -> release, workflow_dispatch -> merge, pull_request
+// and unset -> pr. An unknown --mode throws there; this handler prints it and
+// exits 1 before any step runs. Task 055-007 (RR-pipeline-04).
 //   pr/merge: classify -> clean -> build -> test
 // Classify is the shared PullRequestBuildClassifier (TimeWarp.Nuru.DevCli).
 // On a pull request that changes only non-build paths (kanban, documentation,
@@ -11,7 +15,14 @@
 // reports CI. readme.md and assets/** are packed into the nupkg, so
 // .timewarp/dev.jsonc declares them under pullRequestBuild.buildPaths.
 // Task 043.
-//   release:  tag match + NuGet not-published -> clean -> build -> test -> push
+//   release:  API key -> tag match -> NuGet lookup -> clean -> build -> test -> push
+// The release API key comes only from the environment (ReleaseApiKey:
+// NUGET_API_KEY_OIDC, then NUGET_API_KEY_SECRET). workflow.yml sets both on
+// release events. There is no --api-key option, so the key is never a
+// dev workflow argument, and only its source is printed.
+// The lookup and the push report what NuGet showed (NuGetLookupClassifier,
+// NuGetPushClassifier): an empty search is inconclusive, and a push that
+// --skip-duplicate skipped says nothing new was published. Task 055-007.
 // Invokes sibling command handlers in-process so CI needs no self-install
 // The test step sets Coverage so CI writes Cobertura under artifacts/coverage
 // Clean uses IRepoCleanService (no shell to ./bin/dev)
@@ -29,11 +40,8 @@ namespace DevCli.Commands;
 [NuruRoute("workflow", Description = "Execute full CI/CD pipeline")]
 internal sealed class WorkflowCommand : ICommand<Unit>
 {
-  [Option("mode", "m", Description = "CI mode: pr, merge, or release (auto-detected from GITHUB_EVENT_NAME if not specified)")]
+  [Option("mode", "m", Description = "CI mode: pr, merge, or release; any other value fails (auto-detected from GITHUB_EVENT_NAME if not specified). Release reads the NuGet key from NUGET_API_KEY_OIDC or NUGET_API_KEY_SECRET")]
   public string? Mode { get; set; }
-
-  [Option("api-key", Description = "NuGet API key for publishing (release mode only)")]
-  public string? ApiKey { get; set; }
 
   internal sealed class Handler : IRequestHandler<WorkflowCommand, Unit>
   {
@@ -62,12 +70,12 @@ internal sealed class WorkflowCommand : ICommand<Unit>
 
       if (!FindRepoRoot()) return Unit.Value;
 
-      CiMode mode = DetermineMode(command.Mode);
+      if (!TryDetermineMode(command.Mode, out CiMode mode)) return Unit.Value;
       Terminal.WriteLine($"Starting CI workflow (mode: {mode})...");
 
       if (mode == CiMode.Release)
       {
-        await RunReleaseWorkflowAsync(command.ApiKey);
+        await RunReleaseWorkflowAsync();
       }
       else
       {
@@ -93,31 +101,28 @@ internal sealed class WorkflowCommand : ICommand<Unit>
       return true;
     }
 
-    private CiMode DetermineMode(string? explicitMode)
+    private bool TryDetermineMode(string? explicitMode, out CiMode mode)
     {
-      if (!string.IsNullOrEmpty(explicitMode))
+      string? eventName = Environment.GetEnvironmentVariable("GITHUB_EVENT_NAME");
+      try
       {
-        return explicitMode.ToLowerInvariant() switch
-        {
-          "release" => CiMode.Release,
-          "merge" => CiMode.Merge,
-          _ => CiMode.Pr
-        };
+        mode = CiModeDetector.DetermineMode(explicitMode, eventName);
+      }
+      catch (ArgumentException exception)
+      {
+        Terminal.WriteErrorLine($"Error: {exception.Message}".Red());
+        Environment.ExitCode = 1;
+        mode = default;
+        return false;
       }
 
-      string? eventName = Environment.GetEnvironmentVariable("GITHUB_EVENT_NAME");
-
-      CiMode mode = eventName switch
-      {
-        "push" => CiMode.Merge,
-        "release" => CiMode.Release,
-        // Manual runs are build/test only; use --mode release explicitly to publish
-        "workflow_dispatch" => CiMode.Pr,
-        _ => CiMode.Pr // pull_request and local dev
-      };
-
-      Terminal.WriteLine($"Detected GITHUB_EVENT_NAME: {eventName ?? "(not set)"} -> Mode: {mode}");
-      return mode;
+      Terminal.WriteLine
+      (
+        string.IsNullOrEmpty(explicitMode)
+          ? $"Detected GITHUB_EVENT_NAME: {eventName ?? "(not set)"} -> Mode: {mode}"
+          : $"Explicit --mode {explicitMode} -> Mode: {mode}"
+      );
+      return true;
     }
 
     private async Task RunPrWorkflowAsync()
@@ -131,8 +136,11 @@ internal sealed class WorkflowCommand : ICommand<Unit>
       await RunStepAsync("Test", RunTestsAsync);
     }
 
-    private async Task RunReleaseWorkflowAsync(string? apiKey)
+    private async Task RunReleaseWorkflowAsync()
     {
+      ReleaseApiKey apiKey = SelectApiKey();
+      if (apiKey.Source == ReleaseApiKeySource.None) return;
+
       string? version = ReadVersion();
       if (version is null)
       {
@@ -176,6 +184,29 @@ internal sealed class WorkflowCommand : ICommand<Unit>
       return true;
     }
 
+    private ReleaseApiKey SelectApiKey()
+    {
+      ReleaseApiKey apiKey = ReleaseApiKey.FromEnvironment();
+      switch (apiKey.Source)
+      {
+        case ReleaseApiKeySource.Oidc:
+          Terminal.WriteLine("Using the NuGet API key from OIDC Trusted Publishing.");
+          break;
+        case ReleaseApiKeySource.Secret:
+          Terminal.WriteLine("OIDC Trusted Publishing unavailable; using the org NuGet API key secret.");
+          break;
+        default:
+          Terminal.WriteErrorLine
+          (
+            $"::error::No NuGet API key: {ReleaseApiKey.OidcVariable} and {ReleaseApiKey.SecretVariable} are both empty.".Red()
+          );
+          Environment.ExitCode = 1;
+          break;
+      }
+
+      return apiKey;
+    }
+
     private string? ReadVersion()
     {
       string propsPath = Path.Combine(RepoRoot, "source", "Directory.Build.props");
@@ -210,26 +241,30 @@ internal sealed class WorkflowCommand : ICommand<Unit>
       Terminal.WriteLine($"Checking if {PackageId} {version} is already on NuGet.org...");
 
       NuGetSearchResult? search = await NuGetPackageService.SearchAsync(PackageId, Ct);
-      bool alreadyPublished = search?.Versions.Any
-      (
-        v => string.Equals(v.Version, version, StringComparison.OrdinalIgnoreCase)
-      ) == true;
+      NuGetLookupOutcome outcome = NuGetLookupClassifier.Classify(search?.Versions.Select(v => v.Version), version);
 
-      if (alreadyPublished)
+      switch (outcome)
       {
-        Terminal.WriteErrorLine
-        (
-          $"Error: {PackageId} {version} is already published to NuGet.org. Increment Version in source/Directory.Build.props.".Red()
-        );
-        Environment.ExitCode = 1;
-        return false;
+        case NuGetLookupOutcome.AlreadyPublished:
+          Terminal.WriteErrorLine
+          (
+            $"Error: {PackageId} {version} is already published to NuGet.org. Increment Version in source/Directory.Build.props.".Red()
+          );
+          Environment.ExitCode = 1;
+          return false;
+        case NuGetLookupOutcome.Inconclusive:
+          Terminal.WriteLine
+          (
+            $"NuGet.org search returned no result for {PackageId}; cannot confirm whether {version} is published. Continuing: the push skips a duplicate.".Yellow()
+          );
+          return true;
+        default:
+          Terminal.WriteLine($"{PackageId} {version} is not listed in the NuGet.org search results.");
+          return true;
       }
-
-      Terminal.WriteLine($"{PackageId} {version} is not yet published on NuGet.org.");
-      return true;
     }
 
-    private async Task PushPackageAsync(string version, string? apiKey)
+    private async Task PushPackageAsync(string version, ReleaseApiKey apiKey)
     {
       Terminal.WriteLine("\n=== Push to NuGet ===");
 
@@ -248,29 +283,35 @@ internal sealed class WorkflowCommand : ICommand<Unit>
         .Push(nupkgPath)
         .WithSource(NuGetSource)
         .WithSkipDuplicate()
-        .WithNoValidation();
-      if (!string.IsNullOrEmpty(apiKey))
+        .WithNoValidation()
+        .WithApiKey(apiKey.Value!);
+
+      // Captured so the outcome can be read. NuGet does not echo the API key.
+      CommandOutput output = await push.CaptureAsync(Ct);
+      Terminal.WriteLine(output.Combined);
+
+      switch (NuGetPushClassifier.Classify(output.ExitCode, output.Combined))
       {
-        push = push.WithApiKey(apiKey);
+        case NuGetPushOutcome.Failed:
+          Terminal.WriteErrorLine("Push failed!".Red());
+          Environment.ExitCode = output.ExitCode;
+          return;
+        case NuGetPushOutcome.Duplicate:
+          Terminal.WriteLine
+          (
+            $"\n{PackageId} {version} already exists on NuGet.org; the push skipped it. No new version was published.".Yellow()
+          );
+          return;
+        case NuGetPushOutcome.Unconfirmed:
+          Terminal.WriteLine
+          (
+            $"\nPush exited 0 but NuGet did not confirm a new package. Check NuGet.org for {PackageId} {version}.".Yellow()
+          );
+          return;
+        default:
+          Terminal.WriteLine($"\nPublished {PackageId} {version} to NuGet.org!".Green());
+          return;
       }
-
-      int exitCode = await push.RunAsync(Ct);
-
-      if (exitCode != 0)
-      {
-        Terminal.WriteErrorLine("Push failed!".Red());
-        Environment.ExitCode = exitCode;
-        return;
-      }
-
-      Terminal.WriteLine($"\nPublished {PackageId} {version} to NuGet.org!".Green());
     }
   }
-}
-
-internal enum CiMode
-{
-  Pr,
-  Merge,
-  Release
 }

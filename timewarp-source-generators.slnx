@@ -5,6 +5,7 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/timewarp-source-generators-analyzer-tests/timewarp-source-generators-analyzer-tests.csproj" />
+    <Project Path="tests/timewarp-source-generators-dev-cli-tests/timewarp-source-generators-dev-cli-tests.csproj" />
     <Project Path="tests/timewarp-source-generators-test-console/timewarp-source-generators-test-console.csproj" />
   </Folder>
 </Solution>
