@@ -6,15 +6,19 @@
 **Plan / brief:** Keep a TWA0055 edit compilable, preserve the user's text, and leave one call to the overridden method. Checklist items from parent 055: T2, T6, T8, T13 (A1, A7, B5 for this attribute, B8, D1–D2).
 **Effort:** 3 (by-diff, 1761 lines). Roster axes: general.
 **Reviewer roster:** general
-**Session IDs:** Implementer session `4af2b572-c74d-477c-9d30-18485b45caf8` (claude). Reviewer: this walk, general, 2026-12-15.
+**Session IDs:** Implementer session `4af2b572-c74d-477c-9d30-18485b45caf8` (claude). Reviewer round 1: grok session `01a27a04-0271-7410-a067-fd3a8986b958`, general, 2026-12-15. Fix pass: claude session `e0ba1da7-329a-437f-8393-7caa35972c31`. Reviewer round 2: grok session `01a27a13-87a1-7042-97c5-1788e2a59159`, general, effort 1, 2026-12-15.
+
+## Round 2 scope
+
+Re-review the fix delta since round 1, not the whole task diff. Product delta is `documentation/developer/reference/analyzers/override-calls-base-analyzer.md` (commit `6eb379a`). Kitchen updates in that commit and in `b172225` record the fix. Prior `review/round-1/` stays frozen. Rubric: `tw-review-standards` Evidence policy and Review rubric.
 
 ## Budget (by-diff)
 
-- Lines changed: 1761
-- Effort: 3
+- Lines changed: 98
+- Effort: 1
 - TCB hits: none
 - Roster axes: general
-- Turn cap: 200 (--max-turns; cursor uncapped)
+- Turn cap: 80 (--max-turns; cursor uncapped)
 
 ## Ground rules
 
