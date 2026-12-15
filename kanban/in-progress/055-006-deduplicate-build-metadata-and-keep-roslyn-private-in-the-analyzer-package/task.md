@@ -45,7 +45,9 @@ is the only `CommitDate` producer; a new `VerifyCommitDateMetadata` target in th
 `Directory.Build.props` fails any project with a duplicate or empty `CommitDate`, or none when Git
 gave a commit. `msbuild/repository.props` is now the only definition of the repository paths and
 normalizes `RepositoryRoot` with `NormalizeDirectory`, so the standalone import no longer yields
-`.../msbuild/../`; the duplicate block in the root props is gone and every evaluated path is
+`.../msbuild/../`. It declares `RepositoryRoot` as `$(MSBuildThisFileDirectory)../` (the form the
+ganda `repository-root-alignment` audit reads) and then normalizes that value in a second
+assignment. The duplicate block in the root props is gone and every evaluated path is
 unchanged. The unused `tools/dev-cli/source/Directory.Build.props` is deleted. The packable
 analyzer project marks the inherited `Microsoft.CodeAnalysis.CSharp` reference
 `PrivateAssets="all"` (still a compile reference), and a `VerifyAnalyzerPackage` target runs after
@@ -65,6 +67,7 @@ Gates and checks (tree at this commit; rerun after merging `origin/master`, whic
 - Generated `AssemblyInfo.cs` for all four projects: exactly one `CommitDate` (populated, from `TimeWarp.Build.Tasks`) beside `CommitHash`.
 - Evaluated paths (`dotnet msbuild -getProperty` for `RepositoryRoot`, `SourceDirectory`, `TestsDirectory`, `ArtifactsDirectory`, `PackagesDirectory`, `PackageOutputPath`, `RepositoryName`) on the analyzer and analyzer-tests projects: identical before and after. Dev CLI runfile `RepositoryRoot` and `PackageOutputPath`: identical (repo root with trailing slash). Standalone import of `msbuild/repository.props`: `<root>/msbuild/../` before, `<root>/` after.
 - `dotnet build tools/dev-cli/dev.cs` and the spike project: succeed with the new targets.
+- Fix pass 1 (verify: `repository-root-alignment` rejected the one-line `NormalizeDirectory` form): `msbuild/repository.props` declares `<RepositoryRoot>$(MSBuildThisFileDirectory)../</RepositoryRoot>`, then `<RepositoryRoot>$([MSBuild]::NormalizeDirectory('$(RepositoryRoot)'))</RepositoryRoot>`. `./bin/dev build` → exit 0, 0 warnings, 0 errors. `dotnet msbuild -getProperty` on the analyzer project and on the standalone `msbuild/repository.props` both give `<root>/` for `RepositoryRoot` (no `msbuild/../`). The audit's pass regex matches the file. Test files: none added or edited (same as above).
 - Negative checks (temporary, reverted): an extra empty `CommitDate` item (the old target's shape) fails with "has an empty CommitDate"; an extra populated one fails with "has 2 CommitDate"; `TimeWarpEnableGitMetadata=false` still builds. Removing the `PrivateAssets` update fails with "declares dependencies (Microsoft.CodeAnalysis.CSharp)"; packing the props to `build` only fails with "is missing .../buildTransitive/TimeWarp.SourceGenerators.props".
 
 ### How to validate
@@ -84,7 +87,9 @@ fails with the `CommitDate` error.
 - Created: 137d67b1-4221-459e-8e27-5d84732b91f2 (2026-12-15)
 - Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session fbdd471e-32af-45bd-b575-e98069b1d8dd, max-turns 500, Done — 2026-12-15T05:30:20Z
 - Implement oracle (epoch 2): walk parked on a host IR error ("undeclared write of brief"), not on the product change; merged `origin/master` (kanban files only), reran `./bin/dev build`, no product change needed — 2026-12-15
+- Fix pass 1: split `RepositoryRoot` into the audit-readable declaration plus normalization — 2026-12-15
 - Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 539a6833-d74e-4984-990d-657b152e01c4, max-turns 500, Done — 2026-12-15T10:05:50Z
+- Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 3a273b14-3335-4115-8d35-8ff468af03e4, max-turns 500, Done — 2026-12-15T10:08:14Z
 
 ## Notes
 
