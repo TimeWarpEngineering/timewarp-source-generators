@@ -40,6 +40,7 @@ Smoke:
 
 - Open `readme.md`: the workflow badge links `actions/workflows/workflow.yml`; "Getting started" lists the reference, the analyzer tests and the smoke console; the TWA table has a Code fix column.
 - Open `documentation/developer/reference/analyzers/file-name-rule-analyzer.md`: Implementation Details states the measured rerun behavior; Suppressing Violations says the pragma does not work and shows `.editorconfig` and `<NoWarn>`.
+- `grep -rn "pragma warning disable TW0001" readme.md documentation` hits only lines that say the pragma does not work (no page instructs it). The TW0001 Diagnostic ID callout points at `.editorconfig` / `<NoWarn>`, and the how-to's TWA001 migration bullet maps only `dotnet_diagnostic.TWA001.*` keys and says to delete a TWA001 pragma rather than rewrite it as TW0001.
 - In a scratch project that references `source/timewarp-source-generators` as `OutputItemType="Analyzer"` with `dotnet_diagnostic.TW0001.severity = warning`, set `excluded_files = Other.cs;NoPragma.cs` and build.
 
 Expect:
@@ -55,6 +56,7 @@ Gates (tree at the commit below):
   - `tests/timewarp-source-generators-test-console` (edited `.editorconfig`, `PascalCaseTest.cs`, `kebab-case-test.cs`, csproj): `dotnet tests/timewarp-source-generators-test-console/bin/Release/net11.0/timewarp-source-generators-test-console.dll`, exit 0. The build above compiled it with TW0001 and TW0007 at `error`, so it raised no false positive.
   - `tests/timewarp-source-generators-analyzer-tests` (edited `global-usings.cs` comment and csproj comment): `dotnet tests/timewarp-source-generators-analyzer-tests/bin/Release/net11.0/timewarp-source-generators-analyzer-tests.dll`, Passed 165, Failed 0.
 - `./bin/dev deps check`: not applicable, no package reference changed.
+- Fix pass 2 (M1, markdown only): `./bin/dev build`: pass, 0 warnings, 0 errors (`/tmp/055-009-fix2-build.log`). No test file or production code changed, so no test ran.
 - Links: every relative link in the 26 non-kanban, non-spike markdown files resolves (44 links, 0 broken). Every external link in the changed files returns 200. GitHub Pages and Discussions returned 404 (Discussions are disabled), so those links were replaced.
 
 Scratch evidence (not kept in the repo): `/tmp/tw0001-pragma-8V2J`, a `net11.0` library with the analyzer as a project reference. The build logs `build.log` and `b4.log` through `b10.log` hold the results above.
@@ -80,6 +82,10 @@ Scratch evidence (not kept in the repo): `/tmp/tw0001-pragma-8V2J`, a `net11.0` 
 ### Review round 1
 
 Effort 2, roster general. The restatement matches the task; no misread. One open bug: M1, the TW0001 reference callout and the file-name how-to still prescribe `#pragma warning disable TW0001`. Counts: bug 1 open, suggestion 0, nit 0. Disposition is not written; the fix pass is still open. Paths: `review/review-framework.md`, `review/round-1/general.md`, `review/round-1/merged.md`.
+
+### Fix pass 2 (review round 1)
+
+- **M1 fixed.** `documentation/developer/reference/analyzers/file-name-rule-analyzer.md:14`: the Diagnostic ID callout no longer prescribes `#pragma warning disable TW0001`; it names `dotnet_diagnostic.TW0001.*` in `.editorconfig` or `<NoWarn>$(NoWarn);TW0001</NoWarn>` and links Suppressing Violations, which says a pragma does not work. `documentation/developer/how-to-guides/configure-file-name-analyzer.md:99`: the migration bullet now maps only `dotnet_diagnostic.TWA001.*` to `dotnet_diagnostic.TW0001.*`, and a new bullet says a `#pragma warning disable TWA001` is deleted, not replaced by a TW0001 pragma, and points at `.editorconfig` / `<NoWarn>`. No other non-kanban page instructs the TW0001 pragma.
 
 ## Refactor proposal
 
