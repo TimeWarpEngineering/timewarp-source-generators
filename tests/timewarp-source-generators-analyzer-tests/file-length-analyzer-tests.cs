@@ -22,6 +22,7 @@ internal static class FileLengthAnalyzerTests
     ("generated file names are clean", GeneratedFileNames_Should_BeClean),
     ("generated_code editorconfig is clean", GeneratedCodeEditorConfig_Should_BeClean),
     ("obj or goldens path is clean", ObjOrGoldensPath_Should_BeClean),
+    ("obj or goldens above the roots still warns", AncestorObjOrGoldens_Should_StillReport),
     ("max_lines overrides the default", EditorConfigMaxLines_Should_OverrideDefault),
     ("pragma disable suppresses", PragmaDisable_Should_Suppress),
     ("file under NuGetPackageRoot is clean", PackageRootFile_Should_BeClean),
@@ -119,6 +120,30 @@ internal static class FileLengthAnalyzerTests
 
     ImmutableArray<Diagnostic> goldens = await AnalyzeAsync("/repo/goldens/ingress/widget.cs", SourceOfLines(800));
     Expect.Equal(0, goldens.Length, "A goldens/ segment is exempt.");
+  }
+
+  public static async Task AncestorObjOrGoldens_Should_StillReport()
+  {
+    Dictionary<string, string> roots = new()
+    {
+      [SourceFileOwnership.ProjectDirKey] = "/ci/obj/goldens/repo/src/app/",
+      [SourceFileOwnership.RepositoryRootKey] = "/ci/obj/goldens/repo/"
+    };
+
+    ImmutableArray<Diagnostic> owned = await AnalyzeAsync("/ci/obj/goldens/repo/src/app/widget.cs", SourceOfLines(800), roots);
+    Expect.Equal(1, owned.Length, "obj and goldens above the roots are checkout ancestors, not output.");
+
+    ImmutableArray<Diagnostic> linked = await AnalyzeAsync("/ci/obj/goldens/repo/shared/widget.cs", SourceOfLines(800), roots);
+    Expect.Equal(1, linked.Length, "A linked file under RepositoryRoot still warns.");
+
+    ImmutableArray<Diagnostic> obj = await AnalyzeAsync("/ci/obj/goldens/repo/src/app/obj/debug/widget.cs", SourceOfLines(800), roots);
+    Expect.Equal(0, obj.Length, "obj below ProjectDir is output.");
+
+    ImmutableArray<Diagnostic> goldens = await AnalyzeAsync("/ci/obj/goldens/repo/goldens/ingress/widget.cs", SourceOfLines(800), roots);
+    Expect.Equal(0, goldens.Length, "goldens below RepositoryRoot is output.");
+
+    ImmutableArray<Diagnostic> relative = await AnalyzeAsync("obj/widget.cs", SourceOfLines(800));
+    Expect.Equal(0, relative.Length, "A relative obj/ path is output.");
   }
 
   public static async Task EditorConfigMaxLines_Should_OverrideDefault()

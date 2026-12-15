@@ -3,7 +3,9 @@
     TWA0038 reports only files the consuming repository owns (task 040). The analyzer reads these
     MSBuild properties as build_property.* global options to tell package content and files outside
     the project from owned source. Each key is optional: the analyzer falls back to path rules when
-    one is absent. The NuGet package root name must match the PackageId, so this file is not kebab-case.
+    one is absent. TW0001 and TW0007 read ProjectDir and RepositoryRoot too, so a bin/ or obj/ folder
+    above the checkout does not hide files (task 055-004). The NuGet package root name must match
+    the PackageId, so this file is not kebab-case.
   -->
   <ItemGroup>
     <CompilerVisibleProperty Include="NuGetPackageRoot" />

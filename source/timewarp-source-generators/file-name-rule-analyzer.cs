@@ -1,3 +1,17 @@
+#region Purpose
+// TW0001: a C# file name is kebab-case (multi-dot partial names allowed when every segment is).
+#endregion
+
+#region Design
+// An incremental generator that only reports, one pass per syntax tree.
+// Skips: build and toolchain output (SourcePathMatching.IsNamingRuleOutput: obj, bin and
+// artifacts/generated below the owning ProjectDir or RepositoryRoot, or the whole path when no
+// root is known, plus TemporaryGeneratedFile_ temps), DefaultExceptions, and the ';'-separated
+// dotnet_diagnostic.TW0001.excluded_files basenames, matched by SourcePathMatching where "*" is
+// the only wildcard. There is no package-ownership gate: package content is reported like an
+// owned file (scope matrix in task 055-004).
+#endregion
+
 namespace TimeWarp.SourceGenerators;
 
 [Generator]
@@ -68,9 +82,12 @@ public class FileNameRuleAnalyzer : IIncrementalGenerator
     if (string.IsNullOrEmpty(filePath))
       return;
 
+    AnalyzerConfigOptions options = configOptions.GetOptions(tree);
+
     // Skip build intermediates and toolchain output (gRPC stubs, SDK attributes, etc.).
     // Those basenames are not authored product paths and must not block TW0001 enablement.
-    if (IsBuildOutputOrGeneratedPath(filePath))
+    SourceFileOwnership.Roots roots = SourceFileOwnership.ReadRoots(options, configOptions.GlobalOptions);
+    if (SourcePathMatching.IsNamingRuleOutput(filePath, roots))
       return;
 
     string fileName = Path.GetFileName(filePath);
@@ -80,10 +97,10 @@ public class FileNameRuleAnalyzer : IIncrementalGenerator
       return;
 
     // Get configured exceptions
-    string[] exceptions = GetConfiguredExceptions(configOptions, tree);
+    string[] exceptions = GetConfiguredExceptions(options);
 
     // Check if file matches any exception pattern
-    if (IsFileExcepted(fileName, exceptions))
+    if (SourcePathMatching.MatchesAnyFileName(fileName, exceptions))
       return;
 
     // Check if file name follows kebab-case pattern
@@ -99,75 +116,18 @@ public class FileNameRuleAnalyzer : IIncrementalGenerator
     }
   }
 
-  /// <summary>
-  /// True when the path is under bin/obj (or common generated-output roots), not source.
-  /// </summary>
-  private static bool IsBuildOutputOrGeneratedPath(string filePath)
+  private static string[] GetConfiguredExceptions(AnalyzerConfigOptions options)
   {
-    // Normalize so both Windows and Unix separators match.
-    string normalized = filePath.Replace('\\', '/');
-
-    // Path segments: /obj/, /bin/, and common emitted-generator output folders.
-    if (normalized.Contains("/obj/", StringComparison.OrdinalIgnoreCase)
-        || normalized.Contains("/bin/", StringComparison.OrdinalIgnoreCase)
-        || normalized.Contains("/artifacts/generated/", StringComparison.OrdinalIgnoreCase))
-    {
-      return true;
-    }
-
-    // TemporaryGeneratedFile_*.cs and similar toolchain temps (basename also covered by exceptions).
-    string fileName = Path.GetFileName(normalized);
-    if (fileName.StartsWith("TemporaryGeneratedFile_", StringComparison.OrdinalIgnoreCase))
-      return true;
-
-    return false;
-  }
-
-  private string[] GetConfiguredExceptions(AnalyzerConfigOptionsProvider configOptions, SyntaxTree tree)
-  {
-    // Get file-specific options
-    AnalyzerConfigOptions options = configOptions.GetOptions(tree);
-
-    // Try to get configured exceptions from .editorconfig
+    // Try to get configured exceptions from .editorconfig; ';' is the only separator.
     if (options.TryGetValue(
       "dotnet_diagnostic.TW0001.excluded_files",
       out string? configuredExceptions) && !string.IsNullOrEmpty(configuredExceptions))
     {
-      // Split by semicolon and trim whitespace
-      IEnumerable<string> additionalExceptions = configuredExceptions
-        .Split([';'], StringSplitOptions.RemoveEmptyEntries)
-        .Select(s => s.Trim());
-
       // Merge defaults with configured exceptions
-      return [.. DefaultExceptions, .. additionalExceptions];
+      return [.. DefaultExceptions, .. SourcePathMatching.SplitExcludedFiles(configuredExceptions)];
     }
 
     // Return default exceptions if not configured
     return DefaultExceptions;
-  }
-
-  private bool IsFileExcepted(string fileName, string[] exceptions)
-  {
-    foreach (string exception in exceptions)
-    {
-      // Handle glob patterns
-      if (exception.Contains("*"))
-      {
-        string pattern = exception
-          .Replace(".", "\\.")
-          .Replace("*", ".*");
-
-        if (Regex.IsMatch(fileName, $"^{pattern}$", RegexOptions.IgnoreCase))
-          return true;
-      }
-      else
-      {
-        // Exact match (case-insensitive)
-        if (string.Equals(fileName, exception, StringComparison.OrdinalIgnoreCase))
-          return true;
-      }
-    }
-
-    return false;
   }
 }

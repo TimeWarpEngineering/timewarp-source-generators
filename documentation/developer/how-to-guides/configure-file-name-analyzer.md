@@ -78,7 +78,7 @@ Valid multi-dot examples (no rename needed):
 Add more exception patterns or reduce severity to `suggestion`.
 
 ### Exceptions Not Working
-- Check pattern syntax (use `*` for wildcards)
+- Check pattern syntax: entries are file names separated by `;`, and `*` is the only wildcard (a comma, `?`, `(` or `[` is a literal character)
 - Verify `.editorconfig` is in the correct location
 
 ### Analyzer Not Running
