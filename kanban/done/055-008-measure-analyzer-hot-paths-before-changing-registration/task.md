@@ -183,12 +183,6 @@ Expect:
 
 Round 2 (general, effort 1) confirmed round 1's three findings fixed and raised none. Counts: bug 2 fixed, suggestion 1 fixed, nit 0, open 0, wontfix 0. Disposition: clean. This review did not re-run build, test, or audit. Paths: `review/review-framework.md`, `review/round-2/merged.md`, `review/disposition.md`.
 
-## Parked
-
-2026-12-15 at implement: undeclared write of brief at implement
-
-No failing command output.
-
 ## Resume note
 
 2026-12-15: Independent verification on the clean claimed worktree at `22e78d1870cf9a0221cb495b17f73f8fb1057743` ran `./bin/dev test` outside the implementation walk. Exit 0; generator console succeeded, analyzer tests 165 passed / 0 failed, dev CLI tests 35 passed / 0 failed. The worktree remained clean. Record this evidence in Results and revisit round 1 M3 with the reviewer. Keep the original checklist wording and the M1/M2 corrections; do not change the brief during implementation.
