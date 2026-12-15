@@ -11,5 +11,7 @@ A = `source/timewarp-source-generators/`, F = `source/timewarp-source-generators
 | Media, archived prototypes and unrelated kanban history | inventory | skipped | Not compiled product or relevant decision records |
 | A/override-*, A/omits-*, F/override-*, T/override-*, T/omits-*; generated source, diagnostics and edits | base | examined | All seven production and fixture files including emitted marker literal |
 | Roslyn companion bytes, base-specific docs | base | skipped | No regenerated output; boundary reviewer omitted docs |
+| A/type-stem*, T/type-stem*, type-stem analyzer reference | stem | examined | Implementation, four fixture/test files and reference |
+| T/program.cs | stem | sampled | Dispatch only here; also covered in harness |
 
 Static inspection only. Earlier recorded experiments and current code inspection are distinct from a new execution.
