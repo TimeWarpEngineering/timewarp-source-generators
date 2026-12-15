@@ -2,7 +2,7 @@
 
 ## Overview
 
-Every non-generated C# file needs a `#region Purpose` block. A one-line comment inside the region is enough. Placement anywhere in the file counts. A `#region Design` block does not satisfy the rule.
+Every non-generated C# file needs a `#region Purpose` block. A one-line comment inside the region is enough. Placement anywhere in the file counts. A `#region Design` block does not satisfy the rule. The region name is read from the directive, so `# region Purpose` (whitespace after `#`) counts. An empty `#region Purpose` satisfies the rule today; whether it should is an open question.
 
 This rule moved from `TimeWarp.Architecture.Analyzers`. The id is still **TWA0004**.
 

@@ -11,6 +11,14 @@
 // A #region Design block is intentionally NOT enforced — "has decisions worth recording" cannot
 // be judged mechanically; that half of the convention is the tw-agent-context-regions skill.
 // Placement anywhere in the file counts: position is skill guidance, not analyzer scope.
+// The name is read from the directive's structured trivia (ContextRegion), so "# region Purpose"
+// counts. An empty Purpose region satisfies the rule today; see Open Questions.
+#endregion
+
+#region Open Questions
+// Q1 (2026-12-15, code-review): an empty #region Purpose satisfies TWA0004, while the message
+//     asks for at least one // line. Should an empty Purpose report? Tests pin the current
+//     behavior until this is decided.
 #endregion
 
 namespace TimeWarp.SourceGenerators;
@@ -52,7 +60,7 @@ public class PurposeRegionAnalyzer : DiagnosticAnalyzer
     bool hasPurposeRegion = root
       .DescendantNodes(descendIntoTrivia: true)
       .OfType<RegionDirectiveTriviaSyntax>()
-      .Any(static region => RegionName(region) == "Purpose");
+      .Any(static region => ContextRegion.Name(region) == ContextRegion.Purpose);
 
     if (hasPurposeRegion) return;
 
@@ -65,13 +73,5 @@ public class PurposeRegionAnalyzer : DiagnosticAnalyzer
 
     string fileName = Path.GetFileName(context.Tree.FilePath);
     context.ReportDiagnostic(Diagnostic.Create(Rule, firstToken.GetLocation(), fileName));
-  }
-
-  // "#region Purpose" -> "Purpose" (the name rides in the directive's trailing preprocessing message).
-  private static string RegionName(RegionDirectiveTriviaSyntax region)
-  {
-    string text = region.ToString();
-    int keywordEnd = text.IndexOf("#region", StringComparison.Ordinal);
-    return keywordEnd < 0 ? string.Empty : text.Substring(keywordEnd + "#region".Length).Trim();
   }
 }
