@@ -6,11 +6,11 @@
 **Plan / brief:** One `CommitDate` producer (`TimeWarp.Build.Tasks`), one normalized `RepositoryRoot`, and an analyzer-only package whose nupkg the build checks. Parent review recommendations T11, T15, T16.
 **Effort:** 1 (general only)
 **Reviewer roster:** general
-**Session IDs:** review oracle grok, general, 2026-12-15 (this headless session has no vendor session id)
+**Session IDs:** review oracle grok, general, 2026-12-15 (headless session, no vendor session id). Round 2: same roster, 2026-12-15 (headless session, no vendor session id).
 
 ## Budget (by-diff)
 
-- Lines changed: 175
+- Lines changed: 96
 - Effort: 1
 - TCB hits: none
 - Roster axes: general
@@ -26,3 +26,7 @@
 - Exception: one targeted command may check one suspected bug; the finding names the command and the reason. A full build, full test run, or audit is never that command
 - A missing or thin recorded result is a finding, not a reason to run the gates
 - Prior rounds are immutable; new work goes in `round-(N+1)/`
+
+## Round 2 scope
+
+Delta since round 1 (`7e3be1e`..`HEAD`): `task.md` only. Fix pass 2 records `./bin/dev test` for M1. No product files changed. The budget line above is the host by-diff sizing for this node (96). The git delta measured here is the Results and Session edit, not a second product diff.
