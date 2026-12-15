@@ -1,0 +1,18 @@
+# Keep TWA0055 edits compilable and preserve base calls
+
+## Description
+
+[Brief description of the task]
+
+## Checklist
+
+- [ ] Item 1
+- [ ] Item 2
+
+## Session
+
+- Created: 137d67b1-4221-459e-8e27-5d84732b91f2 (2026-12-15)
+
+## Notes
+
+[Additional context]
