@@ -217,10 +217,14 @@ MSBuild property. `test-command.cs` Design still says "the TW0007 analyzer-tests
 
 ## Session
 
+- Repository review: gpt-6.3-astra / undefined (2026-12-15), [checkpoints](repo-review/state.md).
+
 - Created: e409d22a-69d0-4096-9439-eb12aa239aa0 (2026-12-14)
 - Review: Claude Fable 5.2, session e409d22a-69d0-4096-9439-eb12aa239aa0 (2026-12-15)
 
 ## Notes
+
+- [Comprehensive review of 8c07230](repo-review/state.md) · [finding index](repo-review/findings.md); review only, separate from the implementation checklist.
 
 How the confirmed findings were reproduced: a scratch console referenced both source projects
 and `Microsoft.CodeAnalysis.CSharp.Workspaces` 5.12.0, compiled one snippet per finding with
