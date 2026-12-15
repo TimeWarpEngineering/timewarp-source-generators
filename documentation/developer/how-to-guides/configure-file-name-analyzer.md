@@ -26,11 +26,20 @@ Severity options:
 
 ## Step 2: Configure Exceptions
 
-Add patterns for files that should be excluded:
+`excluded_files` takes one file name pattern, where `*` is the only wildcard:
 
 ```ini
-dotnet_diagnostic.TW0001.excluded_files = *.g.cs;*.Generated.cs;Program.cs
+dotnet_diagnostic.TW0001.excluded_files = Legacy*.cs
 ```
+
+The compiler ends an `.editorconfig` value at the first `;` or `#`, so a `;`-separated list keeps only its first entry. To exclude several files, turn the rule off in a section that names them:
+
+```ini
+[{Program,Startup}.cs]
+dotnet_diagnostic.TW0001.severity = none
+```
+
+Generated files (`*.g.cs`, `*.Designer.cs`, and the rest), `*.razor.cs`, and assembly-info files are excluded by default.
 
 ## Step 3: Test the Configuration
 
@@ -78,11 +87,14 @@ Valid multi-dot examples (no rename needed):
 Add more exception patterns or reduce severity to `suggestion`.
 
 ### Exceptions Not Working
-- Check pattern syntax: entries are file names separated by `;`, and `*` is the only wildcard (a comma, `?`, `(` or `[` is a literal character)
+- Check pattern syntax: an entry is a file name, and `*` is the only wildcard (a comma, `?`, `(` or `[` is a literal character)
+- Only the text before the first `;` or `#` reaches the analyzer. Use a `[{A,B}.cs]` section with `severity = none` for several files
+- `#pragma warning disable TW0001` does not suppress this rule; use `.editorconfig` or `<NoWarn>`
 - Verify `.editorconfig` is in the correct location
 
 ### Analyzer Not Running
 - Clean and rebuild the project
 - Check that the package is properly referenced
 - Confirm severity uses **`dotnet_diagnostic.TW0001.severity`**, not `TWA001` / `TWA*`
-- If you previously configured `dotnet_diagnostic.TWA001.*` or `#pragma warning disable TWA001`, switch those keys to **TW0001** — Architecture `TWA*` IDs do not control this package’s analyzer
+- If you previously configured `dotnet_diagnostic.TWA001.*`, switch those keys to `dotnet_diagnostic.TW0001.*` — Architecture `TWA*` IDs do not control this package’s analyzer
+- If you previously wrote `#pragma warning disable TWA001`, do not replace it with a TW0001 pragma, which does not suppress this rule; delete it and use `.editorconfig` or `<NoWarn>`

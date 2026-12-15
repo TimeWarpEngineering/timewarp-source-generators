@@ -1,5 +1,5 @@
 #region Purpose
-// Global usings for the TW0007 analyzer test console.
+// Global usings for the analyzer, generator and code-fix test console.
 #endregion
 
 global using System;

@@ -6,7 +6,7 @@
     <RootNamespace>TimeWarp.SourceGenerators.AnalyzerTests</RootNamespace>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <!-- Smoke-test console uses System.Console; repo BannedSymbols target production CLIs -->
+    <!-- Test console uses System.Console; repo BannedSymbols target production CLIs -->
     <NoWarn>$(NoWarn);RS0030</NoWarn>
   </PropertyGroup>
 

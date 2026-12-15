@@ -1,5 +1,5 @@
 #region Purpose
-// Global usings for the comment-region code fix.
+// Global usings for the TWA0053 and TWA0055 code fixes.
 #endregion
 
 global using System.Collections.Immutable;

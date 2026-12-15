@@ -6,8 +6,6 @@
     <RootNamespace>TimeWarp.SourceGenerators.TestConsole</RootNamespace>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <!-- Configure MSBuild to show detailed output including Info messages -->
-    <MSBuildLoggerVerbosity>diagnostic</MSBuildLoggerVerbosity>
     <!-- Smoke-test console intentionally uses System.Console; repo BannedSymbols target production CLIs -->
     <NoWarn>$(NoWarn);RS0030</NoWarn>
   </PropertyGroup>

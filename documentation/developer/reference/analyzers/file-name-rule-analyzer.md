@@ -11,7 +11,7 @@ The FileNameRuleAnalyzer enforces kebab-case naming conventions for C# source fi
 - **Default Severity**: Info (enabled)
 - **Message**: File '{0}' should use kebab-case naming convention (e.g., 'my-file.cs' or 'my-type.my-partial.cs')
 
-> **Diagnostic ID (SSOT):** This rule is **TW0001** from TimeWarp.SourceGenerators. It is **not** a TimeWarp Architecture analyzer (`TWA*`). Do **not** enable or suppress it with `TWA001` / `dotnet_diagnostic.TWA001.*` — use `dotnet_diagnostic.TW0001.*` and `#pragma warning disable TW0001`.
+> **Diagnostic ID (SSOT):** This rule is **TW0001** from TimeWarp.SourceGenerators. It is **not** a TimeWarp Architecture analyzer (`TWA*`). Do **not** enable or suppress it with `TWA001` / `dotnet_diagnostic.TWA001.*` — use `dotnet_diagnostic.TW0001.*` in `.editorconfig`, or `<NoWarn>$(NoWarn);TW0001</NoWarn>` in the project. A `#pragma warning disable` does not suppress TW0001 (see [Suppressing Violations](#suppressing-violations)).
 
 ## Kebab-Case Pattern
 
@@ -67,20 +67,30 @@ dotnet_diagnostic.TW0001.severity = suggestion
 
 ### Exception Patterns
 
-Configure files that should be excluded from the rule:
+Exclude one file name pattern from the rule:
 
 ```ini
-dotnet_diagnostic.TW0001.excluded_files = *.g.cs;*.Generated.cs;GlobalUsings.cs;Program.cs;Startup.cs
+dotnet_diagnostic.TW0001.excluded_files = Legacy*.cs
 ```
 
-Each entry is a file name, not a path. `;` separates entries; a comma is part of the name. `*` matches any run of characters and is the only wildcard. Every other character is literal, so `legacy(*.cs` and `Widget[1]*.cs` match names that contain `(` and `[1]`. Matching ignores case, and an entry without `*` is an exact file name.
+Each entry is a file name, not a path. `*` matches any run of characters and is the only wildcard. Every other character is literal, so `legacy(*.cs` and `Widget[1]*.cs` match names that contain `(` and `[1]`. Matching ignores case, and an entry without `*` is an exact file name.
 
-Default exceptions include:
-- Generated files (`*.g.cs`, `*.Generated.cs`, `*.designer.cs`)
+The analyzer splits the value on `;`, and a comma is part of a name. In an `.editorconfig` file, though, the compiler reads `;` and `#` as the start of a comment, so the value ends there. `excluded_files = Program.cs;Startup.cs` reaches the analyzer as `Program.cs`, and `Startup.cs` is still reported. To exclude several files, turn the rule off in a section that names them:
+
+```ini
+[{Program,Startup}.cs]
+dotnet_diagnostic.TW0001.severity = none
+
+[*.Designer.cs]
+dotnet_diagnostic.TW0001.severity = none
+```
+
+A section without `/` matches that file name in every folder.
+
+The rule checks only `.cs` files. Default exceptions, applied before `excluded_files`:
+- Generated files (`*.g.cs`, `*.Generated.cs`, `*.generated.cs`, `*.designer.cs`, `*.Designer.cs`, `*.GlobalUsings.g.cs`)
 - Razor component code-behind files (`*.razor.cs`) - must match their `.razor` file names
-- Build files (`Directory.Build.props`, `Directory.Build.targets`, `Directory.Packages.props`)
-- Assembly metadata (`AssemblyInfo.cs`)
-- Analyzer tracking files (`AnalyzerReleases.Shipped.md`, `AnalyzerReleases.Unshipped.md`)
+- Assembly metadata (`*AssemblyInfo.cs`, `*.AssemblyAttributes.cs`)
 
 ### Build output
 
@@ -90,10 +100,13 @@ Files that a NuGet package compiles in are reported like the project's own files
 
 ## Implementation Details
 
-The analyzer is implemented as an `IIncrementalGenerator` for optimal performance:
-- Only re-analyzes changed files
-- Efficient caching of analysis results
-- Minimal impact on build times
+The rule is an `IIncrementalGenerator` that adds no source and only reports. It enumerates every syntax tree on each compilation change, and the driver compares its outputs by position. Measured in task 055-008 ([findings](../../../../spikes/analyzer-hot-paths/findings.md)):
+
+- Editing or appending one file reruns the check for that file only.
+- Removing or inserting a file reruns the check for every file after it. That costs no more than a cold run.
+- A cold run costs about 5 µs a file, under 0.5% of binding time on three TimeWarp repositories (one cold-run median reached 1.2%).
+
+The diagnostic is at the start of the file (line 1, column 1).
 
 ## Use Cases
 
@@ -110,11 +123,12 @@ In your root `.editorconfig`:
 
 ```ini
 [*.cs]
-# Kebab-case file names are on by default. Opt out:
-dotnet_diagnostic.TW0001.severity = none
+# Kebab-case file names are on by default at Info. Raise it:
+dotnet_diagnostic.TW0001.severity = warning
 
-# But allow exceptions for specific patterns
-dotnet_diagnostic.TW0001.excluded_files = *.g.cs;*.Generated.cs;*.designer.cs;Program.cs;Startup.cs;GlobalUsings.cs;AssemblyInfo.cs
+# Keep the conventional PascalCase entry points
+[{Program,Startup,GlobalUsings}.cs]
+dotnet_diagnostic.TW0001.severity = none
 ```
 
 ### Gradual Adoption
@@ -132,20 +146,17 @@ dotnet_diagnostic.TW0001.severity = warning
 
 ## Suppressing Violations
 
-For specific files that need exceptions beyond the configured patterns:
+`#pragma warning disable TW0001` does not work, even on the first line: the diagnostic sits at offset 0, before any directive can take effect. Use one of these instead:
 
-```csharp
-#pragma warning disable TW0001 // File name should use kebab-case
-// File: LegacyAPIClient.cs
-#pragma warning restore TW0001
+```ini
+# One file, in .editorconfig
+[LegacyAPIClient.cs]
+dotnet_diagnostic.TW0001.severity = none
 ```
 
-Or in the project file:
-
 ```xml
-<ItemGroup>
-  <Compile Update="LegacyAPIClient.cs">
-    <AnalyzerSuppression>TW0001</AnalyzerSuppression>
-  </Compile>
-</ItemGroup>
+<!-- A whole project -->
+<PropertyGroup>
+  <NoWarn>$(NoWarn);TW0001</NoWarn>
+</PropertyGroup>
 ```

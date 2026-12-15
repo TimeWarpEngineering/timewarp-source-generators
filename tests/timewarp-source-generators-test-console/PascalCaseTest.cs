@@ -1,5 +1,5 @@
 #region Purpose
-// PascalCase file fixture that TW0001 can flag when that rule is enabled.
+// PascalCase file fixture; the console's .editorconfig excludes it from TW0001 through excluded_files.
 #endregion
 
 namespace TimeWarp.SourceGenerators.TestConsole;
