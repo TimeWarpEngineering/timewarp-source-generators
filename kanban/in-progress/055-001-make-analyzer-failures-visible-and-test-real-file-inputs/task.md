@@ -83,6 +83,10 @@ Gates:
   driver was restored (byte-identical) and rebuilt.
 - Full `./bin/dev test` (both consoles) was not run here; CI runs it on the pull request.
 - `./bin/dev deps check`: not applicable, no package reference changed.
+- Resume after the 2026-12-15 park ("undeclared write of brief"): the park was the brief digest not yet
+  stripping `## Goal (implementer restatement)` (fixed upstream in timewarp-taratibu e4c8a77). The resume pass
+  changed no product file. The product tree is the one 304f320 committed, so the gates above still stand and
+  were not rerun.
 
 ### How to validate
 
