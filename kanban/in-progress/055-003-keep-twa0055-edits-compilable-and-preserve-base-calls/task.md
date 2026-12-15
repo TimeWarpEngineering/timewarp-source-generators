@@ -50,13 +50,15 @@ Acceptance criteria:
 - `System.Object` override rows (`ToString`, `Equals`, `GetHashCode`, a destructor, a two-level chain) are pinned, and the redundant `IsDeclaredOnObject` walk is removed.
 - The opt-out needs the exact simple name `OmitsBaseCallAttribute` and a reason that is not blank. Suffix look-alikes still report.
 - The generated marker qualifies framework names with `global::` and still compiles when shadow `TimeWarp.System` and `TimeWarp.SourceGenerators.Microsoft` namespaces exist. The friend-assembly (CS0436) pair test stays.
-- The Design regions, AnalyzerReleases.Unshipped.md, and documentation/releases.md describe the new behavior.
+- The Design regions, AnalyzerReleases.Unshipped.md, documentation/releases.md, and the reference page `documentation/developer/reference/analyzers/override-calls-base-analyzer.md` describe the new behavior.
 
 ## Results
 
 TWA0055's analyzer, its marker, and its code fix now act as one contract. A new file, `override-calls-base-shape.cs`, defines when a base call is discarded. The analyzer project compiles it, and the code-fix project links it, so the two cannot drift. A discarded `base.M().ConfigureAwait(...)` chain (the framework `Task` and `ValueTask` overloads, matched by symbol) now reports, and the fix awaits it in place. The code fix computes its edit when it registers the action. It registers nothing when the edit would add a compiler error inside the method, such as an `await` inside `lock`. That holds for fix-all too, and the fix never falls back to inserting a second call. `ref readonly` parameters are forwarded as `in`, and type arguments come from the type parameter names. The text edits now keep comments, tab or space indentation at the file's width, and CRLF or LF line endings. When the open brace ends its line, the fix adds one line and changes nothing else. The opt-out matches only the exact simple name `OmitsBaseCallAttribute`, and the generated marker qualifies framework names with `global::`. The redundant `IsDeclaredOnObject` walk is gone, and `System.Object` override rows pin that behavior. The Design regions, `AnalyzerReleases.Unshipped.md`, and the beta.23 entry in `documentation/releases.md` describe the new behavior.
 
 Two existing code-fix rows were removed because their fixtures were not valid C#: the parenthesized call statement `(base.SaveAsync());` and the async arrow body `=> (base.SaveAsync())` (CS0201). The new compile-before check caught both. The analyzer shape table keeps its parse-level rows for those shapes, and the new parenthesized `ConfigureAwait` receiver row covers parentheses in a valid statement. The TWA0023 attribute half of review item T8 belongs to 055-002 and is not in this change.
+
+Fix pass 1 (review round 1 M1): the developer reference page `documentation/developer/reference/analyzers/override-calls-base-analyzer.md` now matches the analyzer and the fix. The Reported section says a discarded framework `ConfigureAwait` chain on `Task` or `ValueTask` does not count. The Opt out section says the match is the exact simple name `OmitsBaseCallAttribute` and the reason must be nonblank. The Code fix section says `ref readonly` is forwarded as `in`, a discarded `ConfigureAwait` chain is awaited in place, comments, indentation, and line endings are kept, and no action is offered when the edit would add a compiler error.
 
 ### How to validate
 
@@ -72,6 +74,7 @@ Gates (run on the final tree):
   - `tests/timewarp-source-generators-analyzer-tests/override-calls-base-code-fix-harness.cs` (new helper): exercised by the two code-fix files above.
   - `tests/timewarp-source-generators-analyzer-tests/omits-base-call-attribute-generator-tests.cs`: PASS "marker generator exempts without a stub" (friend-assembly CS0436 pair kept) and "marker compiles beside shadow System and Microsoft namespaces".
 - `./bin/dev deps check`: not run. No package reference changed.
+- Fix pass 1 changed one Markdown file and no code or test file. The build and test results above still describe the compiled tree, so no gate was rerun.
 
 Smoke:
 
