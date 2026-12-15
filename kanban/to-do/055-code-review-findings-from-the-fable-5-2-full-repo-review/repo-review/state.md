@@ -1,8 +1,8 @@
 # Repository review state
 
-- Phase: recommendations
+- Phase: complete
 - Status: active
-- Next action: Prepare dependency-ordered proposals and diagram from findings.md and disposition.md. All routes closed.
+- Next action: None. See [recommendations](recommendations.md) and [proposed architecture](proposed-architecture.md). No open routes or drift.
 - Snapshot: 8c072308a7790109408b2ce56cff2a9fd6b1a152 (see [scope](scope.md), local change identity)
 - Updated: 2026-12-15 by gpt-6.3-astra / 137d67b1-4221-459e-8e27-5d84732b91f2
 
@@ -32,6 +32,7 @@
 - 2026-12-15 challenge round 2, gpt-6.1-sol-medium / 9714684d-3cab-4bd9-87d5-5a58f653bc2b → [11 verdicts](challenge/round-2/sol-9714684d-3cab-4bd9-87d5-5a58f653bc2b.md)
 - 2026-12-15 disposition done, gpt-5.4-mini-high / 031cfd95-50e2-4fa9-90b6-b21473c5ac5e → [disposition](disposition.md); RR-x-14 routed for fact check
 - 2026-12-15 RR-x-14 fact route resolved, gpt-6.3-astra / 137d67b1-4221-459e-8e27-5d84732b91f2 → [outcome](disposition.md#rr-x-14--fact-route-outcome)
+- 2026-12-15 recommendations done, gpt-6.3-astra / 137d67b1-4221-459e-8e27-5d84732b91f2 → [18 proposals](recommendations.md), [proposed architecture](proposed-architecture.md); outside-host identity unchanged
 
 ## Failures
 
