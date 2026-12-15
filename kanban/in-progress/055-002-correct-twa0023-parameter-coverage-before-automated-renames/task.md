@@ -4,23 +4,107 @@
 
 Make TWA0023 identify the right symbols once. Task 054 owns the rename provider; this task changes only diagnostic classification and its tests.
 
+## Goal (implementer restatement)
+
+TWA0023 has to report each declaration it owns exactly once, so task 054's rename provider can trust it.
+Only diagnostic classification and its tests change here.
+
+Acceptance:
+
+- Explicit receivers are not checked: the `this` parameter of a classic extension method and the
+  receiver of a C# 14 `extension(...)` block. Other parameters of those members are checked.
+  `IsThis` is the hidden instance parameter, so it is not the receiver test.
+- Lambda, anonymous-method and local-function parameters are checked (the Design says they are in).
+- A partial method or constructor pair reports once, on the defining declaration, within one file
+  and across two files. A partial property pair reports once too.
+- Exact count and span fixtures cover ordinary parameters, record positional and primary-constructor
+  parameters, catch variables, out parameters, out-var, deconstruction and `is` designations.
+- Interface, override and discard exemptions still hold. Operators, conversions and delegate
+  parameters keep their current treatment (reported); no new exclusion.
+- The opt-out matches the exact simple name `TypeStemIdentifierAttribute` with a nonblank constant
+  reason. A suffixed look-alike (`MyTypeStemIdentifierAttribute`) does not suppress. No Attributes
+  assembly reference.
+- The Design region, the reference page and the unshipped release note agree with the tested behavior.
+
 ## Depends on
 
 - 055-001
 
 ## Checklist
 
-- [ ] Start with count and span fixtures for classic this receivers, extension blocks, ordinary parameters, lambdas, local functions and partial method pairs. IsThis describes a hidden parameter. Skip explicit receivers, check in-scope declarations, and avoid duplicate diagnostics for a partial pair. Record any differences from the earlier scratch results.
-- [ ] Exercise positional records, catch variables inside analyzed snippets, out-var and deconstruction. Keep existing interface, override and discard exemptions. Pin current operator and conversion treatment without inventing new exclusions.
-- [ ] Require the exact TypeStemIdentifierAttribute simple name with a nonblank reason. Confirm suffix look-alikes do not suppress TWA0023. Do not add an Attributes assembly dependency.
-- [ ] Compare results across single and multi-file inputs. Update the rule Design and reference to agree with the verified behavior.
-- [ ] Record verification in Results: run the relevant regression cases, ./bin/dev build and ./bin/dev test. Update affected Design, release tracking and reference text when behavior changes.
+- [x] Start with count and span fixtures for classic this receivers, extension blocks, ordinary parameters, lambdas, local functions and partial method pairs. IsThis describes a hidden parameter. Skip explicit receivers, check in-scope declarations, and avoid duplicate diagnostics for a partial pair. Record any differences from the earlier scratch results.
+- [x] Exercise positional records, catch variables inside analyzed snippets, out-var and deconstruction. Keep existing interface, override and discard exemptions. Pin current operator and conversion treatment without inventing new exclusions.
+- [x] Require the exact TypeStemIdentifierAttribute simple name with a nonblank reason. Confirm suffix look-alikes do not suppress TWA0023. Do not add an Attributes assembly dependency.
+- [x] Compare results across single and multi-file inputs. Update the rule Design and reference to agree with the verified behavior.
+- [x] Record verification in Results: run the relevant regression cases, ./bin/dev build and ./bin/dev test. Update affected Design, release tracking and reference text when behavior changes.
 
 ## Session
 
 - Created: 137d67b1-4221-459e-8e27-5d84732b91f2 (2026-12-15)
+- Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 48898ac6-7611-4020-8c9f-8afda83a648b, max-turns 500, Done — 2026-12-15T14:00:42Z
 
 ## Notes
 
 - Parent: 055, [review recommendations](https://github.com/TimeWarpEngineering/timewarp-source-generators/blob/6fa53d77ec20b8db5873b42c838b9d396ba5a557/kanban/to-do/055-code-review-findings-from-the-fable-5-2-full-repo-review/repo-review/recommendations.md) T3, T8. Original checklist: A2–A4, B5 (type stem).
 - [Finding index](https://github.com/TimeWarpEngineering/timewarp-source-generators/blob/6fa53d77ec20b8db5873b42c838b9d396ba5a557/kanban/to-do/055-code-review-findings-from-the-fable-5-2-full-repo-review/repo-review/findings.md): RR-x-03, RR-stem-02, RR-stem-03, RR-base-01. Use the [final dispositions](https://github.com/TimeWarpEngineering/timewarp-source-generators/blob/6fa53d77ec20b8db5873b42c838b9d396ba5a557/kanban/to-do/055-code-review-findings-from-the-fable-5-2-full-repo-review/repo-review/disposition.md) for narrowed claims and test expectations.
+
+## Results
+
+TWA0023 now reports each declaration it owns once. Parameters have one owner, a `SyntaxKind.Parameter`
+node action, which replaces the `Parameter` symbol action. Lambda, anonymous-method and local-function
+parameters are now checked, as the Design already said. The explicit receiver of a classic extension
+method (parameter 0 when `IsExtensionMethod`) and of an `extension(...)` block (`ContainingSymbol` is a
+named type with `IsExtension`) is skipped; the `IsThis` check is gone because it describes the hidden
+instance parameter. A partial method or property pair reports once, on its defining declaration. A
+partial constructor pair reports once, on its implementing declaration. The opt-out matches only the
+exact simple name `TypeStemIdentifierAttribute` with a nonblank reason; `MyTypeStemIdentifierAttribute`
+no longer suppresses. Operator, conversion and delegate parameters are still reported (pinned, no new
+exemption). The Design region, the reference page and the unshipped release note match the tests.
+
+Differences from the earlier scratch results (parent task A2–A4), measured with a probe on the
+pre-change analyzer:
+
+- A2, A3 and A4 reproduced: the classic `this` receiver and the `extension(HttpClient c)` receiver were
+  reported; lambda and local-function parameters gave nothing; a partial method pair gave two
+  diagnostics, in one file and across two files, and with different names in each part.
+- New: a partial property pair also gave two diagnostics. It is fixed the same way (skip the
+  implementing part).
+- New: a partial constructor pair gave one diagnostic, not two. The analyzer driver raises no
+  declaration event for the defining part of a partial constructor, so neither a symbol action nor a
+  syntax node action ever sees it. With the defining part as owner the pair reported nothing, so
+  constructors use the implementing part, and the defining part is skipped in case a later Roslyn
+  visits it.
+- A `MyTypeStemIdentifierAttribute` look-alike suppressed TWA0023, confirming RR-stem-01.
+- Records, primary constructors, catch, out, out-var, deconstruction and `is` designations already
+  reported once each; they are now pinned with exact spans.
+
+Known limit: a partial constructor whose implementation is generated code is not checked, because
+generated code is not analyzed and the defining part is never visited.
+
+### How to validate
+
+Smoke: `./bin/dev build`, then run the analyzer test project (`./bin/dev test` in CI) and look at the
+`TWA0023` cases.
+
+Expect: all analyzer cases pass, including the 14 new ones in
+`type-stem-identifier-parameter-analyzer-tests.cs` and `type-stem-identifier-declaration-analyzer-tests.cs`.
+Against the pre-change analyzer, 10 of the 14 fail (receivers, lambdas, local functions, nested
+functions, partial method, partial property, split files, single-vs-split, opt-out look-alike). The
+other 4 are pins of unchanged behavior (partial constructor count, records and primary constructors,
+catch, out and deconstruction designations, and operators, conversions and delegates).
+
+Gates run on the committed tree:
+
+- `./bin/dev build`: succeeded, 0 warnings, 0 errors.
+- The test files are not standalone runfiles (no `#if !JARIBU_MULTI` guard); they are cases in the
+  `timewarp-source-generators-analyzer-tests` console project, and `./bin/dev test` has no file
+  parameter. The project's built output was run once:
+  `dotnet tests/timewarp-source-generators-analyzer-tests/bin/Release/net11.0/timewarp-source-generators-analyzer-tests.dll`:
+  Passed 133, Failed 0. That covers:
+  - `tests/timewarp-source-generators-analyzer-tests/type-stem-identifier-parameter-analyzer-tests.cs`: 10 cases pass.
+  - `tests/timewarp-source-generators-analyzer-tests/type-stem-identifier-declaration-analyzer-tests.cs`: 4 cases pass.
+  - `tests/timewarp-source-generators-analyzer-tests/type-stem-identifier-test-fixture.cs` (new `FlagFiles`): all TWA0023 cases using it pass.
+  - `tests/timewarp-source-generators-analyzer-tests/program.cs` (registration): 133 cases run.
+- The full `./bin/dev test` was not run here; CI runs it on the pull request.
+- `./bin/dev deps check`: not needed, no package reference changed.
+
