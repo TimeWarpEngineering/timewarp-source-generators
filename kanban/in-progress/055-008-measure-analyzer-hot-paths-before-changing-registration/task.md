@@ -54,6 +54,7 @@ Acceptance criteria:
 - Implement-fix-2 oracle: implementer-claude (claude-opus-5-5), 2026-12-15. Fixed M1, M2; M3 wontfix (walk rules forbid the full `./bin/dev test`; recorded under Gates). Markdown-only pass, so the earlier `./bin/dev build` result stands for this tree's code.
 - Implement oracle: implement-fix-2 by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 44ea75cf-c89b-452d-be4f-8c66584eb4eb, max-turns 500, Done — 2026-12-15T16:08:35Z
 - Implement-fix-2 oracle (resume): implementer-claude (claude-opus-5-5), 2026-12-15. Recorded the independent `./bin/dev test` run (exit 0) under Gates and moved M3 to fixed. Checklist wording left as written. Markdown-only pass.
+- Implement oracle: implement-fix-2 by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 91126b91-4136-4a62-9d73-b68c67dd5e05, max-turns 500, Done — 2026-12-15T16:13:30Z
 
 ## Review
 
