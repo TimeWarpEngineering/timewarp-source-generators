@@ -2,6 +2,12 @@
 // Runs the analyzer assertions and exits non-zero on failure.
 #endregion
 
+#region Design
+// A failing case prints the full exception (type, message, inner exception, stack) so an
+// AnalyzerFailureException from the driver shows the AD0001 context, not just its first line.
+// Any failure makes the exit code 1; dev test and CI fail on that code.
+#endregion
+
 namespace TimeWarp.SourceGenerators.AnalyzerTests;
 
 public static class Program
@@ -23,6 +29,9 @@ public static class Program
       ("enabled by default warns", GlobalUsingsRuleAnalyzerTests.EnabledByDefault_Should_ReportWithoutEnablement),
       ("shebang runfile does not warn", GlobalUsingsRuleAnalyzerTests.ShebangRunfile_Should_NotReport),
       ("file without a shebang still warns", GlobalUsingsRuleAnalyzerTests.FileWithoutShebang_Should_Report),
+      ..AnalyzerFailureTests.Cases,
+      ..AnalyzerConfigScopeTests.Cases,
+      ..FileNameRuleAnalyzerTests.Cases,
       ..PurposeRegionAnalyzerTests.Cases,
       ..FileLengthAnalyzerTests.Cases,
       ..TypeStemIdentifierNamingAnalyzerTests.Cases,
@@ -49,7 +58,7 @@ public static class Program
       catch (Exception exception)
       {
         failed++;
-        Console.WriteLine($"FAIL {testCase.Name}: {exception.Message}");
+        Console.WriteLine($"FAIL {testCase.Name}: {exception}");
       }
     }
 
