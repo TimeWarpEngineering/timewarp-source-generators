@@ -52,27 +52,6 @@ Acceptance:
 - Parent: 055, [review recommendations](https://github.com/TimeWarpEngineering/timewarp-source-generators/blob/6fa53d77ec20b8db5873b42c838b9d396ba5a557/kanban/to-do/055-code-review-findings-from-the-fable-5-2-full-repo-review/repo-review/recommendations.md) T5, T9. Original checklist: A5–A6, B6–B7.
 - [Finding index](https://github.com/TimeWarpEngineering/timewarp-source-generators/blob/6fa53d77ec20b8db5873b42c838b9d396ba5a557/kanban/to-do/055-code-review-findings-from-the-fable-5-2-full-repo-review/repo-review/findings.md): RR-files-01, RR-files-02, RR-files-03, RR-x-13, RR-comments-02. Use the [final dispositions](https://github.com/TimeWarpEngineering/timewarp-source-generators/blob/6fa53d77ec20b8db5873b42c838b9d396ba5a557/kanban/to-do/055-code-review-findings-from-the-fable-5-2-full-repo-review/repo-review/disposition.md) for narrowed claims and test expectations.
 
-## Per-rule package scope matrix
-
-Same violating source under `NuGetPackageRoot` (contentFiles) and under `ProjectDir`, with all three
-root keys set. Pinned by `package-scope-matrix-tests.cs`. No exclusion changed: only rules whose
-Design states an ownership intent have the gate.
-
-| Rule | Package copy | Owned copy | Ownership gate | Intent source |
-|------|--------------|------------|----------------|---------------|
-| TWA0038 | clean | reports | SourceFileOwnership.IsOwned | file-length-analyzer.cs Design (task 040) |
-| TWA0053 | clean | reports | SourceFileOwnership.IsOwned | comment-region-analyzer.cs Design ("the same test as TWA0038") |
-| TWA0054 | clean | reports | SourceFileOwnership.IsOwned | same analyzer and gate as TWA0053 |
-| TWA0004 | reports | reports | none | none stated; RR-comments-02 evidence gap left open, no gate added |
-| TW0001 | reports | reports | none (output folders only) | none stated |
-| TW0007 | reports | reports | none (output folders only) | none stated |
-| TWA0023 | reports | reports | none | none stated |
-| TWA0055 | reports | reports | none | none stated |
-
-Policy B6: TW0001/TW0007 `excluded_files` splits on `;` only, while TWA0038 `exclude_paths` and
-TWA0053 `allowed_prefixes` also split on `,`. The difference is kept; a comma in `excluded_files`
-stays a literal character (pinned by tests).
-
 ## Results
 
 TW0001 and TW0007 no longer build a regex from `excluded_files`. Both now use one shared basename
@@ -125,6 +104,27 @@ Expect:
   are clean` (TWA0053, ancestor obj).
 - `PASS package scope matrix matches each rule's stated ownership`: TWA0038/53/54 skip the package
   copy, and TWA0004, TW0001, TW0007, TWA0023 and TWA0055 report both copies.
+
+### Per-rule package scope matrix
+
+Same violating source under `NuGetPackageRoot` (contentFiles) and under `ProjectDir`, with all three
+root keys set. Pinned by `package-scope-matrix-tests.cs`. No exclusion changed: only rules whose
+Design states an ownership intent have the gate.
+
+| Rule | Package copy | Owned copy | Ownership gate | Intent source |
+|------|--------------|------------|----------------|---------------|
+| TWA0038 | clean | reports | SourceFileOwnership.IsOwned | file-length-analyzer.cs Design (task 040) |
+| TWA0053 | clean | reports | SourceFileOwnership.IsOwned | comment-region-analyzer.cs Design ("the same test as TWA0038") |
+| TWA0054 | clean | reports | SourceFileOwnership.IsOwned | same analyzer and gate as TWA0053 |
+| TWA0004 | reports | reports | none | none stated; RR-comments-02 evidence gap left open, no gate added |
+| TW0001 | reports | reports | none (output folders only) | none stated |
+| TW0007 | reports | reports | none (output folders only) | none stated |
+| TWA0023 | reports | reports | none | none stated |
+| TWA0055 | reports | reports | none | none stated |
+
+Policy B6: TW0001/TW0007 `excluded_files` splits on `;` only, while TWA0038 `exclude_paths` and
+TWA0053 `allowed_prefixes` also split on `,`. The difference is kept; a comma in `excluded_files`
+stays a literal character (pinned by tests).
 
 ## Parked
 
