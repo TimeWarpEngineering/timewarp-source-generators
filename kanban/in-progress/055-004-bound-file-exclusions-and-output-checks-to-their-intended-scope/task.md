@@ -52,6 +52,7 @@ Acceptance:
 - Review oracle: review by reviewer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7-build), session 01a27a15-c16a-7e43-b758-9c59d8abf4c1, max-turns 200, artifacts general.md, merged.md — 2026-12-15T14:34:06Z
 - Implement oracle: implement-fix-2 by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session b1866e41-9c41-4778-befe-b0f935b2f5b2, max-turns 500, Done — 2026-12-15T14:35:10Z
 - Review oracle round 2: reviewer-grok (grok), effort 1, roster general, turn cap 80, print mode — 2026-12-15. M1 and M2 confirmed fixed. No new findings. Disposition: clean. Artifacts: `review/review-framework.md`, `review/round-2/general.md`, `review/round-2/merged.md`, `review/disposition.md`.
+- Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 0ef9dea6-051b-421e-b441-15d72c7953a9, max-turns 500, Done — 2026-12-15T15:14:48Z
 
 ## Review
 
@@ -98,6 +99,7 @@ Gates:
 - `./bin/dev deps check`: not run, because no package reference changed.
 - Fix pass 2 (review round 1 M1, M2; release note and final newline only): `./bin/dev build`: pass, 0 warnings, 0 errors. `dotnet tests/timewarp-source-generators-analyzer-tests/bin/Release/net11.0/timewarp-source-generators-analyzer-tests.dll`: Passed 132, Failed 0 (covers `file-name-rule-analyzer-tests.cs` and `file-scope-rule-tests.cs` for the touched analyzer).
 - Full `./bin/dev test`: left to CI per the walk rules.
+- Merge of origin/master (resume after PR #70 conflicts, 2026-12-15): conflicts in `AnalyzerReleases.Unshipped.md` (kept every sibling note from 055-002/003/005 and re-added this task's TW0001, TW0007 and TWA0038 text), `documentation/releases.md` (beta.23 now has TWA0055 055-003, then this task's section, then Packaging 055-006) and this task file. `program.cs` merged clean with all registrations. `./bin/dev build`: pass, 0 warnings, 0 errors. `dotnet tests/timewarp-source-generators-analyzer-tests/bin/Release/net11.0/timewarp-source-generators-analyzer-tests.dll`: Passed 165, Failed 0 (the integrated suite, siblings' cases included; the five key cases below all PASS).
 
 ### How to validate
 
@@ -106,7 +108,7 @@ Smoke: `./bin/dev build`, then
 
 Expect:
 
-- `Passed: 132  Failed: 0`.
+- `Passed: 165  Failed: 0` (after the origin/master merge; 132 before it).
 - `PASS TW0001/TW0007 excluded_files treats regex characters literally`. The `legacy(*.cs` entry does
   not throw, because the driver fails on a generator exception or AD0001.
 - `PASS TW0001/TW0007 ancestor bin/obj above the roots still reports`: files under
@@ -155,3 +157,7 @@ Build, test, and audit were not re-run in review. Fix-pass 2 recorded `./bin/dev
 2026-12-15 at ci: No CI checks ran on PR #70 into master (waited 10m; saw no workflow run for head 77df0ae); a workflow on master triggers pull_request, but no check registered; the usual cause is a paths filter on that pull_request trigger, which is off the CI standard (one workflow.yml, no paths on pull_request, so every pull request reports CI). Fix: run ganda repo audit in that repo (check workflow-file) and land its fix. Refusing merge. Exception only: --allow-no-ci merges unverified.
 
 No failing command output.
+
+## Resume note
+
+2026-12-15: GitHub reports [PR #70](https://github.com/TimeWarpEngineering/timewarp-source-generators/pull/70) conflicts with master after sibling merges. Fetch and merge origin/master into this task branch, preserving all sibling and task entries in `source/timewarp-source-generators/AnalyzerReleases.Unshipped.md`, all test registrations, and other intended changes. Check the integrated build and analyzer tests and record the results. Keep the normal review and CI gates; the workflow trigger needs no change.
