@@ -154,12 +154,6 @@ Paths: `review/review-framework.md`, `review/round-1/merged.md`, `review/round-2
 
 Build, test, and audit were not re-run in review. The merge record above covers the integrated tree: `./bin/dev build` pass and the analyzer console Passed 165, Failed 0.
 
-## Parked
-
-2026-12-15 at ci: No CI checks ran on PR #70 into master (waited 10m; saw no workflow run for head 77df0ae); a workflow on master triggers pull_request, but no check registered; the usual cause is a paths filter on that pull_request trigger, which is off the CI standard (one workflow.yml, no paths on pull_request, so every pull request reports CI). Fix: run ganda repo audit in that repo (check workflow-file) and land its fix. Refusing merge. Exception only: --allow-no-ci merges unverified.
-
-No failing command output.
-
 ## Resume note
 
 2026-12-15: GitHub reports [PR #70](https://github.com/TimeWarpEngineering/timewarp-source-generators/pull/70) conflicts with master after sibling merges. Fetch and merge origin/master into this task branch, preserving all sibling and task entries in `source/timewarp-source-generators/AnalyzerReleases.Unshipped.md`, all test registrations, and other intended changes. Check the integrated build and analyzer tests and record the results. Keep the normal review and CI gates; the workflow trigger needs no change.
