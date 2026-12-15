@@ -217,7 +217,7 @@ MSBuild property. `test-command.cs` Design still says "the TW0007 analyzer-tests
 
 ## Session
 
-- Repository review: gpt-6.3-astra / undefined (2026-12-15), [checkpoints](repo-review/state.md).
+- Repository review: gpt-6.3-astra / 137d67b1-4221-459e-8e27-5d84732b91f2 (2026-12-15), [checkpoints](repo-review/state.md).
 
 - Created: e409d22a-69d0-4096-9439-eb12aa239aa0 (2026-12-14)
 - Review: Claude Fable 5.2, session e409d22a-69d0-4096-9439-eb12aa239aa0 (2026-12-15)

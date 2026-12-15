@@ -9,5 +9,7 @@ A = `source/timewarp-source-generators/`, F = `source/timewarp-source-generators
 | Historical reproductions | inventory | unverified | Task 055:18–110,225–235; previous scratch experiments not rerun |
 | Git hooks and non-product settings | pipeline | sampled | Hook dispatch and selected settings only |
 | Media, archived prototypes and unrelated kanban history | inventory | skipped | Not compiled product or relevant decision records |
+| A/override-*, A/omits-*, F/override-*, T/override-*, T/omits-*; generated source, diagnostics and edits | base | examined | All seven production and fixture files including emitted marker literal |
+| Roslyn companion bytes, base-specific docs | base | skipped | No regenerated output; boundary reviewer omitted docs |
 
 Static inspection only. Earlier recorded experiments and current code inspection are distinct from a new execution.

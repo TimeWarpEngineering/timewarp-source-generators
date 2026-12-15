@@ -2,7 +2,7 @@
 
 - Phase: boundary-review
 - Status: active
-- Next action: Review base, stem, files, comments, harness and pipeline independently.
+- Next action: Review stem, files, comments, harness, pipeline per scope.md.
 - Snapshot: 8c072308a7790109408b2ce56cff2a9fd6b1a152 (see [scope](scope.md), local change identity)
 - Updated: 2026-12-15 by gpt-6.3-astra / undefined
 
@@ -10,14 +10,15 @@
 
 | Budget | Limit | Used |
 |---|---|---|
-| Boundary reviews | 6 | 0 |
+| Boundary reviews | 6 | 1 |
 | Files per boundary reviewer | 40 | per brief |
 | Challenge rounds | 2 | 0 |
 | Debate iterations each | 3 | 0 |
 
 ## Checkpoints
 
-- 2026-12-15 inventory done, gpt-6.3-astra / undefined → scope.md, inventory.md, architecture.md
+- 2026-12-15 inventory done, gpt-6.3-astra / 137d67b1-4221-459e-8e27-5d84732b91f2 → scope.md, inventory.md, architecture.md (scope.md owner placeholder corrected here)
+- 2026-12-15 boundary base done, claude-sonnet-5-5 / 97d146ad-da32-41eb-8cb3-8c3e45034e2c → [base](boundaries/base/sonnet-97d146ad-da32-41eb-8cb3-8c3e45034e2c.md)
 
 ## Failures
 
