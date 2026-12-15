@@ -46,7 +46,12 @@ Acceptance criteria:
 - Created: 137d67b1-4221-459e-8e27-5d84732b91f2 (2026-12-15)
 - Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 482a22a4-68e5-4058-8635-efae40d4fa94, max-turns 500, Done — 2026-12-15T13:57:41Z
 - Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 41f4b9e1-42fc-48e1-9ca6-72c19eb9ca8a, max-turns 500, Done — 2026-12-15T13:59:27Z
+- Review oracle: general reviewer (grok 4.7), session 01a27a00-ba2d-7212-bf8a-a0389be4e3e3, effort 2, max-turns 120, clean — 2026-12-15
+- Review oracle: review by reviewer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7-build), session 01a27a00-ba2d-7212-bf8a-a0389be4e3e3, max-turns 120, artifacts general.md, merged.md, disposition.md — 2026-12-15T14:08:49Z
 
+## Review
+
+- Round 1: Done
 ## Notes
 
 - Parent: 055, [review recommendations](https://github.com/TimeWarpEngineering/timewarp-source-generators/blob/6fa53d77ec20b8db5873b42c838b9d396ba5a557/kanban/to-do/055-code-review-findings-from-the-fable-5-2-full-repo-review/repo-review/recommendations.md) T10, T12. Original checklist: B1–B4, C3 (correctness baseline).
@@ -110,3 +115,16 @@ Expect:
 - `PASS each comment kind is removed beside spaced regions` (a full-line `/** */` leaves no blank line).
 - `PASS empty purpose region satisfies TWA0004` and `PASS design region around a type shelters its comments`.
 - Final line `Passed: 132  Failed: 0  Total: 132`.
+
+### Review
+
+Round 1, effort 2, roster general. Counts: bug 0, suggestion 0, nit 0 (all open/fixed/wontfix zero). Disposition: clean. One misread is recorded under `## Learnings`; it is not a product defect.
+
+- `kanban/in-progress/055-005-parse-context-regions-and-date-widths-from-the-intended-grammar/review/review-framework.md`
+- `kanban/in-progress/055-005-parse-context-regions-and-date-widths-from-the-intended-grammar/review/round-1/general.md`
+- `kanban/in-progress/055-005-parse-context-regions-and-date-widths-from-the-intended-grammar/review/round-1/merged.md`
+- `kanban/in-progress/055-005-parse-context-regions-and-date-widths-from-the-intended-grammar/review/disposition.md`
+
+## Learnings
+
+Misread in `## Goal (implementer restatement)`: the last acceptance bullet says "Results record the gates" and does not name `./bin/dev test`. Checklist item 5 requires the relevant regression cases, `./bin/dev build`, and `./bin/dev test`. Results record the build and the analyzer-tests console (`Passed: 132  Failed: 0  Total: 132`) and state that full `./bin/dev test` was not run. That console covers this change. The same split was accepted on task 055-001. Not a product defect. The other restatement criteria match the checklist.
