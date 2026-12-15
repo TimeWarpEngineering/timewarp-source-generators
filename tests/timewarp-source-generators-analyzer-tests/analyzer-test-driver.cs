@@ -8,50 +8,48 @@
 // caller passes their ids (SpecificDiagnosticOptions Warn) or a SyntaxTreeOptionsProvider,
 // which is how the compiler applies a folder .editorconfig severity section.
 // Every supported id is returned, so an analyzer with two rules is not truncated to the first.
+// One failure check runs before any id filter (task 055-001): an AD0001 (the analyzer threw)
+// throws AnalyzerFailureException with the analyzer, file and exception text, so a "no
+// diagnostics" assertion cannot pass on an analyzer that never finished. GetDiagnosticsAsync
+// (TW0007) goes through the same AnalyzeTreesAsync path as AnalyzeAsync. RunGenerators throws
+// the same way when a generator throws.
+// Options: a Dictionary argument is the shared form, the same map globally and for every tree.
+// TestAnalyzerConfig.Scoped gives a global map and per-path tree maps, as an editorconfig
+// section plus the SDK global config do. Keys compare with AnalyzerConfigOptions.KeyComparer
+// (case-insensitive), as Roslyn's own provider does.
 #endregion
 
 namespace TimeWarp.SourceGenerators.AnalyzerTests;
 
 internal static class AnalyzerTestDriver
 {
-  public static async Task<ImmutableArray<Diagnostic>> GetDiagnosticsAsync(
+  /// <summary>Roslyn's id for "analyzer threw an exception".</summary>
+  public const string AnalyzerFailureId = "AD0001";
+
+  public static Task<ImmutableArray<Diagnostic>> GetDiagnosticsAsync(
     string source,
     string filePath,
     Dictionary<string, string>? analyzerConfig = null,
-    bool enableTw0007 = true)
+    bool enableTw0007 = true) =>
+    GetDiagnosticsAsync(new GlobalUsingsRuleAnalyzer(), source, filePath, analyzerConfig, enableTw0007);
+
+  /// <summary>The TW0007 entry point with a chosen analyzer, so a failing analyzer can be proven loud.</summary>
+  internal static async Task<ImmutableArray<Diagnostic>> GetDiagnosticsAsync(
+    DiagnosticAnalyzer analyzer,
+    string source,
+    string filePath,
+    Dictionary<string, string>? analyzerConfig,
+    bool enableTw0007)
   {
-    SyntaxTree tree = CSharpSyntaxTree.ParseText(
-      source,
-      new CSharpParseOptions(LanguageVersion.Latest),
-      path: filePath
-    );
+    SyntaxTree tree = CSharpSyntaxTree.ParseText(source, new CSharpParseOptions(LanguageVersion.Latest), path: filePath);
+    string[]? enabledIds = enableTw0007 ? [GlobalUsingsRuleAnalyzer.DiagnosticId] : null;
 
-    ImmutableDictionary<string, ReportDiagnostic> specificOptions = enableTw0007
-      ? ImmutableDictionary<string, ReportDiagnostic>.Empty.Add(
-          GlobalUsingsRuleAnalyzer.DiagnosticId,
-          ReportDiagnostic.Warn
-        )
-      : ImmutableDictionary<string, ReportDiagnostic>.Empty;
-
-    CSharpCompilation compilation = CSharpCompilation.Create(
-      "AnalyzerTest",
+    ImmutableArray<Diagnostic> diagnostics = await AnalyzeTreesAsync(
+      analyzer,
       [tree],
-      [MetadataReference.CreateFromFile(typeof(object).Assembly.Location)],
-      new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
-        .WithSpecificDiagnosticOptions(specificOptions)
-    );
-
-    AnalyzerOptions analyzerOptions = new(
-      ImmutableArray<AdditionalText>.Empty,
-      new DictionaryAnalyzerConfigOptionsProvider(analyzerConfig ?? [])
-    );
-
-    CompilationWithAnalyzers compilationWithAnalyzers = compilation.WithAnalyzers(
-      [new GlobalUsingsRuleAnalyzer()],
-      analyzerOptions
-    );
-
-    ImmutableArray<Diagnostic> diagnostics = await compilationWithAnalyzers.GetAnalyzerDiagnosticsAsync();
+      TestAnalyzerConfig.Shared(analyzerConfig),
+      enabledIds,
+      treeOptions: null);
     return [.. diagnostics.Where(d => d.Id == GlobalUsingsRuleAnalyzer.DiagnosticId)];
   }
 
@@ -71,6 +69,16 @@ internal static class AnalyzerTestDriver
     Dictionary<string, string>? analyzerConfig = null,
     string[]? enabledIds = null,
     SyntaxTreeOptionsProvider? treeOptions = null,
+    MetadataReference[]? extraReferences = null) =>
+    AnalyzeScopedAsync(analyzer, sources, TestAnalyzerConfig.Shared(analyzerConfig), enabledIds, treeOptions, extraReferences);
+
+  /// <summary>Runs the analyzer with distinct global and per-tree options.</summary>
+  public static Task<ImmutableArray<Diagnostic>> AnalyzeScopedAsync(
+    DiagnosticAnalyzer analyzer,
+    (string Path, string Source)[] sources,
+    TestAnalyzerConfig config,
+    string[]? enabledIds = null,
+    SyntaxTreeOptionsProvider? treeOptions = null,
     MetadataReference[]? extraReferences = null)
   {
     CSharpParseOptions parseOptions = new(LanguageVersion.Latest);
@@ -79,24 +87,38 @@ internal static class AnalyzerTestDriver
       .. sources.Select(source => CSharpSyntaxTree.ParseText(source.Source, parseOptions, path: source.Path))
     ];
 
-    return AnalyzeTreesAsync(analyzer, trees, analyzerConfig, enabledIds, treeOptions, extraReferences);
+    return AnalyzeTreesAsync(analyzer, trees, config, enabledIds, treeOptions, extraReferences);
   }
 
   internal static ImmutableArray<MetadataReference> CoreReferences => References;
 
-  public static GeneratorDriverRunResult RunGenerators(IIncrementalGenerator generator, string source)
+  public static GeneratorDriverRunResult RunGenerators(IIncrementalGenerator generator, string source) =>
+    RunGenerators(generator, [("/src/widget.cs", source)]);
+
+  /// <summary>Runs the generator over sources at explicit paths, with optional options.</summary>
+  public static GeneratorDriverRunResult RunGenerators(
+    IIncrementalGenerator generator,
+    (string Path, string Source)[] sources,
+    TestAnalyzerConfig? config = null)
   {
     CSharpParseOptions parseOptions = new(LanguageVersion.Latest);
     CSharpCompilation compilation = CSharpCompilation.Create(
       "GeneratorHost",
-      [CSharpSyntaxTree.ParseText(source, parseOptions, path: "/src/widget.cs")],
+      [.. sources.Select(source => CSharpSyntaxTree.ParseText(source.Source, parseOptions, path: source.Path))],
       References,
       new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
     );
 
-    GeneratorDriver driver = CSharpGeneratorDriver.Create(generator);
+    GeneratorDriver driver = CSharpGeneratorDriver.Create(
+      [generator.AsSourceGenerator()],
+      additionalTexts: [],
+      parseOptions: parseOptions,
+      optionsProvider: new DictionaryAnalyzerConfigOptionsProvider(config ?? TestAnalyzerConfig.Empty)
+    );
     driver = driver.RunGenerators(compilation);
-    return driver.GetRunResult();
+    GeneratorDriverRunResult result = driver.GetRunResult();
+    ThrowOnGeneratorFailure(result);
+    return result;
   }
 
   public static MetadataReference EmitLibrary(string assemblyName, string source)
@@ -122,12 +144,12 @@ internal static class AnalyzerTestDriver
     DiagnosticAnalyzer analyzer,
     SyntaxTree tree,
     string[] enabledIds) =>
-    AnalyzeTreesAsync(analyzer, [tree], analyzerConfig: null, enabledIds, treeOptions: null);
+    AnalyzeTreesAsync(analyzer, [tree], TestAnalyzerConfig.Empty, enabledIds, treeOptions: null);
 
   private static async Task<ImmutableArray<Diagnostic>> AnalyzeTreesAsync(
     DiagnosticAnalyzer analyzer,
     SyntaxTree[] trees,
-    Dictionary<string, string>? analyzerConfig,
+    TestAnalyzerConfig config,
     string[]? enabledIds,
     SyntaxTreeOptionsProvider? treeOptions,
     MetadataReference[]? extraReferences = null)
@@ -162,7 +184,7 @@ internal static class AnalyzerTestDriver
 
     AnalyzerOptions analyzerOptions = new(
       ImmutableArray<AdditionalText>.Empty,
-      new DictionaryAnalyzerConfigOptionsProvider(analyzerConfig ?? [])
+      new DictionaryAnalyzerConfigOptionsProvider(config)
     );
 
     CompilationWithAnalyzers compilationWithAnalyzers = compilation.WithAnalyzers(
@@ -170,9 +192,36 @@ internal static class AnalyzerTestDriver
       analyzerOptions
     );
 
-    HashSet<string> ids = new(analyzer.SupportedDiagnostics.Select(descriptor => descriptor.Id), StringComparer.Ordinal);
     ImmutableArray<Diagnostic> diagnostics = await compilationWithAnalyzers.GetAnalyzerDiagnosticsAsync();
+    ThrowOnAnalyzerFailure(diagnostics);
+
+    HashSet<string> ids = new(analyzer.SupportedDiagnostics.Select(descriptor => descriptor.Id), StringComparer.Ordinal);
     return [.. diagnostics.Where(diagnostic => ids.Contains(diagnostic.Id))];
+  }
+
+  /// <summary>The one failure check: runs on the unfiltered diagnostics, before any id filter.</summary>
+  private static void ThrowOnAnalyzerFailure(ImmutableArray<Diagnostic> diagnostics)
+  {
+    Diagnostic[] failures = [.. diagnostics.Where(diagnostic => diagnostic.Id == AnalyzerFailureId)];
+    if (failures.Length == 0) return;
+
+    string details = string.Join(
+      "\n---\n",
+      failures.Select(failure =>
+        $"{failure}\n{failure.Descriptor.Description.ToString(CultureInfo.InvariantCulture)}"));
+    throw new AnalyzerFailureException($"{AnalyzerFailureId}: the analyzer threw, so its result is not trustworthy.\n{details}");
+  }
+
+  private static void ThrowOnGeneratorFailure(GeneratorDriverRunResult result)
+  {
+    foreach (GeneratorRunResult run in result.Results)
+    {
+      if (run.Exception is null) continue;
+
+      throw new AnalyzerFailureException(
+        $"Generator '{run.Generator.GetGeneratorType().FullName}' threw, so its result is not trustworthy.\n{run.Exception}",
+        run.Exception);
+    }
   }
 
   private static readonly ImmutableArray<MetadataReference> References = CreateReferences();
@@ -200,20 +249,84 @@ internal static class AnalyzerTestDriver
   }
 }
 
-internal sealed class DictionaryAnalyzerConfigOptionsProvider : AnalyzerConfigOptionsProvider
+/// <summary>An analyzer or generator under test threw instead of finishing.</summary>
+internal sealed class AnalyzerFailureException : Exception
 {
-  private readonly AnalyzerConfigOptions Options;
-
-  public DictionaryAnalyzerConfigOptionsProvider(Dictionary<string, string> options)
+  public AnalyzerFailureException(string message) : base(message)
   {
-    Options = new DictionaryAnalyzerConfigOptions(options);
   }
 
-  public override AnalyzerConfigOptions GlobalOptions => Options;
+  public AnalyzerFailureException(string message, Exception innerException) : base(message, innerException)
+  {
+  }
+}
 
-  public override AnalyzerConfigOptions GetOptions(SyntaxTree tree) => Options;
+/// <summary>Analyzer config for a test: global options, per-path tree options, and the tree fallback.</summary>
+internal sealed class TestAnalyzerConfig
+{
+  private static readonly Dictionary<string, string> NoOptions = [];
 
-  public override AnalyzerConfigOptions GetOptions(AdditionalText textFile) => Options;
+  public static readonly TestAnalyzerConfig Empty = Shared(null);
+
+  private TestAnalyzerConfig(
+    Dictionary<string, string> global,
+    Dictionary<string, Dictionary<string, string>> trees,
+    Dictionary<string, string> otherTrees)
+  {
+    Global = global;
+    Trees = trees;
+    OtherTrees = otherTrees;
+  }
+
+  /// <summary>Options the provider returns as GlobalOptions.</summary>
+  public Dictionary<string, string> Global { get; }
+
+  /// <summary>Options for a tree, keyed by its exact file path.</summary>
+  public Dictionary<string, Dictionary<string, string>> Trees { get; }
+
+  /// <summary>Options for a tree whose path is not in <see cref="Trees"/>.</summary>
+  public Dictionary<string, string> OtherTrees { get; }
+
+  /// <summary>One map for the global options and every tree (the original single-scope form).</summary>
+  public static TestAnalyzerConfig Shared(Dictionary<string, string>? options) =>
+    new(options ?? NoOptions, new Dictionary<string, Dictionary<string, string>>(StringComparer.Ordinal), options ?? NoOptions);
+
+  /// <summary>Distinct global options and per-path tree options; an unlisted tree has no options.</summary>
+  public static TestAnalyzerConfig Scoped(
+    Dictionary<string, string>? global,
+    Dictionary<string, Dictionary<string, string>>? trees) =>
+    new(global ?? NoOptions, trees ?? new Dictionary<string, Dictionary<string, string>>(StringComparer.Ordinal), NoOptions);
+}
+
+internal sealed class DictionaryAnalyzerConfigOptionsProvider : AnalyzerConfigOptionsProvider
+{
+  private readonly AnalyzerConfigOptions Global;
+  private readonly Dictionary<string, AnalyzerConfigOptions> Trees;
+  private readonly AnalyzerConfigOptions OtherTrees;
+
+  public DictionaryAnalyzerConfigOptionsProvider(Dictionary<string, string> options)
+    : this(TestAnalyzerConfig.Shared(options))
+  {
+  }
+
+  public DictionaryAnalyzerConfigOptionsProvider(TestAnalyzerConfig config)
+  {
+    Global = new DictionaryAnalyzerConfigOptions(config.Global);
+    OtherTrees = new DictionaryAnalyzerConfigOptions(config.OtherTrees);
+    Trees = new Dictionary<string, AnalyzerConfigOptions>(StringComparer.Ordinal);
+    foreach (KeyValuePair<string, Dictionary<string, string>> entry in config.Trees)
+    {
+      Trees[entry.Key] = new DictionaryAnalyzerConfigOptions(entry.Value);
+    }
+  }
+
+  public override AnalyzerConfigOptions GlobalOptions => Global;
+
+  public override AnalyzerConfigOptions GetOptions(SyntaxTree tree) =>
+    Trees.TryGetValue(tree.FilePath, out AnalyzerConfigOptions? options) ? options : OtherTrees;
+
+  public override AnalyzerConfigOptions GetOptions(AdditionalText textFile) =>
+    Trees.TryGetValue(textFile.Path, out AnalyzerConfigOptions? options) ? options : OtherTrees;
 }
 
 internal sealed class DictionaryAnalyzerConfigOptions : AnalyzerConfigOptions
@@ -222,7 +335,8 @@ internal sealed class DictionaryAnalyzerConfigOptions : AnalyzerConfigOptions
 
   public DictionaryAnalyzerConfigOptions(Dictionary<string, string> options)
   {
-    Options = options;
+    // Roslyn compares analyzer config keys case-insensitively; a copy keeps the caller's comparer out.
+    Options = new Dictionary<string, string>(options, KeyComparer);
   }
 
   public override bool TryGetValue(string key, out string value)
