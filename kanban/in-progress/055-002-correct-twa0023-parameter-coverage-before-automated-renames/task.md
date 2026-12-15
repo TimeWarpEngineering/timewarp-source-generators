@@ -155,3 +155,8 @@ Paths: `review/review-framework.md`, `review/round-1/merged.md`, `review/round-2
 
 The Goal restatement matches the original checklist and parent finding A4 (skip the implementation of a partial pair). The defining-constructor clause is that rule applied to constructors, not a misread. No `## Learnings` entry.
 
+## Parked
+
+2026-12-15 at ci: No CI checks ran on PR #69 into master (waited 10m; saw no workflow run for head 57aa738); a workflow on master triggers pull_request, but no check registered; the usual cause is a paths filter on that pull_request trigger, which is off the CI standard (one workflow.yml, no paths on pull_request, so every pull request reports CI). Fix: run ganda repo audit in that repo (check workflow-file) and land its fix. Refusing merge. Exception only: --allow-no-ci merges unverified.
+
+No failing command output.
