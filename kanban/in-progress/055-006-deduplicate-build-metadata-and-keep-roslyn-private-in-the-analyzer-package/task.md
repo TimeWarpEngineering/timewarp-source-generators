@@ -85,7 +85,7 @@ fails with the `CommitDate` error.
 
 ### Review
 
-Round 1, effort 1, roster general. Counts: bug 1 open, suggestion 0, nit 0. Disposition is not written; M1 is open (`review/round-1/merged.md`). Paths: `review/review-framework.md`, `review/round-1/merged.md`.
+Rounds 1–2, effort 1, roster general. Round 1 raised M1 (bug: Results did not record `./bin/dev test`). Round 2 reviewed the delta since `7e3be1e` (`task.md` only) and marked M1 fixed. Final counts: bug 0 open / 1 fixed, suggestion 0, nit 0. Disposition: clean. Paths: `review/review-framework.md`, `review/round-2/merged.md`, `review/disposition.md`.
 
 ## Session
 
@@ -99,11 +99,12 @@ Round 1, effort 1, roster general. Counts: bug 1 open, suggestion 0, nit 0. Disp
 - Review oracle: general, effort 1, grok, 2026-12-15 (headless session, no vendor session id). Round 1 M1 open.
 - Review oracle: review by reviewer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7-build), session 01a2792d-b6a3-7bf2-b59f-9c7699929b59, max-turns 80, artifacts general.md, merged.md — 2026-12-15T10:23:27Z
 - Implement oracle: implement-fix-2 by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session df9bd035-bbf2-4d59-bfb1-fd2339d30d0a, max-turns 500, Done — 2026-12-15T10:24:28Z
+- Review oracle (round 2): general, effort 1, grok, 2026-12-15 (headless session, no vendor session id). M1 fixed. Disposition clean.
 
 ## Review
 
 - Round 1: Blocked — open M1
-
+- Round 2: Done
 ## Notes
 
 - Parent: 055, [review recommendations](https://github.com/TimeWarpEngineering/timewarp-source-generators/blob/6fa53d77ec20b8db5873b42c838b9d396ba5a557/kanban/to-do/055-code-review-findings-from-the-fable-5-2-full-repo-review/repo-review/recommendations.md) T11, T15, T16. Original checklist: A8, D7 (build assets).
