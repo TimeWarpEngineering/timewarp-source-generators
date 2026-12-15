@@ -26,7 +26,7 @@ Not reported:
 - `global using …`
 - `using static …`
 - aliases (`using X = Y;`)
-- generated files and `obj/` / `bin/` / `artifacts/generated/` paths
+- generated files, `TemporaryGeneratedFile_*` files, and files in an `obj/`, `bin/`, or `artifacts/generated/` folder below the project directory or `$(RepositoryRoot)`. An ancestor folder above the checkout with one of those names does not count. When neither root contains the file, the whole path is checked.
 - the configured global-usings file itself (default `global-usings.cs`)
 - files listed in `dotnet_diagnostic.TW0007.excluded_files`
 - a file whose text starts with `#!` (a runfile; its usings stay in the file)
@@ -56,6 +56,8 @@ dotnet_diagnostic.TW0007.filename = GlobalUsings.cs
 ```ini
 dotnet_diagnostic.TW0007.excluded_files = legacy-usings.cs;*.KeepUsings.cs
 ```
+
+Each entry is a file name. `;` separates entries; a comma is part of the name. `*` is the only wildcard, every other character is literal, and matching ignores case. Files that a NuGet package compiles in are reported like the project's own files.
 
 Default exceptions include generated and designer patterns (`*.g.cs`, `*.Generated.cs`, `*.designer.cs`, `*.razor.cs`, assembly-info / GlobalUsings.g.cs).
 

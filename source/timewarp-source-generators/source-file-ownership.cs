@@ -8,7 +8,9 @@
 // NuGetPackageRoot, ProjectDir, RepositoryRoot (a TimeWarp Directory.Build.props convention).
 // Each key may be absent (a consumer that excludes build assets, or a test), so every rule degrades:
 // - Package root: under NuGetPackageRoot, or a "/.nuget/packages/" segment when the key is absent.
-// - Build output: an obj/ or goldens/ segment.
+// - Build output: an obj/ or goldens/ segment below the deepest known root (ProjectDir, else
+//   RepositoryRoot) that contains the file, so an ancestor such as /ci/obj/repo/ does not count.
+//   A path under no known root is tested whole (SourcePathMatching).
 // - Outside roots: only with both ProjectDir and RepositoryRoot known, a rooted tree under neither is
 //   not owned. With either key absent the rule is off, so a linked file elsewhere in the repo still
 //   warns; package content then relies on the package-root rule alone.
@@ -33,6 +35,8 @@ internal static class SourceFileOwnership
 
   private static readonly TimeSpan MatchTimeout = TimeSpan.FromSeconds(1);
 
+  private static readonly string[] OutputSegments = ["/obj/", "/goldens/"];
+
   /// <summary>Roots read from the options; each is null when its key is absent or empty.</summary>
   internal sealed record Roots(string? NuGetPackageRoot, string? ProjectDir, string? RepositoryRoot);
 
@@ -51,19 +55,14 @@ internal static class SourceFileOwnership
     if (string.IsNullOrEmpty(path)) return true;
 
     string normalized = Normalize(path!);
-    if (IsBuildOutput(normalized)) return false;
+    if (IsBuildOutput(normalized, roots)) return false;
     if (IsPackageContent(normalized, roots.NuGetPackageRoot)) return false;
     return !IsOutsideRoots(normalized, roots);
   }
 
-  /// <summary>True when the path sits under an obj/ or goldens/ directory.</summary>
-  public static bool IsBuildOutput(string normalized)
-  {
-    // Leading "/" lets a relative "obj/..." path match the same segment test as an absolute one.
-    string segmented = "/" + normalized;
-    return segmented.Contains("/obj/", StringComparison.Ordinal)
-      || segmented.Contains("/goldens/", StringComparison.Ordinal);
-  }
+  /// <summary>True when the path sits under an obj/ or goldens/ directory below its owning root.</summary>
+  public static bool IsBuildOutput(string normalized, Roots roots) =>
+    SourcePathMatching.HasOutputSegment(normalized, roots, OutputSegments, StringComparison.Ordinal);
 
   /// <summary>True when any glob in the <c>;</c>- or <c>,</c>-separated list matches the path.</summary>
   public static bool MatchesAnyGlob(string? path, string? globList)
@@ -139,7 +138,7 @@ internal static class SourceFileOwnership
 
   private static bool IsPackageContent(string normalized, string? nuGetPackageRoot)
   {
-    if (nuGetPackageRoot is not null) return IsUnder(normalized, nuGetPackageRoot);
+    if (nuGetPackageRoot is not null) return SourcePathMatching.IsUnder(normalized, nuGetPackageRoot);
 
     return ("/" + normalized).Contains("/.nuget/packages/", StringComparison.OrdinalIgnoreCase);
   }
@@ -151,15 +150,13 @@ internal static class SourceFileOwnership
     if (roots.ProjectDir is null || roots.RepositoryRoot is null) return false;
     if (!IsRooted(normalized)) return false;
 
-    return !IsUnder(normalized, roots.ProjectDir) && !IsUnder(normalized, roots.RepositoryRoot);
+    return !SourcePathMatching.IsUnder(normalized, roots.ProjectDir)
+      && !SourcePathMatching.IsUnder(normalized, roots.RepositoryRoot);
   }
 
   private static bool IsRooted(string normalized) =>
     normalized.StartsWith("/", StringComparison.Ordinal)
     || (normalized.Length >= 2 && normalized[1] == ':');
-
-  private static bool IsUnder(string normalized, string directory) =>
-    normalized.StartsWith(directory, StringComparison.OrdinalIgnoreCase);
 
   private static string? ReadDirectory(AnalyzerConfigOptions treeOptions, AnalyzerConfigOptions globalOptions, string key)
   {

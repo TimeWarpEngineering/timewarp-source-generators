@@ -73,12 +73,20 @@ Configure files that should be excluded from the rule:
 dotnet_diagnostic.TW0001.excluded_files = *.g.cs;*.Generated.cs;GlobalUsings.cs;Program.cs;Startup.cs
 ```
 
+Each entry is a file name, not a path. `;` separates entries; a comma is part of the name. `*` matches any run of characters and is the only wildcard. Every other character is literal, so `legacy(*.cs` and `Widget[1]*.cs` match names that contain `(` and `[1]`. Matching ignores case, and an entry without `*` is an exact file name.
+
 Default exceptions include:
 - Generated files (`*.g.cs`, `*.Generated.cs`, `*.designer.cs`)
 - Razor component code-behind files (`*.razor.cs`) - must match their `.razor` file names
 - Build files (`Directory.Build.props`, `Directory.Build.targets`, `Directory.Packages.props`)
 - Assembly metadata (`AssemblyInfo.cs`)
 - Analyzer tracking files (`AnalyzerReleases.Shipped.md`, `AnalyzerReleases.Unshipped.md`)
+
+### Build output
+
+Files in an `obj/`, `bin/`, or `artifacts/generated/` folder are not reported, and neither are `TemporaryGeneratedFile_*` files. The folder must be below the project directory or `$(RepositoryRoot)`, whichever is deeper and contains the file. A checkout under a folder such as `/home/me/bin/` is still checked. When neither root contains the file (both keys absent, or a file elsewhere), the whole path is checked. The package's `build/TimeWarp.SourceGenerators.props` makes `ProjectDir` and `RepositoryRoot` visible to the analyzer.
+
+Files that a NuGet package compiles in are reported like the project's own files. TW0001 has no package-ownership rule.
 
 ## Implementation Details
 

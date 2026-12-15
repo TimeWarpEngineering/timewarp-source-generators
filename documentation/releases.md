@@ -12,6 +12,16 @@ TWA0055 (task 055-003):
 - `[OmitsBaseCall]` matches only the exact simple name `OmitsBaseCallAttribute`. An attribute whose name only ends with it, such as `NotOmitsBaseCallAttribute`, no longer suppresses TWA0055.
 - The generated `OmitsBaseCallAttribute` qualifies framework names with `global::`, so it compiles in a project that declares a namespace such as `TimeWarp.System`.
 
+File exclusions and build-output checks (task 055-004):
+
+- TW0001 and TW0007 `excluded_files`: `*` is the only wildcard, and every other character is literal. An entry such as `legacy(*.cs` used to crash the rule, and `Widget[1]*.cs` matched `Widget1Store.cs`. Both now match only names with those characters. `;` is still the only separator, and a comma is still part of the name.
+- Build-output folders are now matched only below the project directory or `$(RepositoryRoot)`. Each rule keeps its own folder list:
+  - TW0001 and TW0007 skip `obj/`, `bin/` and `artifacts/generated/`, case-insensitive.
+  - TWA0038, TWA0053 and TWA0054 skip `obj/` and `goldens/`, case-sensitive.
+
+  A checkout under a folder such as `/home/me/bin/` (TW0001, TW0007) or `/ci/obj/` (all five rules) was silently skipped and is now checked. When neither root contains the file, the whole path is checked as before.
+- TW0001 and TW0007 now skip a relative `obj/`, `bin/` or `artifacts/generated/` path, as TWA0038 already skipped a relative `obj/` or `goldens/` path.
+
 Packaging (task 055-006):
 
 - The package no longer declares a `Microsoft.CodeAnalysis.CSharp` dependency. The compiler and the IDE already host Roslyn, so a consuming project stops restoring it from this package. The analyzer and code-fix DLLs stay under `analyzers/dotnet/cs`, the props stay under `build/` and `buildTransitive/`, and there is still no `lib/` asset.

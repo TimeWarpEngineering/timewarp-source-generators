@@ -185,6 +185,17 @@ internal static class CommentRegionAnalyzerTests
 
     ImmutableArray<Diagnostic> owned = await AnalyzeAsync(comment, "/repo/tools/dev-cli/widget.cs", roots);
     Expect.Equal(1, owned.Length, "An owned file still warns.");
+
+    Dictionary<string, string> ancestorRoots = new()
+    {
+      [SourceFileOwnership.ProjectDirKey] = "/ci/obj/repo/tools/dev-cli/",
+      [SourceFileOwnership.RepositoryRootKey] = "/ci/obj/repo/"
+    };
+    ImmutableArray<Diagnostic> ancestor = await AnalyzeAsync(comment, "/ci/obj/repo/tools/dev-cli/widget.cs", ancestorRoots);
+    Expect.Equal(1, ancestor.Length, "An obj folder above the roots does not hide an owned file.");
+
+    ImmutableArray<Diagnostic> below = await AnalyzeAsync(comment, "/ci/obj/repo/tools/dev-cli/obj/widget.cs", ancestorRoots);
+    Expect.Equal(0, below.Length, "obj below ProjectDir is still output.");
   }
 
   public static async Task AllowedPrefix_Should_SkipToolingComments()

@@ -13,6 +13,10 @@
 // usings stay beside its #:package lines. A file pulled in by #:include has no shebang
 // and is not skipped; the consuming repo names it in excluded_files.
 // Default filename is kebab global-usings.cs (configurable). On by default; a repo sets severity none to opt out.
+// Build output is SourcePathMatching.IsNamingRuleOutput, shared with TW0001: obj, bin and
+// artifacts/generated below the owning ProjectDir or RepositoryRoot (the whole path when no root
+// is known), plus TemporaryGeneratedFile_ temps. excluded_files is a ';' list of basenames where
+// "*" is the only wildcard. There is no package-ownership gate (scope matrix in task 055-004).
 #endregion
 
 namespace TimeWarp.SourceGenerators;
@@ -77,7 +81,9 @@ public class GlobalUsingsRuleAnalyzer : DiagnosticAnalyzer
       return;
 
     string filePath = usingDirective.SyntaxTree.FilePath;
-    if (IsBuildOutputOrGeneratedPath(filePath))
+    AnalyzerConfigOptionsProvider provider = context.Options.AnalyzerConfigOptionsProvider;
+    SourceFileOwnership.Roots roots = SourceFileOwnership.ReadRoots(provider.GetOptions(usingDirective.SyntaxTree), provider.GlobalOptions);
+    if (SourcePathMatching.IsNamingRuleOutput(filePath, roots))
       return;
 
     string fileName = Path.GetFileName(filePath);
@@ -87,7 +93,7 @@ public class GlobalUsingsRuleAnalyzer : DiagnosticAnalyzer
       return;
 
     string[] exceptions = GetConfiguredExceptions(context);
-    if (IsFileExcepted(fileName, exceptions))
+    if (SourcePathMatching.MatchesAnyFileName(fileName, exceptions))
       return;
 
     string usingName = usingDirective.Name?.ToString() ?? usingDirective.ToString();
@@ -101,27 +107,6 @@ public class GlobalUsingsRuleAnalyzer : DiagnosticAnalyzer
     return sourceText.Length >= 2
       && sourceText[0] == '#'
       && sourceText[1] == '!';
-  }
-
-  private static bool IsBuildOutputOrGeneratedPath(string filePath)
-  {
-    if (string.IsNullOrEmpty(filePath))
-      return false;
-
-    string normalized = filePath.Replace('\\', '/');
-
-    if (normalized.Contains("/obj/", StringComparison.OrdinalIgnoreCase)
-        || normalized.Contains("/bin/", StringComparison.OrdinalIgnoreCase)
-        || normalized.Contains("/artifacts/generated/", StringComparison.OrdinalIgnoreCase))
-    {
-      return true;
-    }
-
-    string fileName = Path.GetFileName(normalized);
-    if (fileName.StartsWith("TemporaryGeneratedFile_", StringComparison.OrdinalIgnoreCase))
-      return true;
-
-    return false;
   }
 
   private static string GetConfiguredFileName(SyntaxNodeAnalysisContext context)
@@ -142,38 +127,9 @@ public class GlobalUsingsRuleAnalyzer : DiagnosticAnalyzer
     if (options.TryGetValue(ExcludedFilesOption, out string? configuredExceptions)
         && !string.IsNullOrEmpty(configuredExceptions))
     {
-      IEnumerable<string> additionalExceptions = configuredExceptions
-        .Split([';'], StringSplitOptions.RemoveEmptyEntries)
-        .Select(s => s.Trim());
-
-      return [.. DefaultExceptions, .. additionalExceptions];
+      return [.. DefaultExceptions, .. SourcePathMatching.SplitExcludedFiles(configuredExceptions)];
     }
 
     return DefaultExceptions;
-  }
-
-  private static bool IsFileExcepted(string fileName, string[] exceptions)
-  {
-    if (string.IsNullOrEmpty(fileName))
-      return false;
-
-    foreach (string exception in exceptions)
-    {
-      if (exception.Contains("*"))
-      {
-        string pattern = exception
-          .Replace(".", "\\.")
-          .Replace("*", ".*");
-
-        if (Regex.IsMatch(fileName, $"^{pattern}$", RegexOptions.IgnoreCase))
-          return true;
-      }
-      else if (string.Equals(fileName, exception, StringComparison.OrdinalIgnoreCase))
-      {
-        return true;
-      }
-    }
-
-    return false;
   }
 }
