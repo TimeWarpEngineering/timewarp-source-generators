@@ -3,9 +3,13 @@
 ## Description
 
 TWA0023 says an identifier must end with its type stem. It has no code fix, so every violation
-is renamed by hand. The rename is deterministic, so a code fix would let an agent (or
-`dotnet format analyzers --diagnostics TWA0023`, or the IDE fix-all) do it in seconds. The point
-is to save tokens and to make the fix easy for agents.
+is renamed by hand. The rename is deterministic, so a code fix would let an agent (through the
+ganda fix command, timewarp-ganda 850) or the IDE fix-all do it in seconds. The point is to save
+tokens and to make the fix easy for agents.
+
+This waits on timewarp-ganda 850, the command that applies analyzer code fixes. Until it ships,
+no agent can run this fix. `dotnet format` is not the way to apply it: Steven ruled on
+2026-12-15 that a formatting tool is the wrong place for a fix that does more than formatting.
 
 This is in backlog because most of the work it would have saved is already done. It is not a
 priority. Pick it up when one of these happens:
@@ -23,7 +27,7 @@ priority. Pick it up when one of these happens:
   has TWA0023 set to `none` in `.editorconfig` until its task 020.
 - timewarp-ganda 798 stopped unrelated walks from absorbing a bump. A bump is now its own
   `ganda task wave` task. That task still fixes fallout by hand: the wave brief has no fallout
-  step and nothing in ganda runs `dotnet format`.
+  step and nothing in ganda applies a code fix. timewarp-ganda 850 adds both.
 - Roslynk cannot apply this fix. It loads only Roslyn's built-in fix providers and has no
   fix-all. Its `rename_symbol` renames one symbol per call when the caller supplies the name.
 - 055-002 landed (PR #69). Each declaration is now reported exactly once, on one owner, so a
@@ -52,15 +56,15 @@ same way (`f4d0cceea`). The timewarp-ganda 798 implementer filed this task from 
 - Fix-all for document, project and solution. The two existing providers use `BatchFixer` on
   single-document edits. A rename changes the whole solution, so check that `BatchFixer` merges
   those correctly and write a fix-all provider if it does not.
-- Prove `dotnet format analyzers --diagnostics TWA0023` applies the fix from the packed NuGet.
+- Prove the timewarp-ganda 850 command applies the fix from the packed NuGet.
 - Tests cover a local, a parameter, a private field, a foreach variable, a lambda parameter, an
   out-var, a partial-constructor parameter, a public name (no fix), the collision case, and
   fix-all.
 - Update the docs that say only TWA0053 and TWA0055 have code fixes (`readme.md`,
   `documentation/developer/reference/analyzers/overview.md`, `AnalyzerReleases.Unshipped.md`).
-- File a timewarp-ganda task to point the `nuget-refresh` wave brief and
-  `documentation/developer/standards/naming-conventions.md` ("It has no code fix") at the fix
-  command. Without that, no agent runs it.
+- When this ships, change the line in timewarp-ganda
+  `documentation/developer/standards/naming-conventions.md` that says TWA0023 "has no code
+  fix". timewarp-ganda 850 owns the command, the skill text and the wave brief step.
 
 ## Checklist
 
@@ -70,12 +74,15 @@ same way (`f4d0cceea`). The timewarp-ganda 798 implementer filed this task from 
 - [ ] No fix offered for public, protected or serialized names
 - [ ] Collision case offers no fix
 - [ ] Fix-all works across documents
-- [ ] `dotnet format analyzers` applies it from the packed NuGet
+- [ ] The timewarp-ganda 850 command applies it from the packed NuGet
 - [ ] Tests
 - [ ] Docs updated
-- [ ] timewarp-ganda follow-up filed
+- [ ] timewarp-ganda naming-conventions line changed
 
 ## Session
+
+- Pointed at timewarp-ganda 850 in place of `dotnet format`: claude-fable-5-2 /
+  eb27a3b8-4da9-4147-897e-f5c3e1fa3d9e (2026-12-16).
 
 - Rewritten and moved to backlog: claude-fable-5-2 / eb27a3b8-4da9-4147-897e-f5c3e1fa3d9e
   (2026-12-16). Steven: most of the work is done, not a priority, keep it for a later rule or
@@ -96,5 +103,5 @@ append it to the global-usings file) is declared out of scope in
 `documentation/developer/reference/analyzers/global-usings-rule-analyzer.md`. TWA0054 needs the
 comment reworded, which is not mechanical.
 
-Not checked on 2026-12-16: whether `dotnet format` loads a code fix from the analyzer package,
-whether `BatchFixer` handles the rename, and whether unreleased beta.23 widens TWA0023.
+Not checked on 2026-12-16: whether `BatchFixer` handles the rename, and whether unreleased
+beta.23 widens TWA0023.
