@@ -113,9 +113,3 @@ Rounds 1–2, effort 1, roster general. Round 1 raised M1 (bug: Results did not 
 ## Learnings
 
 Misread in `## Goal (implementer restatement)` acceptance criterion 2: it says the standalone import of `msbuild/repository.props` evaluates to the same paths as before. Checklist item 2 and parent recommendation T16 require normalizing that root, so the standalone `RepositoryRoot` changes from `.../msbuild/../` to the normalized repository root. Root-project and dev CLI paths stay the same. The implementation followed the original task. Results record the standalone change. Not a product defect.
-
-## Parked
-
-2026-12-15 at ci: No CI checks ran on PR #66 into master (waited 10m; saw no workflow run for head 4b90a39); a workflow on master triggers pull_request, but no check registered; the usual cause is a paths filter on that pull_request trigger, which is off the CI standard (one workflow.yml, no paths on pull_request, so every pull request reports CI). Fix: run ganda repo audit in that repo (check workflow-file) and land its fix. Refusing merge. Exception only: --allow-no-ci merges unverified.
-
-No failing command output.
