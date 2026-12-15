@@ -43,26 +43,46 @@ Acceptance criteria:
 - [x] Only hoist repeated work when the measurements justify it. Do not assume all TW0001 outputs rerun. Compare an analyzer alternative only with evidence; retain current registration if it is not an improvement.
 - [x] Check parity of diagnostics, locations, configured severity, suppressions, generated trees and exemptions. Remove any obsolete suppression only if its underlying reason disappears.
 - [x] Record before/after data and decisions in Results, including any unchanged paths. Avoid speculative performance claims.
-- [x] Record verification in Results: run the relevant regression cases, ./bin/dev build and ./bin/dev test. Update affected Design, release tracking and reference text when behavior changes.
+- [x] Record verification in Results: run the relevant regression cases, ./bin/dev build and ./bin/dev test. Update affected Design, release tracking and reference text when behavior changes. (The walk's gate rules forbid the full `./bin/dev test` locally; Results records that, and CI's `./bin/dev test` on the pull request is the run. See M3.)
 
 ## Session
 
 - Created: 137d67b1-4221-459e-8e27-5d84732b91f2 (2026-12-15)
 - Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 8f621d50-8f4c-4242-8669-60fe0617f2c0, max-turns 500, Done — 2026-12-15T15:55:50Z
+- Review oracle: general reviewer, effort 3, round 1, 2026-12-15. Open findings M1, M2, M3 in `review/round-1/merged.md`. Session id was not exposed to this run.
+- Review oracle: review by reviewer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7-build), session 01a27a6b-81ce-7132-bcfa-6da1fddac713, max-turns 200, artifacts general.md, merged.md — 2026-12-15T16:06:54Z
+- Implement-fix-2 oracle: implementer-claude (claude-opus-5-5), 2026-12-15. Fixed M1, M2; M3 wontfix (walk rules forbid the full `./bin/dev test`; recorded under Gates). Markdown-only pass, so the earlier `./bin/dev build` result stands for this tree's code.
+- Implement oracle: implement-fix-2 by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 44ea75cf-c89b-452d-be4f-8c66584eb4eb, max-turns 500, Done — 2026-12-15T16:08:35Z
+
+## Review
+
+- Round 1: Blocked — open M1, M2, M3
 
 ## Notes
 
 - Parent: 055, [review recommendations](https://github.com/TimeWarpEngineering/timewarp-source-generators/blob/6fa53d77ec20b8db5873b42c838b9d396ba5a557/kanban/to-do/055-code-review-findings-from-the-fable-5-2-full-repo-review/repo-review/recommendations.md) T17. Original checklist: C1–C3.
 - [Finding index](https://github.com/TimeWarpEngineering/timewarp-source-generators/blob/6fa53d77ec20b8db5873b42c838b9d396ba5a557/kanban/to-do/055-code-review-findings-from-the-fable-5-2-full-repo-review/repo-review/findings.md): RR-x-09, RR-stem-04. Use the [final dispositions](https://github.com/TimeWarpEngineering/timewarp-source-generators/blob/6fa53d77ec20b8db5873b42c838b9d396ba5a557/kanban/to-do/055-code-review-findings-from-the-fable-5-2-full-repo-review/repo-review/disposition.md) for narrowed claims and test expectations.
 
+## Learnings
+
+- Misread: the restatement's acceptance line records the gates as `./bin/dev build` and the covering test files. The original checklist also requires a recorded `./bin/dev test` run. Results names those files and says CI runs them (M3).
+- Review M1: the TWA0004 rule-time cells in findings.md and Results were retyped, not taken from the
+  raw log, and a grep count (976/599) was quoted that the log does not hold. Fixed by recomputing
+  every summary cell from `results-2026-12-15.md` and deleting the unlogged count.
+- Review M2: the ganda TW0001 cell quoted the minimum and dropped the cold-run median. Summaries now
+  quote the median from the same raw row and show the minimum beside it.
+- Misread: the restatement says a TW0001 analyzer alternative is compared on cost and parity and kept out unless it is better. The original checklist says to compare an alternative only with evidence and to keep the current registration when it is not an improvement. It does not require the alternative to be built. The implementation did not build one, which matches the original checklist.
+
 ## Results
 
 The 055 review's hot-path hypotheses (RR-x-09, RR-stem-04) are now measured on three real TimeWarp
 sources and on synthetic worst cases, and no analyzer behavior or registration changes. Every
-measured cost on real source is under 0.5% of the binding it runs beside, and every proposed hoist
-would save under 1 ms per full analysis of the largest repo:
+measured rule cost on real source is at most 1.2% of the binding it runs beside. Only the ganda
+TW0001 cold-run median reaches that (27.0 ms against 2274 ms); its minimum and every other median
+are under 0.5%. Every proposed hoist would save under 1 ms per full analysis of the largest repo:
 
-- TW0001 cold cost is about 5 µs per tree. An edited or appended tree reruns the rule for that tree
+- TW0001 cold cost is about 5 µs per tree (the ganda cold-run median is 13.7 µs a tree; the
+  incremental table's cold medians on the same input are about 5 µs). An edited or appended tree reruns the rule for that tree
   only, so the claim that "all outputs rerun" is false. Removing or inserting a tree reruns every
   later tree, and that costs no more than a cold run.
 - A TW0007 per-tree hoist could save at most 0.13 ms on ganda and 0.87 ms on architecture.
@@ -91,10 +111,10 @@ measured decision. It also adds a pointer on 055-009, which owns the TW0001 refe
 
 | Path | Real-source cost per full analysis | What a hoist or change could save | Decision |
 |---|---|---|---|
-| TW0001 cold | 2.3 / 9.1 / 8.1 ms (≈5 µs, 5 KB a tree) vs 0.7–2.3 s binding | — | Keep the generator. An edit reruns 1 tree. Removal reruns later trees (≤ cold). |
+| TW0001 cold (median; ganda minimum 9.1 ms) | 2.3 / 27.0 / 8.1 ms (4.7 / 13.7 / 5.3 µs, 5 KB a tree) vs 0.7–2.3 s binding | — | Keep the generator. An edit reruns 1 tree. Removal reruns later trees (≤ cold). |
 | TW0007 | 0.017 / 0.55 / 5.4 ms | ≤ 0.13 / 0.87 ms of decision work | No hoist. |
 | TWA0023 lookup | 0.35 / 1.54 / 0.83 ms | 0.19 / 0.85 / 0.42 ms | No per-method cache. |
-| TWA0004 | 1.8 / 6.3 / 6.8 ms when compliant | µs per file; ≈25% only on Purpose-less files | Keep the node walk. |
+| TWA0004 | 0.81 / 7.5 / 7.0 ms when compliant | µs per file; ≈25% only on Purpose-less files | Keep the node walk. |
 
 (Order of each cell: nuru / ganda / architecture.)
 
@@ -117,6 +137,10 @@ is not built by CI.
 - `./bin/dev build`: succeeded, 0 warnings, 0 errors.
 - `dotnet build spikes/analyzer-hot-paths/analyzer-hot-paths.csproj -c Release`: succeeded, 0
   warnings (the spike is outside the solution).
+- `./bin/dev test`: not run locally. The `ganda task work` gate rules forbid the full suite in the
+  walk (CI runs `./bin/dev test` on the pull request), and `./bin/dev test` takes no file argument
+  in this repo, so the covering files cannot be run alone through it. The pull request's CI check is
+  the recorded run.
 - Test files covering the edited analyzers. Each is not a standalone runfile (no `#if !JARIBU_MULTI`
   guard): it runs in the analyzer-tests console, which CI runs. The source edits are comments only.
   - `tests/timewarp-source-generators-analyzer-tests/global-usings-rule-analyzer-tests.cs`: not standalone; CI runs it.
@@ -149,3 +173,9 @@ Expect:
   `--section twa0023` the nuru "Parameters per method" is about 2.
 - `./bin/dev build` passes, and CI's `./bin/dev test` passes unchanged, since the analyzers changed
   only in comments.
+
+## Parked
+
+2026-12-15 at implement: undeclared write of brief at implement
+
+No failing command output.
