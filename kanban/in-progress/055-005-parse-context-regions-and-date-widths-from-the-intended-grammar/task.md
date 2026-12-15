@@ -45,6 +45,7 @@ Acceptance criteria:
 
 - Created: 137d67b1-4221-459e-8e27-5d84732b91f2 (2026-12-15)
 - Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 482a22a4-68e5-4058-8635-efae40d4fa94, max-turns 500, Done — 2026-12-15T13:57:41Z
+- Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 41f4b9e1-42fc-48e1-9ca6-72c19eb9ca8a, max-turns 500, Done — 2026-12-15T13:59:27Z
 
 ## Notes
 
@@ -84,6 +85,16 @@ Gates:
     (the new per-kind case failed first on `/** */`, which led to the fixer fix).
   - Console total: Passed 132, Failed 0.
 - `./bin/dev deps check`: not applicable, no package reference changed.
+
+Fix pass 1 (host audit `analyzer-suppressions`): the parity test's fixture string in
+`context-region-tests.cs` held `#pragma warning disable CS0168`, which the audit counts as a
+suppression. The fixture now uses `#pragma warning restore CS0168`, which still produces the
+`PragmaWarningDirectiveTrivia` kind the test asserts. No baseline entry added.
+
+- `./bin/dev build`: pass, 0 warnings, 0 errors.
+- `dotnet run --project tests/timewarp-source-generators-analyzer-tests/timewarp-source-generators-analyzer-tests.csproj`
+  (covers `context-region-tests.cs`): exit 0, 132 PASS, 0 FAIL, including
+  `PASS analyzer and code fix agree on comment kinds`.
 
 ### How to validate
 
