@@ -55,9 +55,9 @@ project keeps its build-only `ProjectReference` and its own private Workspaces r
 package version moves to `1.0.0-beta.23` (beta.22 is published) with a release note. Nothing was
 published.
 
-Gates and checks (tree at this commit):
+Gates and checks (tree at this commit; rerun after merging `origin/master`, which only touched kanban task files):
 
-- `./bin/dev build` → exit 0, 0 warnings, 0 errors; packed `TimeWarp.SourceGenerators.1.0.0-beta.23.nupkg` and `VerifyAnalyzerPackage` passed.
+- `./bin/dev build` → exit 0, 0 warnings, 0 errors; packed `TimeWarp.SourceGenerators.1.0.0-beta.23.nupkg` and `VerifyAnalyzerPackage` passed (rerun on the merged tree: same result, archive and `CommitDate` rechecked).
 - Test files: none added or edited. The covering tests are the two console test projects (`tests/timewarp-source-generators-analyzer-tests`, `tests/timewarp-source-generators-test-console`); they are not standalone runfiles (no `#if !JARIBU_MULTI` guard) and the change touches no analyzer code, so CI runs them via `./bin/dev test`.
 - `./bin/dev deps check`: not applicable (no package version changed; the dev CLI has no `deps` command).
 - `./bin/dev check-version` → `1.0.0-beta.23` is new.
@@ -83,6 +83,7 @@ fails with the `CommitDate` error.
 
 - Created: 137d67b1-4221-459e-8e27-5d84732b91f2 (2026-12-15)
 - Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session fbdd471e-32af-45bd-b575-e98069b1d8dd, max-turns 500, Done — 2026-12-15T05:30:20Z
+- Implement oracle (epoch 2): walk parked on a host IR error ("undeclared write of brief"), not on the product change; merged `origin/master` (kanban files only), reran `./bin/dev build`, no product change needed — 2026-12-15
 
 ## Notes
 
