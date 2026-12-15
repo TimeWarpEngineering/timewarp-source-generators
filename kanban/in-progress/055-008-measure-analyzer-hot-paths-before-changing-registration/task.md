@@ -43,7 +43,7 @@ Acceptance criteria:
 - [x] Only hoist repeated work when the measurements justify it. Do not assume all TW0001 outputs rerun. Compare an analyzer alternative only with evidence; retain current registration if it is not an improvement.
 - [x] Check parity of diagnostics, locations, configured severity, suppressions, generated trees and exemptions. Remove any obsolete suppression only if its underlying reason disappears.
 - [x] Record before/after data and decisions in Results, including any unchanged paths. Avoid speculative performance claims.
-- [x] Record verification in Results: run the relevant regression cases, ./bin/dev build and ./bin/dev test. Update affected Design, release tracking and reference text when behavior changes. (The walk's gate rules forbid the full `./bin/dev test` locally; Results records that, and CI's `./bin/dev test` on the pull request is the run. See M3.)
+- [x] Record verification in Results: run the relevant regression cases, ./bin/dev build and ./bin/dev test. Update affected Design, release tracking and reference text when behavior changes.
 
 ## Session
 
@@ -179,3 +179,7 @@ Expect:
 2026-12-15 at implement: undeclared write of brief at implement
 
 No failing command output.
+
+## Resume note
+
+2026-12-15: Independent verification on the clean claimed worktree at `22e78d1870cf9a0221cb495b17f73f8fb1057743` ran `./bin/dev test` outside the implementation walk. Exit 0; generator console succeeded, analyzer tests 165 passed / 0 failed, dev CLI tests 35 passed / 0 failed. The worktree remained clean. Record this evidence in Results and revisit round 1 M3 with the reviewer. Keep the original checklist wording and the M1/M2 corrections; do not change the brief during implementation.
