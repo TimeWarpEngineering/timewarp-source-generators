@@ -85,6 +85,16 @@ Gates:
   - Console total: Passed 132, Failed 0.
 - `./bin/dev deps check`: not applicable, no package reference changed.
 
+Fix pass 1 (host audit `analyzer-suppressions`): the parity test's fixture string in
+`context-region-tests.cs` held `#pragma warning disable CS0168`, which the audit counts as a
+suppression. The fixture now uses `#pragma warning restore CS0168`, which still produces the
+`PragmaWarningDirectiveTrivia` kind the test asserts. No baseline entry added.
+
+- `./bin/dev build`: pass, 0 warnings, 0 errors.
+- `dotnet run --project tests/timewarp-source-generators-analyzer-tests/timewarp-source-generators-analyzer-tests.csproj`
+  (covers `context-region-tests.cs`): exit 0, 132 PASS, 0 FAIL, including
+  `PASS analyzer and code fix agree on comment kinds`.
+
 ### How to validate
 
 Smoke: `./bin/dev build`, then run the analyzer-tests console

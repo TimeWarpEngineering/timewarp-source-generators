@@ -134,7 +134,7 @@ internal static class ContextRegionTests
       """
       #!/usr/bin/env dotnet
       #:package TimeWarp.Nuru@1.0.0
-      #pragma warning disable CS0168
+      #pragma warning restore CS0168
       # region Purpose
       // line
       /* block */
