@@ -56,6 +56,7 @@ Acceptance criteria:
 - Implement-fix-2 oracle (resume): implementer-claude (claude-opus-5-5), 2026-12-15. Recorded the independent `./bin/dev test` run (exit 0) under Gates and moved M3 to fixed. Checklist wording left as written. Markdown-only pass.
 - Implement oracle: implement-fix-2 by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 91126b91-4136-4a62-9d73-b68c67dd5e05, max-turns 500, Done — 2026-12-15T16:13:30Z
 - Review oracle: review-2 by reviewer-grok (grok, vendor xai, model grok-4.7), effort 1, general, 2026-12-15. M1, M2, and M3 confirmed fixed. Disposition clean. Session id was not exposed to this run.
+- Implement oracle: implemented by implementer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7-build), session 01a27a82-14fd-7511-b079-e6d18c4b46db, max-turns 500, Done — 2026-12-15T16:25:29Z
 
 ## Review
 
