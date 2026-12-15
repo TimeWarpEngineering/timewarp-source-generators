@@ -17,6 +17,10 @@
 // artifacts/generated below the owning ProjectDir or RepositoryRoot (the whole path when no root
 // is known), plus TemporaryGeneratedFile_ temps. excluded_files is a ';' list of basenames where
 // "*" is the only wildcard. There is no package-ownership gate (scope matrix in task 055-004).
+// Each non-global using re-reads the options, roots and exclusions. That is deliberate: task 055-008
+// measured that work at a few microseconds per using and under 1 ms per full analysis of real
+// TimeWarp source (spikes/analyzer-hot-paths/findings.md), so a per-tree hoist was not worth a
+// registration change. Re-measure with that spike before hoisting.
 #endregion
 
 namespace TimeWarp.SourceGenerators;

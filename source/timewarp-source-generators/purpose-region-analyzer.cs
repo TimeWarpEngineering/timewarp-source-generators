@@ -13,6 +13,10 @@
 // Placement anywhere in the file counts: position is skill guidance, not analyzer scope.
 // The name is read from the directive's structured trivia (ContextRegion), so "# region Purpose"
 // counts. An empty Purpose region satisfies the rule today; see Open Questions.
+// The walk stops at the first Purpose region, so a compliant file costs microseconds. A file without
+// Purpose makes any traversal visit the whole tree; task 055-008 compared a directive-only walk and
+// found it about a quarter faster there with the same allocation, so the node walk stays
+// (spikes/analyzer-hot-paths/findings.md).
 #endregion
 
 #region Open Questions
