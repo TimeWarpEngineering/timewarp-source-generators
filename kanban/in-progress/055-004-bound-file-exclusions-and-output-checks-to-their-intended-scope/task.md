@@ -48,6 +48,12 @@ Acceptance:
 - Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 7be45b14-2053-4483-b52f-313e6dd78766, max-turns 500, Done — 2026-12-15T13:59:52Z
 - Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 4d929b4d-1503-47bc-a10d-42e4b86c8f14, max-turns 500, Done — 2026-12-15T14:17:43Z
 - Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session c95e677b-f824-4978-9515-6fca61145807, max-turns 500, Done — 2026-12-15T14:22:24Z
+- Review oracle round 1: reviewer-grok (grok), effort 3, roster general, turn cap 200 — 2026-12-15. Open findings M1 (suggestion), M2 (nit). Artifacts: `review/review-framework.md`, `review/round-1/general.md`, `review/round-1/merged.md`.
+- Review oracle: review by reviewer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7-build), session 01a27a15-c16a-7e43-b758-9c59d8abf4c1, max-turns 200, artifacts general.md, merged.md — 2026-12-15T14:34:06Z
+
+## Review
+
+- Round 1: Blocked — open M1, M2
 
 ## Notes
 
