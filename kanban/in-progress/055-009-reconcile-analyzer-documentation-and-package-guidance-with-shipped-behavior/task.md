@@ -13,11 +13,11 @@ Close the review against the resulting code. Documentation describes observed be
 
 ## Checklist
 
-- [ ] Correct the two no-source claims, enabled TWA0053/TWA0054 defaults, workflow badge, missing sample pointer and unsupported TW0001 performance promises. Point users at real examples and distinguish diagnostics from optional code actions.
-- [ ] Check AnalyzerReleases and reference pages against all descriptors, marker output and available fixes. Reconcile the original dogfooding, XML-comment, public type consistency and stale-file notes in Results. Do not seal public types or enable new rules from an unsupported assumption.
-- [ ] Check for stale test-console metadata and the small D7 file hygiene items; limit changes to verified issues. Verify links and documented entry points.
-- [ ] Verify the repository version gate and release notes for the combined changes. Avoid a redundant version bump; never tag, publish or cut a release as part of the review.
-- [ ] Record verification in Results: check all changed references and run the repository checks appropriate to any non-documentation changes. Update affected Design, release tracking and reference text when behavior changes.
+- [x] Correct the two no-source claims, enabled TWA0053/TWA0054 defaults, workflow badge, missing sample pointer and unsupported TW0001 performance promises. Point users at real examples and distinguish diagnostics from optional code actions.
+- [x] Check AnalyzerReleases and reference pages against all descriptors, marker output and available fixes. Reconcile the original dogfooding, XML-comment, public type consistency and stale-file notes in Results. Do not seal public types or enable new rules from an unsupported assumption.
+- [x] Check for stale test-console metadata and the small D7 file hygiene items; limit changes to verified issues. Verify links and documented entry points.
+- [x] Verify the repository version gate and release notes for the combined changes. Avoid a redundant version bump; never tag, publish or cut a release as part of the review.
+- [x] Record verification in Results: check all changed references and run the repository checks appropriate to any non-documentation changes. Update affected Design, release tracking and reference text when behavior changes.
 
 ## Session
 
