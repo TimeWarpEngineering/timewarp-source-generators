@@ -86,3 +86,9 @@ Smoke:
 1. `./bin/dev build`, then run `dotnet tests/timewarp-source-generators-analyzer-tests/bin/Release/net11.0/timewarp-source-generators-analyzer-tests.dll`.
 2. Expect `Passed: 123  Failed: 0`. Expect the rows above to show PASS, including the three fidelity cases and the shadow-namespace marker case.
 3. Every code-fix row checks five things: the source compiles before the fix; the output matches exactly (so the text outside the edit is unchanged); the output compiles; reanalysis shows no TWA0055; each fixed override has exactly one direct base call of the overridden method. Fidelity rows run as written and again with tabs, four spaces, CRLF, and tabs with CRLF.
+
+## Parked
+
+2026-12-15 at ci: No CI checks ran on PR #68 into master (waited 10m; saw no workflow run for head 1ad1b53); a workflow on master triggers pull_request, but no check registered; the usual cause is a paths filter on that pull_request trigger, which is off the CI standard (one workflow.yml, no paths on pull_request, so every pull request reports CI). Fix: run ganda repo audit in that repo (check workflow-file) and land its fix. Refusing merge. Exception only: --allow-no-ci merges unverified.
+
+No failing command output.
