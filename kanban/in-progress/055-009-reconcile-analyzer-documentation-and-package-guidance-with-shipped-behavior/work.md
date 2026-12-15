@@ -80,3 +80,7 @@ Scratch evidence (not kept in the repo): `/tmp/tw0001-pragma-8V2J`, a `net11.0` 
 ## Refactor proposal
 
 TW0001 and TW0007 `excluded_files` cannot list more than one entry from an `.editorconfig` file: the compiler cuts the value at the first `;`, and 055-004 made a comma a literal part of a name. A follow-up task should accept `,` as the separator, as `exclude_paths`, `allowed_prefixes` and `exempt_methods` already do, and add a test that parses a real `.editorconfig` with `AnalyzerConfig.Parse`. The current tests feed option dictionaries straight to the analyzer and skip the parser, which is why this went unnoticed. That changes analyzer behavior, so it is out of scope here. The repo's root `.editorconfig` TW0001 `excluded_files` line has the same truncation. No project here loads TW0001 under that file (the smoke console has its own `root = true`), so it has no effect and is left as is.
+
+## Session
+
+- Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 9b2de219-6632-4388-8c1d-daa446207476, max-turns 500, Done — 2026-12-15T21:28:27Z
