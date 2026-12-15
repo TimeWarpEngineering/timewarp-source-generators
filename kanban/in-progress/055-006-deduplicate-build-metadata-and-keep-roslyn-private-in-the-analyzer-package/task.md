@@ -82,6 +82,10 @@ archive lists both DLLs under `analyzers/dotnet/cs`, the props under `build/` an
 populated `CommitDate` line. Optional: `dotnet build source/timewarp-source-generators-code-fixes -c Release -p:CustomAfterMicrosoftCommonTargets=<file adding a second CommitDate AssemblyAttribute>`
 fails with the `CommitDate` error.
 
+### Review
+
+Round 1, effort 1, roster general. Counts: bug 1 open, suggestion 0, nit 0. Disposition is not written; M1 is open (`review/round-1/merged.md`). Paths: `review/review-framework.md`, `review/round-1/merged.md`.
+
 ## Session
 
 - Created: 137d67b1-4221-459e-8e27-5d84732b91f2 (2026-12-15)
@@ -90,11 +94,21 @@ fails with the `CommitDate` error.
 - Fix pass 1: split `RepositoryRoot` into the audit-readable declaration plus normalization — 2026-12-15
 - Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 539a6833-d74e-4984-990d-657b152e01c4, max-turns 500, Done — 2026-12-15T10:05:50Z
 - Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 3a273b14-3335-4115-8d35-8ff468af03e4, max-turns 500, Done — 2026-12-15T10:08:14Z
+- Review oracle: general, effort 1, grok, 2026-12-15 (headless session, no vendor session id). Round 1 M1 open.
+- Review oracle: review by reviewer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7-build), session 01a2792d-b6a3-7bf2-b59f-9c7699929b59, max-turns 80, artifacts general.md, merged.md — 2026-12-15T10:23:27Z
+
+## Review
+
+- Round 1: Blocked — open M1
 
 ## Notes
 
 - Parent: 055, [review recommendations](https://github.com/TimeWarpEngineering/timewarp-source-generators/blob/6fa53d77ec20b8db5873b42c838b9d396ba5a557/kanban/to-do/055-code-review-findings-from-the-fable-5-2-full-repo-review/repo-review/recommendations.md) T11, T15, T16. Original checklist: A8, D7 (build assets).
 - [Finding index](https://github.com/TimeWarpEngineering/timewarp-source-generators/blob/6fa53d77ec20b8db5873b42c838b9d396ba5a557/kanban/to-do/055-code-review-findings-from-the-fable-5-2-full-repo-review/repo-review/findings.md): RR-pipeline-01, RR-x-08, RR-x-11. Use the [final dispositions](https://github.com/TimeWarpEngineering/timewarp-source-generators/blob/6fa53d77ec20b8db5873b42c838b9d396ba5a557/kanban/to-do/055-code-review-findings-from-the-fable-5-2-full-repo-review/repo-review/disposition.md) for narrowed claims and test expectations.
+
+## Learnings
+
+Misread in `## Goal (implementer restatement)` acceptance criterion 2: it says the standalone import of `msbuild/repository.props` evaluates to the same paths as before. Checklist item 2 and parent recommendation T16 require normalizing that root, so the standalone `RepositoryRoot` changes from `.../msbuild/../` to the normalized repository root. Root-project and dev CLI paths stay the same. The implementation followed the original task. Results record the standalone change. Not a product defect.
 
 ## Parked
 
