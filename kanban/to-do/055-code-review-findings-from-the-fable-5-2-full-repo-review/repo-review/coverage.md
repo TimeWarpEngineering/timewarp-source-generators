@@ -13,5 +13,7 @@ A = `source/timewarp-source-generators/`, F = `source/timewarp-source-generators
 | Roslyn companion bytes, base-specific docs | base | skipped | No regenerated output; boundary reviewer omitted docs |
 | A/type-stem*, T/type-stem*, type-stem analyzer reference | stem | examined | Implementation, four fixture/test files and reference |
 | T/program.cs | stem | sampled | Dispatch only here; also covered in harness |
+| A/file-*, A/global-usings-rule*, A/source-file-ownership.cs, T/file-*, T/global-usings-rule*, C/ | files | examined | Full file policy, helper, fixtures and smoke inputs |
+| Global-usings analyzer reference | files | skipped | Reviewer stopped at source and fixtures |
 
 Static inspection only. Earlier recorded experiments and current code inspection are distinct from a new execution.
