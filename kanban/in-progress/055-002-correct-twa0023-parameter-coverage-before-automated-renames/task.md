@@ -81,6 +81,10 @@ pre-change analyzer:
 Known limit: a partial constructor whose implementation is generated code is not checked, because
 generated code is not analyzed and the defining part is never visited.
 
+The skip set (primitives, value-like types, OneOf and untyped boxes) moved out of
+`type-stem-identifier-analyzer.cs` into `type-stem-skip-set.cs` (`TypeStemSkipSet`) with its Design
+text, so the analyzer file stays under the 500-line source cap (525 → 367 lines; the new file is 173).
+
 ### How to validate
 
 Smoke: `./bin/dev build`, then run the analyzer test project (`./bin/dev test` in CI) and look at the
@@ -107,4 +111,10 @@ Gates run on the committed tree:
   - `tests/timewarp-source-generators-analyzer-tests/program.cs` (registration): 133 cases run.
 - The full `./bin/dev test` was not run here; CI runs it on the pull request.
 - `./bin/dev deps check`: not needed, no package reference changed.
+
+Fix pass 1 (verify: `source-file-line-cap`, analyzer file 525 lines), on the tree with the split:
+
+- `./bin/dev build`: succeeded, 0 warnings, 0 errors.
+- `dotnet tests/timewarp-source-generators-analyzer-tests/bin/Release/net11.0/timewarp-source-generators-analyzer-tests.dll`:
+  Passed 133, Failed 0 (all TWA0023 cases in `type-stem-identifier-*-analyzer-tests.cs`; no test file edited).
 
