@@ -47,6 +47,7 @@ Acceptance:
 - Review oracle: review by reviewer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7-build), session 01a27a03-a189-7843-b9d4-a76e08e35275, max-turns 200, artifacts general.md, merged.md — 2026-12-15T14:16:29Z
 - Implement oracle: implement-fix-2 by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 001748c6-65f9-4847-b9c3-8543f14cfb8f, max-turns 500, Done — 2026-12-15T14:20:01Z
 - Review oracle round 2: general (grok), effort 2, turn cap 120, 2026-12-15. No new findings. M1 and M2 carried as fixed. Disposition clean in `review/disposition.md`. No vendor session id was exposed.
+- Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 04647468-9ed7-42ee-bdfc-73f0537456f6, max-turns 500, Done — 2026-12-15T15:03:37Z
 
 ## Review
 
@@ -143,6 +144,18 @@ Fix pass 2 (review round 1 M1, M2), on the committed tree:
     the cross-file and single-vs-split cases now expecting the constructor flag in `Definition.cs`.
 - `./bin/dev deps check`: not needed, no package reference changed.
 
+Merge with master (resume after PR #69 conflicts), on the merged tree:
+
+- `git merge origin/master`: two conflicts. `AnalyzerReleases.Unshipped.md` keeps master's TWA0004 line
+  (`# region Purpose` counts) and this task's TWA0023 line; every sibling entry (TWA0053, TWA0054, TWA0055)
+  is kept. This task file kept its resume note. `program.cs` merged cleanly with both new TWA0023
+  registrations (`TypeStemIdentifierParameterAnalyzerTests`, `TypeStemIdentifierDeclarationAnalyzerTests`)
+  and master's `ContextRegionTests`.
+- `./bin/dev build`: succeeded, 0 warnings, 0 errors.
+- `dotnet tests/timewarp-source-generators-analyzer-tests/bin/Release/net11.0/timewarp-source-generators-analyzer-tests.dll`:
+  Passed 152, Failed 0 (this task's 135 plus master's new cases). No test file edited by the merge.
+- `./bin/dev deps check`: not needed, no package reference changed.
+
 ### Review
 
 Rounds: 2. Roster: general. Round 1 effort 3, turn cap 200. Round 2 effort 2, turn cap 120, scoped to the fix since round 1 (`ddb3b25`).
@@ -160,3 +173,7 @@ The Goal restatement matches the original checklist and parent finding A4 (skip 
 2026-12-15 at ci: No CI checks ran on PR #69 into master (waited 10m; saw no workflow run for head 57aa738); a workflow on master triggers pull_request, but no check registered; the usual cause is a paths filter on that pull_request trigger, which is off the CI standard (one workflow.yml, no paths on pull_request, so every pull request reports CI). Fix: run ganda repo audit in that repo (check workflow-file) and land its fix. Refusing merge. Exception only: --allow-no-ci merges unverified.
 
 No failing command output.
+
+## Resume note
+
+2026-12-15: GitHub reports [PR #69](https://github.com/TimeWarpEngineering/timewarp-source-generators/pull/69) conflicts with master after sibling merges. Fetch and merge origin/master into this task branch, preserving all sibling and task entries in `source/timewarp-source-generators/AnalyzerReleases.Unshipped.md`, all test registrations, and other intended changes. Check the integrated build and analyzer tests and record the results. Keep the normal review and CI gates; the workflow trigger needs no change.
