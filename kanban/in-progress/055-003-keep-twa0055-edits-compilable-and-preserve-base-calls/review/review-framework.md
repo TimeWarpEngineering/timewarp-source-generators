@@ -31,3 +31,9 @@ Re-review the fix delta since round 1, not the whole task diff. Product delta is
 - A missing or thin recorded result is a finding, not a reason to run the gates
 - Prior rounds are immutable; new work goes in `round-(N+1)/`
 - No screenshots were listed under `evidence/`
+
+## Round 3 scope
+
+Re-review the delta since round 2, not the whole task diff. That delta is merge `e84cf42` (`origin/master` `8620f47` into `34a43d5`). The task-owned product resolution is `AnalyzerReleases.Unshipped.md` and `tests/timewarp-source-generators-analyzer-tests/program.cs`. Master's comment-region, context-region, and comment-dating files match master. Prior `review/round-1/` and `review/round-2/` stay frozen. Rubric: `tw-review-standards` Evidence policy and Review rubric.
+
+**Reviewer:** general, effort 1. Session `01a27a28-8593-7553-8f05-e06bba5f262b` (grok), 2026-12-15. Max-turns uncapped.
