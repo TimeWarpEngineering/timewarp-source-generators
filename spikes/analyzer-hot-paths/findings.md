@@ -60,11 +60,19 @@ that file.
 
 ### TW0001: keep the incremental generator
 
-| Input | Cold cost of the rule (TW0001 − no-op) | Per tree | Share of binding |
+Each cell is the cold-run median of TW0001 minus the no-op median, from the "TW0001 cold run" table.
+
+| Input | Cold cost of the rule (TW0001 − no-op), median | Per tree | Share of binding |
 |---|---:|---:|---:|
 | nuru | 2.3 ms, 2.4 MB | 4.7 µs, 5.1 KB | 0.3% |
-| ganda | 9.1–9.7 ms (min/incremental-table cold), 9.8 MB | ≈ 5 µs, 5.0 KB | 0.4% |
+| ganda | 27.0 ms (minimum 9.1 ms), 9.8 MB | 13.7 µs (minimum 4.6 µs), 5.0 KB | 1.2% (minimum 0.4%) |
 | architecture | 8.1 ms, 8.6 MB | 5.3 µs, 5.6 KB | 0.4% |
+
+The ganda cold-run median (27.460 ms) is almost three times its minimum (9.624 ms). The cold
+medians that the incremental table measures on the same ganda input are 10.1–10.3 ms, about
+5 µs a tree and 0.45% of binding. The harness does not record why the cold-run median is higher.
+The per-tree rate this file quotes, about 5 µs, comes from those incremental-table cold medians
+and from nuru and architecture. Even the 27 ms median is 1.2% of ganda's binding.
 
 `AnalyzeFileNaming` calls after a change, from `GetOptions` counts and output-step reasons:
 
@@ -84,7 +92,8 @@ shifts the later positions. Every later tree then reruns, and that costs no more
 three reasons:
 
 - An edit reruns only one tree, so there is no rerun cost for an analyzer to remove.
-- The cold cost is about 5 µs a tree, under 0.5% of binding.
+- The cold cost is about 5 µs a tree, under 0.5% of binding, except the ganda cold-run median
+  (27.0 ms, 1.2% of binding).
 - A switch would put the generated-code exemptions and severity handling at risk. The review asked
   for parity of exactly those.
 
@@ -105,8 +114,7 @@ reporting, so it is the work a per-tree hoist could amortize. The rest is creati
 diagnostic, which a hoist cannot remove.
 
 - Global usings return at the first checks, with no allocation. Shebang runfiles return at the
-  first check too. In architecture `source/`, a line grep finds 976 plain-looking usings. 599 of them
-  are in shebang runfiles, and TW0007 reports 104.
+  first check too. In architecture `source/`, the action runs 1577 times and TW0007 reports 104.
 - A non-global using costs about 4–5 µs and 2.5 KB of decision work, then 2–3 µs more when it
   reports. Configured exclusions add about 1 µs and 0.6 KB a using.
 - The most a hoist could save on real source is the decision-work column: 0.13 ms on ganda and
@@ -149,9 +157,11 @@ registration change.
 
 | Input | As written (rule time) | Purpose removed (rule time) |
 |---|---:|---:|
-| nuru | 1.8 ms (3.9 µs/tree) | 141 ms (295 µs/tree) |
-| ganda | 6.3 ms (3.2 µs/tree) | 545 ms (278 µs/tree) |
-| architecture | 6.8 ms (4.5 µs/tree, 36 files report) | 274 ms (183 µs/tree) |
+| nuru | 0.81 ms (1.7 µs/tree) | 136.7 ms (285 µs/tree) |
+| ganda | 7.5 ms (3.8 µs/tree) | 548.0 ms (279 µs/tree) |
+| architecture | 7.0 ms (4.7 µs/tree, 36 files report) | 273.4 ms (183 µs/tree) |
+
+These are the `ms/run` and `ns/call` columns of the "TWA0004 tree action" table in the raw log.
 
 Traversal alone, on already parsed trees (per tree):
 
