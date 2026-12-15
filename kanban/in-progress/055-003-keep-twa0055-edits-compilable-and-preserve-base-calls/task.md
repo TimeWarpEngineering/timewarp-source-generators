@@ -24,6 +24,7 @@ An offered action must preserve user code, compile, and never call the same base
 - Review oracle: review by reviewer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7-build), session 01a27a04-0271-7410-a067-fd3a8986b958, max-turns 200, artifacts general.md, merged.md — 2026-12-15T14:19:00Z
 - Implement oracle: implement-fix-2 by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session e0ba1da7-329a-437f-8393-7caa35972c31, max-turns 500, Done — 2026-12-15T14:19:53Z
 - Review oracle: review-2 by reviewer-grok (grok, vendor xai, model grok-4.7), session 01a27a13-87a1-7042-97c5-1788e2a59159, general, effort 1, max-turns 80, artifacts `review/round-2/general.md`, `review/round-2/merged.md`, `review/disposition.md` — 2026-12-15
+- Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session d8ced97e-345d-4315-bfaf-b29fd9de6080, max-turns 500, Done — 2026-12-15T14:42:48Z
 
 ## Learnings
 
@@ -63,6 +64,8 @@ Two existing code-fix rows were removed because their fixtures were not valid C#
 
 Fix pass 1 (review round 1 M1): the developer reference page `documentation/developer/reference/analyzers/override-calls-base-analyzer.md` now matches the analyzer and the fix. The Reported section says a discarded framework `ConfigureAwait` chain on `Task` or `ValueTask` does not count. The Opt out section says the match is the exact simple name `OmitsBaseCallAttribute` and the reason must be nonblank. The Code fix section says `ref readonly` is forwarded as `in`, a discarded `ConfigureAwait` chain is awaited in place, comments, indentation, and line endings are kept, and no action is offered when the edit would add a compiler error.
 
+Merge with master (resume after PR #68 conflicted once 055-005 landed): `origin/master` is merged into this branch. In `AnalyzerReleases.Unshipped.md` the TWA0053 and TWA0054 rows come from master (directive region names, 4/2/2 date widths) and the TWA0055 row comes from this task. `program.cs` keeps master's `ContextRegionTests` and `CommentDatingTests` registrations next to this task's `OverrideCallsBaseCodeFixFidelityTests`. No code conflict needed a hand edit.
+
 Review disposition: clean, after 2 rounds. Roster: general. Effort 3 in round 1 (1761 lines) and effort 1 in round 2 (98-line fix delta). Counts: suggestion 1 fixed, 0 open, 0 wontfix; bug 0; nit 0. M1 is fixed. No escalation. Paths: `review/review-framework.md`, `review/round-1/merged.md`, `review/round-2/merged.md`, `review/disposition.md`.
 
 ### How to validate
@@ -80,11 +83,12 @@ Gates (run on the final tree):
   - `tests/timewarp-source-generators-analyzer-tests/omits-base-call-attribute-generator-tests.cs`: PASS "marker generator exempts without a stub" (friend-assembly CS0436 pair kept) and "marker compiles beside shadow System and Microsoft namespaces".
 - `./bin/dev deps check`: not run. No package reference changed.
 - Fix pass 1 changed one Markdown file and no code or test file. The build and test results above still describe the compiled tree, so no gate was rerun.
+- After the master merge (integrated tree): `./bin/dev build` succeeded, 0 warnings, 0 errors. The analyzer console `dotnet tests/timewarp-source-generators-analyzer-tests/bin/Release/net11.0/timewarp-source-generators-analyzer-tests.dll`: Passed 136, Failed 0 (123 from this task plus master's context-region and comment-dating rows). All the TWA0055 rows listed above PASS again.
 
 Smoke:
 
 1. `./bin/dev build`, then run `dotnet tests/timewarp-source-generators-analyzer-tests/bin/Release/net11.0/timewarp-source-generators-analyzer-tests.dll`.
-2. Expect `Passed: 123  Failed: 0`. Expect the rows above to show PASS, including the three fidelity cases and the shadow-namespace marker case.
+2. Expect `Passed: 136  Failed: 0`. Expect the rows above to show PASS, including the three fidelity cases and the shadow-namespace marker case.
 3. Every code-fix row checks five things: the source compiles before the fix; the output matches exactly (so the text outside the edit is unchanged); the output compiles; reanalysis shows no TWA0055; each fixed override has exactly one direct base call of the overridden method. Fidelity rows run as written and again with tabs, four spaces, CRLF, and tabs with CRLF.
 
 ## Parked
@@ -92,3 +96,7 @@ Smoke:
 2026-12-15 at ci: No CI checks ran on PR #68 into master (waited 10m; saw no workflow run for head 1ad1b53); a workflow on master triggers pull_request, but no check registered; the usual cause is a paths filter on that pull_request trigger, which is off the CI standard (one workflow.yml, no paths on pull_request, so every pull request reports CI). Fix: run ganda repo audit in that repo (check workflow-file) and land its fix. Refusing merge. Exception only: --allow-no-ci merges unverified.
 
 No failing command output.
+
+## Resume note
+
+2026-12-15: GitHub reports [PR #68](https://github.com/TimeWarpEngineering/timewarp-source-generators/pull/68) conflicts with master after 055-005 merged. Fetch and merge origin/master into this task branch, preserving both sides' entries in `source/timewarp-source-generators/AnalyzerReleases.Unshipped.md` and all test registrations. Check the integrated build and analyzer tests and record the results. Keep the normal review and CI gates; the workflow trigger needs no change.
