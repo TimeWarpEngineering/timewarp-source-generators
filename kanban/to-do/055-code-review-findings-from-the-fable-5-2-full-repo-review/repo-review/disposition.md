@@ -41,4 +41,14 @@ Independent decision writer: gpt-5.4-mini-high / 031cfd95-50e2-4fa9-90b6-b21473c
 | RR-x-13 | Accept | gpt-5.4-mini-high / 031cfd95-50e2-4fa9-90b6-b21473c5ac5e | A/file-name-rule-analyzer.cs:111–113; A/global-usings-rule-analyzer.cs:113–115. Ancestor bin/obj paths disable both checks before filename evaluation; separate these from actual project outputs. [R2 Uphold](challenge/round-2/sol-9714684d-3cab-4bd9-87d5-5a58f653bc2b.md#rr-x-13). |
 | RR-x-14 | Escalate | gpt-5.4-mini-high / 031cfd95-50e2-4fa9-90b6-b21473c5ac5e | A/comment-dating.cs:8,58–79,191–196,233–260. Reason: fact — no independent challenge; raised at the round cap. Is the entire malformed token accepted as a date or only an ID prefix? Resolve by tracing TryParen, TryDate and TakeDigits without a third round. unavailable — raised at cap. |
 
+## RR-x-14 — fact route outcome
+
+2026-12-15, gpt-6.3-astra / 137d67b1-4221-459e-8e27-5d84732b91f2. **Final verdict: Accept** for parenthesized overlong dates only. No third challenge round. Independent read-only source trace after escalation, not an execution:
+
+- A/comment-dating.cs:8 specifies YYYY-MM-DD. In `(20260-122-031)` the opening parenthesis is offset 0 and the closing one is 14. Collect:31–38 calls TryParen, which tries TryDate first at offset 1 (:66).
+- TakeDigits:251–260 consumes a maximal run, checking only a lower bound. TryDate:193–198 gets 5 for the year and 4 each for month and day including separators (:233–248). Offset 1 + 5 + 4 + 4 = 14 is a boundary (:263–264). TryParen:68–77 therefore consumes all 15 characters; A/comment-region-analyzer.cs:119–129 reports that span.
+- Countercheck: TryId:206–230 could consume only one child segment. It cannot consume both dashes and reach the closing parenthesis, and it is short-circuited here. Restrict date widths only; do not change task-number lengths, require calendar validation or change the intentionally matched sizes in RR-comments-01.
+
+Route closed. This is a fact resolution, not a new round or a claim that the original miss received a round verdict.
+
 Status: complete
