@@ -113,9 +113,3 @@ Round 1, effort 2, roster general. Counts: bug 0, suggestion 0, nit 0 (all open/
 - `kanban/in-progress/055-001-make-analyzer-failures-visible-and-test-real-file-inputs/review/round-1/general.md`
 - `kanban/in-progress/055-001-make-analyzer-failures-visible-and-test-real-file-inputs/review/round-1/merged.md`
 - `kanban/in-progress/055-001-make-analyzer-failures-visible-and-test-real-file-inputs/review/disposition.md`
-
-## Parked
-
-2026-12-15 at ci: No CI checks ran on PR #64 into master (waited 10m; saw no workflow run for head 9319f40); a workflow on master triggers pull_request, but no check registered; the usual cause is a paths filter on that pull_request trigger, which is off the CI standard (one workflow.yml, no paths on pull_request, so every pull request reports CI). Fix: run ganda repo audit in that repo (check workflow-file) and land its fix. Refusing merge. Exception only: --allow-no-ci merges unverified.
-
-No failing command output.
