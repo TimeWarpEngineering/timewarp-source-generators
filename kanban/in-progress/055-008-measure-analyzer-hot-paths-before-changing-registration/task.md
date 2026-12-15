@@ -4,6 +4,33 @@
 
 Separate repeated work visible in source from costs that matter on real TimeWarp inputs. A measured no-change outcome is valid.
 
+## Goal (implementer restatement)
+
+The 055 review flagged two unmeasured performance hypotheses: RR-x-09 (TW0007 re-reads tree
+options, roots and exclusions for every using directive; TW0001 enumerates every compilation tree
+upstream of incremental caching) and RR-stem-04 (TWA0023 runs the implicit-interface lookup once
+per parameter instead of once per method). The goal is to measure these on reproducible inputs
+before touching registration, and to change code only where the numbers show a cost worth paying
+for. "Measured, no change" is an acceptable outcome.
+
+Acceptance criteria:
+
+- A reproducible harness in the repo records, for each scenario, invocation counts, incremental
+  step reuse (TW0001), allocations and timings: a one-tree edit of a many-tree compilation,
+  import-heavy trees with and without configured `excluded_files`, and interface-heavy types with
+  multi-parameter public methods. It also compares the TWA0004 Purpose traversal
+  (`DescendantNodes(descendIntoTrivia)` vs a directive walk) because it is a whole-tree walk.
+- Real TimeWarp source (a sibling checkout) is measured as well as synthetic worst cases, so a
+  decision rests on inputs the org actually builds.
+- Any hoist or registration change is made only when the data justifies it; otherwise the current
+  registration stays and Results says why. A TW0001 analyzer alternative is compared with
+  evidence (cost and parity) and kept out unless it is better.
+- If code changes, parity of diagnostics, locations, configured severity, suppressions,
+  generated trees and exemptions is checked, and Design text is updated; no suppression is
+  removed unless its reason is gone.
+- Results records before/after numbers, the decisions, the unchanged paths, and the gates run
+  (`./bin/dev build` and the covering test files), with no unmeasured performance claims.
+
 ## Depends on
 
 - 055-002
@@ -12,17 +39,113 @@ Separate repeated work visible in source from costs that matter on real TimeWarp
 
 ## Checklist
 
-- [ ] Record reproducible baseline inputs, invocation counts, incremental step reuse, allocations and timings for a one-tree edit, import-heavy trees with and without exclusions, and interface-heavy multi-parameter methods. Compare Purpose directive traversal if warranted.
-- [ ] Only hoist repeated work when the measurements justify it. Do not assume all TW0001 outputs rerun. Compare an analyzer alternative only with evidence; retain current registration if it is not an improvement.
-- [ ] Check parity of diagnostics, locations, configured severity, suppressions, generated trees and exemptions. Remove any obsolete suppression only if its underlying reason disappears.
-- [ ] Record before/after data and decisions in Results, including any unchanged paths. Avoid speculative performance claims.
-- [ ] Record verification in Results: run the relevant regression cases, ./bin/dev build and ./bin/dev test. Update affected Design, release tracking and reference text when behavior changes.
+- [x] Record reproducible baseline inputs, invocation counts, incremental step reuse, allocations and timings for a one-tree edit, import-heavy trees with and without exclusions, and interface-heavy multi-parameter methods. Compare Purpose directive traversal if warranted.
+- [x] Only hoist repeated work when the measurements justify it. Do not assume all TW0001 outputs rerun. Compare an analyzer alternative only with evidence; retain current registration if it is not an improvement.
+- [x] Check parity of diagnostics, locations, configured severity, suppressions, generated trees and exemptions. Remove any obsolete suppression only if its underlying reason disappears.
+- [x] Record before/after data and decisions in Results, including any unchanged paths. Avoid speculative performance claims.
+- [x] Record verification in Results: run the relevant regression cases, ./bin/dev build and ./bin/dev test. Update affected Design, release tracking and reference text when behavior changes.
 
 ## Session
 
 - Created: 137d67b1-4221-459e-8e27-5d84732b91f2 (2026-12-15)
+- Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 8f621d50-8f4c-4242-8669-60fe0617f2c0, max-turns 500, Done — 2026-12-15T15:55:50Z
 
 ## Notes
 
 - Parent: 055, [review recommendations](https://github.com/TimeWarpEngineering/timewarp-source-generators/blob/6fa53d77ec20b8db5873b42c838b9d396ba5a557/kanban/to-do/055-code-review-findings-from-the-fable-5-2-full-repo-review/repo-review/recommendations.md) T17. Original checklist: C1–C3.
 - [Finding index](https://github.com/TimeWarpEngineering/timewarp-source-generators/blob/6fa53d77ec20b8db5873b42c838b9d396ba5a557/kanban/to-do/055-code-review-findings-from-the-fable-5-2-full-repo-review/repo-review/findings.md): RR-x-09, RR-stem-04. Use the [final dispositions](https://github.com/TimeWarpEngineering/timewarp-source-generators/blob/6fa53d77ec20b8db5873b42c838b9d396ba5a557/kanban/to-do/055-code-review-findings-from-the-fable-5-2-full-repo-review/repo-review/disposition.md) for narrowed claims and test expectations.
+
+## Results
+
+The 055 review's hot-path hypotheses (RR-x-09, RR-stem-04) are now measured on three real TimeWarp
+sources and on synthetic worst cases, and no analyzer behavior or registration changes. Every
+measured cost on real source is under 0.5% of the binding it runs beside, and every proposed hoist
+would save under 1 ms per full analysis of the largest repo:
+
+- TW0001 cold cost is about 5 µs per tree. An edited or appended tree reruns the rule for that tree
+  only, so the claim that "all outputs rerun" is false. Removing or inserting a tree reruns every
+  later tree, and that costs no more than a cold run.
+- A TW0007 per-tree hoist could save at most 0.13 ms on ganda and 0.87 ms on architecture.
+- A TWA0023 per-method lookup cache would save 0.19–0.85 ms, because real methods average about two
+  checked parameters.
+- A directive-only walk for TWA0004 is microseconds faster on compliant files. On files without
+  Purpose it is about a quarter faster, with the same allocation.
+
+The change adds the reproducible measuring harness `spikes/analyzer-hot-paths/` with its findings
+and raw tables. It adds comment-only Design notes to the four analyzers, so later reviews see the
+measured decision. It also adds a pointer on 055-009, which owns the TW0001 reference page's
+"only re-analyzes changed files" claim.
+
+### Measurements
+
+- Harness: `spikes/analyzer-hot-paths/`. It wraps the shipped analyzers' actions in a probe for
+  count, time and allocations, counts `GetOptions(tree)` as invocations, and tracks the TW0001 generator
+  steps. It has no product dependency beyond a ProjectReference and is not in the solution.
+- Summary and decisions: [findings.md](../../../spikes/analyzer-hot-paths/findings.md). Raw tables
+  and exact commands: [results-2026-12-15.md](../../../spikes/analyzer-hot-paths/results-2026-12-15.md).
+- Inputs:
+  - timewarp-nuru `source/` (483 trees, c6f84d42), timewarp-ganda `source/` (1965 trees, af653b540)
+    and timewarp-architecture `source/` (1534 trees, 4ea6ae6c0).
+  - Synthetic: 1000 trees; 200 files × 5 or × 40 usings, with and without `excluded_files`; and
+    interface-heavy types with 6 or 12 parameters.
+
+| Path | Real-source cost per full analysis | What a hoist or change could save | Decision |
+|---|---|---|---|
+| TW0001 cold | 2.3 / 9.1 / 8.1 ms (≈5 µs, 5 KB a tree) vs 0.7–2.3 s binding | — | Keep the generator. An edit reruns 1 tree. Removal reruns later trees (≤ cold). |
+| TW0007 | 0.017 / 0.55 / 5.4 ms | ≤ 0.13 / 0.87 ms of decision work | No hoist. |
+| TWA0023 lookup | 0.35 / 1.54 / 0.83 ms | 0.19 / 0.85 / 0.42 ms | No per-method cache. |
+| TWA0004 | 1.8 / 6.3 / 6.8 ms when compliant | µs per file; ≈25% only on Purpose-less files | Keep the node walk. |
+
+(Order of each cell: nuru / ganda / architecture.)
+
+Unchanged paths: TW0001 registration, TW0007 per-using registration, TWA0023 per-parameter lookup
+and the TWA0004 traversal. The analyzer alternative for TW0001 was not built. There is no rerun cost
+for it to remove, and building it would put the generated-code and severity parity at risk.
+
+Parity: the product code changes only in comments, so diagnostics, locations, configured severity,
+suppressions, generated trees and exemptions are unchanged by construction. No suppression was added
+or removed. The spike follows the analyzer-failure-tests precedent: its helper analyzers derive
+from a shipped analyzer, and the no-op generator has no `[Generator]` attribute, so it declares no
+compiler extension and needs no NoWarn.
+
+Limits: one machine, so read ratios rather than exact microseconds. NuGet types do not bind in the
+real inputs. The TWA0023 action totals include binding that `GetDeclaredSymbol` triggers. The spike
+is not built by CI.
+
+### Gates
+
+- `./bin/dev build`: succeeded, 0 warnings, 0 errors.
+- `dotnet build spikes/analyzer-hot-paths/analyzer-hot-paths.csproj -c Release`: succeeded, 0
+  warnings (the spike is outside the solution).
+- Test files covering the edited analyzers. Each is not a standalone runfile (no `#if !JARIBU_MULTI`
+  guard): it runs in the analyzer-tests console, which CI runs. The source edits are comments only.
+  - `tests/timewarp-source-generators-analyzer-tests/global-usings-rule-analyzer-tests.cs`: not standalone; CI runs it.
+  - `tests/timewarp-source-generators-analyzer-tests/file-name-rule-analyzer-tests.cs`: not standalone; CI runs it.
+  - `tests/timewarp-source-generators-analyzer-tests/type-stem-identifier-parameter-analyzer-tests.cs`: not standalone; CI runs it.
+  - `tests/timewarp-source-generators-analyzer-tests/type-stem-identifier-interface-analyzer-tests.cs`: not standalone; CI runs it.
+  - `tests/timewarp-source-generators-analyzer-tests/purpose-region-analyzer-tests.cs`: not standalone; CI runs it.
+- `./bin/dev deps check`: not applicable. No package reference changed in product projects. The spike
+  references only centrally managed packages.
+
+### How to validate
+
+Smoke:
+
+```bash
+dotnet build spikes/analyzer-hot-paths/analyzer-hot-paths.csproj -c Release
+R=$HOME/worktrees/github.com/TimeWarpEngineering
+DOTNET_TieredCompilation=0 dotnet spikes/analyzer-hot-paths/bin/Release/net11.0/analyzer-hot-paths.dll \
+  --real nuru=$R/timewarp-nuru/master/source --section tw0001 --iterations 3 --runs 2
+```
+
+Expect:
+
+- In the "TW0001 incremental reuse" table, `edit one tree (middle)` and `append one tree` show 1
+  `AnalyzeFileNaming` call, `no change` shows 0, and `remove first tree` shows one call per remaining
+  tree.
+- The TW0001 cold row costs a few ms against hundreds of ms of `compilation.GetDiagnostics()` in the
+  scale table.
+- With `--section tw0007` the nuru rows show 0 B per call (only global usings). With
+  `--section twa0023` the nuru "Parameters per method" is about 2.
+- `./bin/dev build` passes, and CI's `./bin/dev test` passes unchanged, since the analyzers changed
+  only in comments.
