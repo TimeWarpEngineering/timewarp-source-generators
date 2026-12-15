@@ -20,6 +20,16 @@ An offered action must preserve user code, compile, and never call the same base
 
 - Created: 137d67b1-4221-459e-8e27-5d84732b91f2 (2026-12-15)
 - Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 4af2b572-c74d-477c-9d30-18485b45caf8, max-turns 500, Done — 2026-12-15T14:02:58Z
+- Review oracle: general, effort 3, round 1, 2026-12-15. Open finding M1 in `review/round-1/merged.md`. Disposition waits on the fix pass.
+- Review oracle: review by reviewer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7-build), session 01a27a04-0271-7410-a067-fd3a8986b958, max-turns 200, artifacts general.md, merged.md — 2026-12-15T14:19:00Z
+
+## Learnings
+
+- Misread: `## Goal (implementer restatement)` limits the behavior write-up to the Design regions, `AnalyzerReleases.Unshipped.md`, and `documentation/releases.md`. The checklist also requires the reference text. `documentation/developer/reference/analyzers/override-calls-base-analyzer.md` still describes the old fix and the old discard rule. See `review/round-1/merged.md` M1.
+
+## Review
+
+- Round 1: Blocked — open M1
 
 ## Notes
 
