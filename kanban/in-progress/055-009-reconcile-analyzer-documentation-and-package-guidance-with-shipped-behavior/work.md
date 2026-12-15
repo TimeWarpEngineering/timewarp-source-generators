@@ -87,6 +87,10 @@ Effort 2, roster general. The restatement matches the task; no misread. One open
 
 - **M1 fixed.** `documentation/developer/reference/analyzers/file-name-rule-analyzer.md:14`: the Diagnostic ID callout no longer prescribes `#pragma warning disable TW0001`; it names `dotnet_diagnostic.TW0001.*` in `.editorconfig` or `<NoWarn>$(NoWarn);TW0001</NoWarn>` and links Suppressing Violations, which says a pragma does not work. `documentation/developer/how-to-guides/configure-file-name-analyzer.md:99`: the migration bullet now maps only `dotnet_diagnostic.TWA001.*` to `dotnet_diagnostic.TW0001.*`, and a new bullet says a `#pragma warning disable TWA001` is deleted, not replaced by a TW0001 pragma, and points at `.editorconfig` / `<NoWarn>`. No other non-kanban page instructs the TW0001 pragma.
 
+### Review round 2
+
+Effort 1, roster general. Re-reviewed the fix delta since round 1 (`4b28f42`), not the whole branch. The `## Goal (implementer restatement)` still matches the task checklist; no misread. M1 is fixed: the callout and the how-to no longer prescribe `#pragma warning disable TW0001`, and `FileNameRuleAnalyzer` still reports at offset 0. No new findings. Final counts: bug 0 open / 1 fixed, suggestion 0, nit 0. Disposition: clean. Paths: `review/review-framework.md`, `review/round-2/general.md`, `review/round-2/merged.md`, `review/disposition.md`. Build, test, and audit were not re-run; the fix-pass record (markdown only, `./bin/dev build` pass) covers this delta.
+
 ## Refactor proposal
 
 TW0001 and TW0007 `excluded_files` cannot list more than one entry from an `.editorconfig` file: the compiler cuts the value at the first `;`, and 055-004 made a comma a literal part of a name. A follow-up task should accept `,` as the separator, as `exclude_paths`, `allowed_prefixes` and `exempt_methods` already do, and add a test that parses a real `.editorconfig` with `AnalyzerConfig.Parse`. The current tests feed option dictionaries straight to the analyzer and skip the parser, which is why this went unnoticed. That changes analyzer behavior, so it is out of scope here. The repo's root `.editorconfig` TW0001 `excluded_files` line has the same truncation. No project here loads TW0001 under that file (the smoke console has its own `root = true`), so it has no effect and is left as is.
@@ -97,7 +101,9 @@ TW0001 and TW0007 `excluded_files` cannot list more than one entry from an `.edi
 - Review oracle: general (grok), session 01a27b9c-3bd1-70a2-809d-73fd20834630, GANDA_SESSION 887681, effort 2, turn cap 120. Round 1, M1 open. 2026-12-16
 - Review oracle: review by reviewer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7-build), session 01a27b9c-3bd1-70a2-809d-73fd20834630, max-turns 120, artifacts general.md, merged.md — 2026-12-15T21:37:00Z
 - Implement oracle: implement-fix-2 by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session d72c9a87-8dc3-4be4-9d7c-9ceceefa6adb, max-turns 500, Done — 2026-12-15T21:37:48Z
+- Review oracle: review-2 by reviewer-grok (grok, vendor xai, model grok-4.7), session 01a27ba4-5c0a-7501-be03-b90b3c30d125, GANDA_SESSION 887681, effort 1, turn cap 80. Round 2, M1 fixed, disposition clean. 2026-12-16
 
 ## Review
 
 - Round 1: Blocked — open M1
+- Round 2: Done

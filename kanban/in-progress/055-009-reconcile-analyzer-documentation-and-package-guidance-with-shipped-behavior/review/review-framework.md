@@ -10,11 +10,11 @@
 
 ## Budget (by-diff)
 
-- Lines changed: 404
-- Effort: 2
+- Lines changed: 93
+- Effort: 1
 - TCB hits: none
 - Roster axes: general
-- Turn cap: 120 (--max-turns; cursor uncapped)
+- Turn cap: 80 (--max-turns; cursor uncapped)
 
 ## Ground rules
 
@@ -26,3 +26,10 @@
 - Exception: one targeted command may check one suspected bug; the finding names the command and the reason. A full build, full test run, or audit is never that command
 - A missing or thin recorded result is a finding, not a reason to run the gates
 - Prior rounds are immutable; new work goes in `round-(N+1)/`
+
+## Round 2
+
+**Date:** 2026-12-16
+**Diff scope:** fix delta since round 1 (`c35e29f`..`HEAD`): `4b28f42` drops the dead TW0001 pragma from the reference callout and the how-to migration. The host budget above (93 lines, effort 1, general, turn cap 80) is this round's budget.
+**Session IDs:** review-2 oracle Grok `01a27ba4-5c0a-7501-be03-b90b3c30d125` (GANDA_SESSION `887681`).
+**Outcome:** M1 fixed. No new findings. Disposition clean.
