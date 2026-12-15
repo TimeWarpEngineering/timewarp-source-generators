@@ -49,6 +49,12 @@ Acceptance criteria:
 - Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 6ea3400a-e19c-4d35-9702-2a12affc4086, max-turns 500, Done — 2026-12-15T05:30:31Z
 - Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session a31eb55c-cde1-4fe2-99e0-1f4513509237, max-turns 500, Done — 2026-12-15T10:06:04Z
 - Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 330211e5-fce5-4507-99d4-b3e590881e5e, max-turns 500, Done — 2026-12-15T10:10:18Z
+- Review oracle: general reviewer (grok, session 01a2792f-8368-7193-a982-a4a721b0b77b), effort 3, round 1, 2026-12-15. Disposition clean.
+- Review oracle: review by reviewer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7-build), session 01a2792f-8368-7193-a982-a4a721b0b77b, max-turns 200, artifacts general.md, merged.md, disposition.md — 2026-12-15T10:26:18Z
+
+## Review
+
+- Round 1: Done
 
 ## Notes
 
@@ -104,6 +110,12 @@ Expect:
 3. `failure` prints the `::error::Trusted publishing probe failed` line and exits 1 with no OK line; `success` prints `Trusted publishing OK` and exits 0.
 4. `Passed: 35  Failed: 0`: CI mode matrix and rejection, API key selection with inert fixtures, null/found/not-listed lookups, published/duplicate/unconfirmed/failed pushes, probe script with success/failure/cancelled/skipped/empty outcomes, and workflow.yml checks that only a release continues past a failed login and that no `--api-key` reaches the command line.
 5. No `api-key` output; `verify-samples` prints `No sample projects under samples/; nothing to verify.` and exits 0. (Run locally: matched.)
+
+### Review disposition
+
+Round 1, roster general, effort 3. Counts: bug 0, suggestion 0, nit 0 (all open/fixed/wontfix zero). Disposition: **clean**. No wontfix and no escalation. The restatement matches the original task; no misread under Learnings.
+
+Paths: `review/review-framework.md`, `review/round-1/general.md`, `review/round-1/merged.md`, `review/disposition.md`.
 
 ## Parked
 
