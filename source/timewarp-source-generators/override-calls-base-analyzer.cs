@@ -8,16 +8,20 @@
 // inside a lambda, anonymous method, or local function does not. The rule does not require
 // the call on every path.
 // Return types are void, Task, and ValueTask. Task<T> and ValueTask<T> are replacements.
-// A Task or ValueTask invocation counts unless it is discarded: a bare call statement,
-// parentheses included, or an async expression body that is only that call. await,
-// return, a non-async expression body, and a discard assignment count.
-// Abstract overrides, System.Object members, and generated trees are out. Destructors are
-// not registered: Finalize is declared on System.Object. Property, indexer, and event
-// accessors are not method declarations, so they are out.
-// Opt-out: [OmitsBaseCall(reason)] matched by simple name OmitsBaseCallAttribute. The
-// generator in this assembly emits that type. A non-constant, empty, or whitespace reason
-// still reports. dotnet_diagnostic.TWA0055.exempt_methods lists Namespace.Type.Method.
-// Generic types use the name without arity. A global:: prefix is ignored.
+// A Task or ValueTask invocation counts unless it is discarded. OverrideCallsBaseShape
+// defines discarded and is shared with the code fix: a bare call statement, parentheses
+// included, or an async expression body that is only that call, looking through one
+// framework ConfigureAwait matched by symbol. await, return, assignment, a discard
+// assignment, an argument, and a non-async expression body count.
+// Abstract overrides and generated trees are out. Destructors are MethodKind.Destructor,
+// not Ordinary. Every other System.Object virtual returns a value, so IsTrackedReturn
+// excludes it. Property, indexer, and event accessors are not method declarations, so
+// they are out.
+// Opt-out: [OmitsBaseCall(reason)] matched by the exact simple name OmitsBaseCallAttribute;
+// a name that only ends with it does not match. The generator in this assembly emits that
+// type. A null, empty, or whitespace reason still reports.
+// dotnet_diagnostic.TWA0055.exempt_methods lists Namespace.Type.Method. Generic types use
+// the name without arity. A global:: prefix is ignored.
 #endregion
 
 namespace TimeWarp.SourceGenerators;
@@ -43,7 +47,7 @@ public sealed class OverrideCallsBaseAnalyzer : DiagnosticAnalyzer
       category: "Usage",
       DiagnosticSeverity.Warning,
       isEnabledByDefault: true,
-      description: "An override of a virtual void, Task, or ValueTask method calls the method it overrides. A bare Task or ValueTask call does not count, and neither does an async expression body that is only that call. A call inside a lambda or local function does not count. Opt out with OmitsBaseCallAttribute or dotnet_diagnostic.TWA0055.exempt_methods."
+      description: "An override of a virtual void, Task, or ValueTask method calls the method it overrides. A discarded Task or ValueTask call does not count: a bare call statement, an async expression body that is only that call, or either one ending in a framework ConfigureAwait. A call inside a lambda or local function does not count. Opt out with OmitsBaseCallAttribute or dotnet_diagnostic.TWA0055.exempt_methods."
     );
 
   /// <summary>Diagnostics this analyzer reports.</summary>
@@ -77,8 +81,7 @@ public sealed class OverrideCallsBaseAnalyzer : DiagnosticAnalyzer
     if (!method.IsOverride) return;
     if (method.OverriddenMethod is not IMethodSymbol overridden) return;
     if (overridden.IsAbstract) return;
-    if (IsDeclaredOnObject(overridden)) return;
-    if (!IsTrackedReturn(method.ReturnType)) return;
+    if (!OverrideCallsBaseShape.IsTrackedReturn(method.ReturnType)) return;
     if (HasReasonedOptOut(method.GetAttributes())) return;
     if (IsExempt(overridden, context)) return;
     if (CallsBase(body, overridden, method.IsAsync, context)) return;
@@ -87,37 +90,13 @@ public sealed class OverrideCallsBaseAnalyzer : DiagnosticAnalyzer
     context.ReportDiagnostic(Diagnostic.Create(Rule, location, method.Name, baseType));
   }
 
-  private static bool IsDeclaredOnObject(IMethodSymbol overridden)
-  {
-    IMethodSymbol current = overridden;
-    while (current.OverriddenMethod is IMethodSymbol next)
-    {
-      current = next;
-    }
-
-    return current.ContainingType.SpecialType == SpecialType.System_Object;
-  }
-
-  private static bool IsTrackedReturn(ITypeSymbol type)
-  {
-    if (type.SpecialType == SpecialType.System_Void) return true;
-    if (type is not INamedTypeSymbol named || named.IsGenericType) return false;
-
-    return named.Name is "Task" or "ValueTask"
-      && named.ContainingNamespace?.ToDisplayString() == "System.Threading.Tasks";
-  }
-
   private static bool HasReasonedOptOut(ImmutableArray<AttributeData> attributes)
   {
     foreach (AttributeData attributeData in attributes)
     {
       string? name = attributeData.AttributeClass?.Name;
       if (name is null) continue;
-      if (!name.Equals(OptOutAttributeName, StringComparison.Ordinal)
-          && !name.EndsWith(OptOutAttributeName, StringComparison.Ordinal))
-      {
-        continue;
-      }
+      if (!name.Equals(OptOutAttributeName, StringComparison.Ordinal)) continue;
 
       if (attributeData.ConstructorArguments.Length < 1) continue;
       if (attributeData.ConstructorArguments[0].Value is string reason
@@ -172,51 +151,24 @@ public sealed class OverrideCallsBaseAnalyzer : DiagnosticAnalyzer
     bool methodIsAsync,
     SyntaxNodeAnalysisContext context)
   {
-    IMethodSymbol target = overridden.OriginalDefinition;
-    bool bareCallDoesNotCount = RequiresConsumedCall(overridden.ReturnType);
+    bool bareCallDoesNotCount = overridden.ReturnType.SpecialType != SpecialType.System_Void;
     bool asyncArrowDiscards = bareCallDoesNotCount && methodIsAsync;
-    foreach (InvocationExpressionSyntax invocation in body.DescendantNodes(DescendInto).OfType<InvocationExpressionSyntax>())
+    foreach (InvocationExpressionSyntax invocation in OverrideCallsBaseShape.BaseInvocations(body))
     {
-      if (!IsBaseAccess(invocation.Expression)) continue;
-      if (bareCallDoesNotCount && IsBareCall(invocation, asyncArrowDiscards)) continue;
-
-      SymbolInfo info = context.SemanticModel.GetSymbolInfo(invocation, context.CancellationToken);
-      if (info.Symbol is IMethodSymbol called
-          && SymbolEqualityComparer.Default.Equals(called.OriginalDefinition, target))
+      if (!OverrideCallsBaseShape.CallsTarget(invocation, overridden, context.SemanticModel, context.CancellationToken)) continue;
+      if (bareCallDoesNotCount
+          && OverrideCallsBaseShape.DiscardedExpression(
+            invocation,
+            asyncArrowDiscards,
+            context.SemanticModel,
+            context.CancellationToken) is not null)
       {
-        return true;
+        continue;
       }
+
+      return true;
     }
 
     return false;
-  }
-
-  private static bool RequiresConsumedCall(ITypeSymbol type) =>
-    IsTrackedReturn(type) && type.SpecialType != SpecialType.System_Void;
-
-  private static bool IsBareCall(InvocationExpressionSyntax invocation, bool asyncArrowDiscards)
-  {
-    SyntaxNode current = invocation;
-    while (current.Parent is ParenthesizedExpressionSyntax)
-    {
-      current = current.Parent;
-    }
-
-    if (current.Parent is ExpressionStatementSyntax) return true;
-    return asyncArrowDiscards && current.Parent is ArrowExpressionClauseSyntax;
-  }
-
-  private static bool DescendInto(SyntaxNode node) =>
-    node is not AnonymousFunctionExpressionSyntax and not LocalFunctionStatementSyntax;
-
-  private static bool IsBaseAccess(ExpressionSyntax expression)
-  {
-    ExpressionSyntax current = expression;
-    while (current is ParenthesizedExpressionSyntax parenthesized)
-    {
-      current = parenthesized.Expression;
-    }
-
-    return current is MemberAccessExpressionSyntax { Expression: BaseExpressionSyntax };
   }
 }

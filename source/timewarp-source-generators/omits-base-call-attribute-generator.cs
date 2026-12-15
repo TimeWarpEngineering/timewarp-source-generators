@@ -3,10 +3,12 @@
 #endregion
 
 #region Design
-// Post-initialization source, internal, in this namespace. [Microsoft.CodeAnalysis.Embedded]
+// Post-initialization source, internal, in this namespace. Every framework name is global::
+// qualified, so a consumer namespace such as TimeWarp.System or
+// TimeWarp.SourceGenerators.Microsoft cannot capture it. [Microsoft.CodeAnalysis.Embedded]
 // keeps the type out of other assemblies, including ones with InternalsVisibleTo, so two
 // package references do not collide as CS0436. AddEmbeddedAttributeDefinition emits that
-// attribute. The analyzer matches the simple name. A required constructor argument is the
+// attribute. The analyzer matches the exact simple name. A required constructor argument is the
 // reason; the analyzer rejects empty and whitespace.
 #endregion
 
@@ -23,9 +25,9 @@ public sealed class OmitsBaseCallAttributeGenerator : IIncrementalGenerator
 
     namespace TimeWarp.SourceGenerators
     {
-      [Microsoft.CodeAnalysis.Embedded]
-      [System.AttributeUsage(System.AttributeTargets.Method, AllowMultiple = false, Inherited = false)]
-      internal sealed class OmitsBaseCallAttribute : System.Attribute
+      [global::Microsoft.CodeAnalysis.Embedded]
+      [global::System.AttributeUsage(global::System.AttributeTargets.Method, AllowMultiple = false, Inherited = false)]
+      internal sealed class OmitsBaseCallAttribute : global::System.Attribute
       {
         public string Reason { get; }
 

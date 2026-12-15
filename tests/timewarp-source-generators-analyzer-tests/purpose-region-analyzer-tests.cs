@@ -1,5 +1,6 @@
 #region Purpose
 // TWA0004 cases: missing Purpose warns; any Purpose region is enough; generated files are skipped.
+// Spaced directives and the empty-Purpose pin live in context-region-tests.cs.
 #endregion
 
 namespace TimeWarp.SourceGenerators.AnalyzerTests;
@@ -12,7 +13,8 @@ internal static class PurposeRegionAnalyzerTests
     ("purpose region is clean", PurposeRegion_Should_BeClean),
     ("nested purpose region is clean", NestedPurposeRegion_Should_BeClean),
     ("other region name warns", OtherRegionName_Should_ReportTwa0004),
-    ("generated file is clean", GeneratedFile_Should_BeClean)
+    ("auto-generated header is clean", GeneratedHeader_Should_BeClean),
+    ("headerless .g.cs file is clean", HeaderlessGeneratedFileName_Should_BeClean)
   ];
 
   public static async Task MissingPurpose_Should_ReportTwa0004()
@@ -91,7 +93,7 @@ internal static class PurposeRegionAnalyzerTests
     Expect.Span(diagnostics[0], 5, 1, 10, "Diagnostic anchors on the namespace token after the region.");
   }
 
-  public static async Task GeneratedFile_Should_BeClean()
+  public static async Task GeneratedHeader_Should_BeClean()
   {
     const string source =
       """
@@ -101,8 +103,21 @@ internal static class PurposeRegionAnalyzerTests
       public class Widget;
       """;
 
+    ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync("Widget.cs", source);
+    Expect.Equal(0, diagnostics.Length, "The auto-generated header alone skips the tree.");
+  }
+
+  public static async Task HeaderlessGeneratedFileName_Should_BeClean()
+  {
+    const string source =
+      """
+      namespace Contracts;
+
+      public class Widget;
+      """;
+
     ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync("Widget.g.cs", source);
-    Expect.Equal(0, diagnostics.Length, "Generated trees are skipped.");
+    Expect.Equal(0, diagnostics.Length, "The .g.cs name alone skips the tree.");
   }
 
   private static Task<ImmutableArray<Diagnostic>> AnalyzeAsync(string fileName, string source) =>

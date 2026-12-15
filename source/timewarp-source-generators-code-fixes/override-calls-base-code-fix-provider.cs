@@ -8,12 +8,21 @@
 // An async override awaits the base call when the method does not return void. An async void
 // override inserts the call without await, because the base returns void. A non-async Task
 // or ValueTask override gets no fix: a bare call would discard the task.
-// A discarded call is awaited in place when its symbol's OriginalDefinition is the overridden
-// method, the same check the analyzer uses. Argument count is not the match: an omitted
-// optional argument, a params list, and named arguments still match, and a same-count overload
-// is left untouched. Verbatim names keep the @ from Identifier.Text. ref, out, in, and ref
-// readonly stay on the arguments. A single-line block is re-emitted at a two-space indent;
-// trivia inside that one line is not kept, so fix-all stays a per-method text change.
+// A discarded call is awaited in place. OverrideCallsBaseShape, linked from the analyzer
+// project, decides discarded, so a call the analyzer does not count is the call the fix
+// awaits, ConfigureAwait chains included. The match is the invocation symbol, not the
+// argument count. When a discarded call exists the fix never inserts another call.
+// The edit is computed when the action is registered. If it adds a compiler error inside the
+// method (await inside lock, for example) no action is registered, so fix-all skips that
+// method too. Errors are compared by id and count against the method before the edit.
+// Arguments: ref, out, and in stay; ref readonly is forwarded as in; verbatim names keep
+// the @. Type arguments are the method's type parameter names.
+// Text: a block whose open brace ends its line gets one inserted line; the brace line, its
+// comments, and the existing statements are untouched. Other shapes are rebuilt around the
+// original text between the delimiters, so comments stay. Indentation is copied from the
+// file: the first statement's indent when it starts a line, otherwise the brace indent plus
+// one unit, where the unit is the member indent minus the containing type's indent. Line
+// endings follow the method's own text.
 #endregion
 
 namespace TimeWarp.SourceGenerators;
@@ -22,7 +31,7 @@ namespace TimeWarp.SourceGenerators;
 /// Inserts <c>base.M(args);</c> as the first statement of a void or async override TWA0055 reported.
 /// A non-async <c>Task</c> or <c>ValueTask</c> override is left unchanged.
 /// An async override that already discards a base call of the overridden method awaits that call and inserts nothing else.
-/// The match is the invocation symbol, not the argument count.
+/// No action is offered when the edit would add a compiler error.
 /// </summary>
 [ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(OverrideCallsBaseCodeFixProvider))]
 [Shared]
@@ -42,88 +51,107 @@ public sealed class OverrideCallsBaseCodeFixProvider : CodeFixProvider
   /// <summary>Fix-all for a document, a project, and a solution.</summary>
   public override FixAllProvider GetFixAllProvider() => WellKnownFixAllProviders.BatchFixer;
 
-  /// <summary>Registers one base-call action for each TWA0055 diagnostic that has a safe edit.</summary>
+  /// <summary>Registers one base-call action for each TWA0055 diagnostic whose edit compiles.</summary>
   public override async Task RegisterCodeFixesAsync(CodeFixContext context)
   {
-    SyntaxNode? root = await context.Document.GetSyntaxRootAsync(context.CancellationToken).ConfigureAwait(false);
-    if (root is null) return;
-
     foreach (Diagnostic diagnostic in context.Diagnostics)
     {
       if (diagnostic.Id != FixableDiagnosticId) continue;
-      if (!OffersFix(root, diagnostic)) continue;
+
+      Document? changed = await FixAsync(context.Document, diagnostic, context.CancellationToken).ConfigureAwait(false);
+      if (changed is null) continue;
 
       context.RegisterCodeFix(
         CodeAction.Create(
           title: Title,
-          createChangedDocument: cancellationToken => InsertAsync(context.Document, diagnostic, cancellationToken),
+          createChangedDocument: _ => Task.FromResult(changed),
           equivalenceKey: EquivalenceKey),
         diagnostic);
     }
   }
 
-  private static bool OffersFix(SyntaxNode root, Diagnostic diagnostic)
-  {
-    MethodDeclarationSyntax? method = FindMethod(root, diagnostic);
-    if (method is null) return false;
-    if (method.Body is null && method.ExpressionBody is null) return false;
-
-    bool isAsync = method.Modifiers.Any(static token => token.IsKind(SyntaxKind.AsyncKeyword));
-    if (isAsync) return true;
-
-    return method.ReturnType is PredefinedTypeSyntax predefined
-      && predefined.Keyword.IsKind(SyntaxKind.VoidKeyword);
-  }
-
-  private static MethodDeclarationSyntax? FindMethod(SyntaxNode root, Diagnostic diagnostic) =>
-    root
-      .FindNode(diagnostic.Location.SourceSpan, getInnermostNodeForTie: true)
-      .FirstAncestorOrSelf<MethodDeclarationSyntax>();
-
-  private static async Task<Document> InsertAsync(
+  private static async Task<Document?> FixAsync(
     Document document,
     Diagnostic diagnostic,
     CancellationToken cancellationToken)
   {
     SyntaxNode? root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
-    if (root is null) return document;
+    if (root is null) return null;
 
-    MethodDeclarationSyntax? method = FindMethod(root, diagnostic);
-    if (method is null) return document;
-    if (method.Body is null && method.ExpressionBody is null) return document;
+    MethodDeclarationSyntax? method = FindMethod(root, diagnostic.Location.SourceSpan);
+    if (method is null) return null;
+    if (method.Body is null && method.ExpressionBody is null) return null;
 
-    SourceText text = root.GetText();
-    string whole = text.ToString();
-    string endOfLine = whole.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
     bool isAsync = method.Modifiers.Any(static token => token.IsKind(SyntaxKind.AsyncKeyword));
     bool returnsVoid = method.ReturnType is PredefinedTypeSyntax predefined
       && predefined.Keyword.IsKind(SyntaxKind.VoidKeyword);
-    if (!isAsync && !returnsVoid) return document;
+    if (!isAsync && !returnsVoid) return null;
 
+    SemanticModel? semanticModel = await document.GetSemanticModelAsync(cancellationToken).ConfigureAwait(false);
+    if (semanticModel is null) return null;
+
+    SourceText text = await document.GetTextAsync(cancellationToken).ConfigureAwait(false);
     bool awaitCall = isAsync && !returnsVoid;
-    if (awaitCall)
+    TextChange[] edits = awaitCall
+      ? AwaitDiscardedCalls(method, semanticModel, cancellationToken)
+      : [];
+    if (edits.Length == 0)
     {
-      SemanticModel? semanticModel = await document.GetSemanticModelAsync(cancellationToken).ConfigureAwait(false);
-      if (semanticModel is not null
-          && TryAwaitDiscardedCalls(method, semanticModel, cancellationToken, out TextChange[] edits))
-      {
-        return document.WithText(text.WithChanges(edits));
-      }
+      edits = [InsertionEdit(text, method, Invocation(method, awaitCall))];
     }
 
-    string invocation = Invocation(method, awaitCall);
-    TextChange change = method.Body is BlockSyntax body
-      ? BlockChange(whole, method, body, invocation, endOfLine)
-      : ExpressionChange(whole, method, invocation, endOfLine);
+    Document changed = document.WithText(text.WithChanges(edits));
+    bool compiles = await AddsNoErrorAsync(semanticModel, method, changed, cancellationToken).ConfigureAwait(false);
+    return compiles ? changed : null;
+  }
 
-    return document.WithText(text.WithChanges(change));
+  private static MethodDeclarationSyntax? FindMethod(SyntaxNode root, TextSpan span) =>
+    root
+      .FindNode(span, getInnermostNodeForTie: true)
+      .FirstAncestorOrSelf<MethodDeclarationSyntax>();
+
+  private static async Task<bool> AddsNoErrorAsync(
+    SemanticModel before,
+    MethodDeclarationSyntax method,
+    Document changed,
+    CancellationToken cancellationToken)
+  {
+    SyntaxNode? root = await changed.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
+    SemanticModel? after = await changed.GetSemanticModelAsync(cancellationToken).ConfigureAwait(false);
+    if (root is null || after is null) return false;
+
+    MethodDeclarationSyntax? edited = root
+      .FindToken(method.SpanStart)
+      .Parent?
+      .FirstAncestorOrSelf<MethodDeclarationSyntax>();
+    if (edited is null) return false;
+
+    Dictionary<string, int> allowed = ErrorCounts(before.GetDiagnostics(method.Span, cancellationToken));
+    foreach (KeyValuePair<string, int> error in ErrorCounts(after.GetDiagnostics(edited.Span, cancellationToken)))
+    {
+      if (!allowed.TryGetValue(error.Key, out int count) || error.Value > count) return false;
+    }
+
+    return true;
+  }
+
+  private static Dictionary<string, int> ErrorCounts(ImmutableArray<Diagnostic> diagnostics)
+  {
+    Dictionary<string, int> counts = new(StringComparer.Ordinal);
+    foreach (Diagnostic diagnostic in diagnostics)
+    {
+      if (diagnostic.Severity != DiagnosticSeverity.Error) continue;
+      counts[diagnostic.Id] = counts.TryGetValue(diagnostic.Id, out int count) ? count + 1 : 1;
+    }
+
+    return counts;
   }
 
   private static string Invocation(MethodDeclarationSyntax method, bool awaitCall)
   {
     string typeArguments = method.TypeParameterList is null
       ? ""
-      : method.TypeParameterList.ToString();
+      : "<" + string.Join(", ", method.TypeParameterList.Parameters.Select(static parameter => parameter.Identifier.Text)) + ">";
     string arguments = string.Join(", ", method.ParameterList.Parameters.Select(Argument));
     string call = "base." + method.Identifier.Text + typeArguments + "(" + arguments + ");";
     return awaitCall ? "await " + call : call;
@@ -135,7 +163,7 @@ public sealed class OverrideCallsBaseCodeFixProvider : CodeFixProvider
     bool isOut = parameter.Modifiers.Any(static token => token.IsKind(SyntaxKind.OutKeyword));
     bool isIn = parameter.Modifiers.Any(static token => token.IsKind(SyntaxKind.InKeyword));
     bool isReadonly = parameter.Modifiers.Any(static token => token.IsKind(SyntaxKind.ReadOnlyKeyword));
-    string prefix = isRef && isReadonly ? "ref readonly "
+    string prefix = isRef && isReadonly ? "in "
       : isRef ? "ref "
       : isOut ? "out "
       : isIn ? "in "
@@ -143,145 +171,178 @@ public sealed class OverrideCallsBaseCodeFixProvider : CodeFixProvider
     return prefix + parameter.Identifier.Text;
   }
 
-  private static bool TryAwaitDiscardedCalls(
+  private static TextChange[] AwaitDiscardedCalls(
     MethodDeclarationSyntax method,
     SemanticModel semanticModel,
-    CancellationToken cancellationToken,
-    out TextChange[] edits)
+    CancellationToken cancellationToken)
   {
-    edits = [];
-    if (semanticModel.GetDeclaredSymbol(method, cancellationToken) is not IMethodSymbol declared) return false;
-    if (declared.OverriddenMethod is not IMethodSymbol overridden) return false;
+    if (semanticModel.GetDeclaredSymbol(method, cancellationToken) is not IMethodSymbol declared) return [];
+    if (declared.OverriddenMethod is not IMethodSymbol overridden) return [];
 
-    IMethodSymbol target = overridden.OriginalDefinition;
+    SyntaxNode body = method.Body is not null ? method.Body : method.ExpressionBody!;
     List<TextChange> changes = [];
-    if (method.Body is BlockSyntax body)
+    foreach (InvocationExpressionSyntax invocation in OverrideCallsBaseShape.BaseInvocations(body))
     {
-      foreach (ExpressionStatementSyntax statement in body.DescendantNodes(DescendIntoBody).OfType<ExpressionStatementSyntax>())
-      {
-        if (!IsDiscardedBaseCall(statement.Expression, semanticModel, target, cancellationToken)) continue;
-        changes.Add(new TextChange(new TextSpan(statement.Expression.SpanStart, 0), "await "));
-      }
-    }
-    else if (method.ExpressionBody is ArrowExpressionClauseSyntax arrow
-             && IsDiscardedBaseCall(arrow.Expression, semanticModel, target, cancellationToken))
-    {
-      changes.Add(new TextChange(new TextSpan(arrow.Expression.SpanStart, 0), "await "));
-    }
+      if (!OverrideCallsBaseShape.CallsTarget(invocation, overridden, semanticModel, cancellationToken)) continue;
 
-    if (changes.Count == 0)
-    {
-      edits = [];
-      return false;
+      ExpressionSyntax? discarded = OverrideCallsBaseShape.DiscardedExpression(
+        invocation,
+        asyncArrowDiscards: true,
+        semanticModel,
+        cancellationToken);
+      if (discarded is null) continue;
+
+      changes.Add(new TextChange(new TextSpan(discarded.SpanStart, 0), "await "));
     }
 
     changes.Sort(static (left, right) => left.Span.Start.CompareTo(right.Span.Start));
-    edits = [.. changes];
-    return true;
+    return [.. changes];
   }
 
-  private static bool DescendIntoBody(SyntaxNode node) =>
-    node is not AnonymousFunctionExpressionSyntax and not LocalFunctionStatementSyntax;
-
-  private static bool IsDiscardedBaseCall(
-    ExpressionSyntax expression,
-    SemanticModel semanticModel,
-    IMethodSymbol target,
-    CancellationToken cancellationToken)
+  private static TextChange InsertionEdit(SourceText text, MethodDeclarationSyntax method, string invocation)
   {
-    ExpressionSyntax current = expression;
-    while (current is ParenthesizedExpressionSyntax parenthesized)
-    {
-      current = parenthesized.Expression;
-    }
+    string whole = text.ToString();
+    string endOfLine = EndOfLine(whole, method);
+    string memberIndent = LineIndent(text, method.Identifier.SpanStart);
+    string unit = IndentUnit(text, method, memberIndent);
 
-    if (current is not InvocationExpressionSyntax invocation) return false;
-
-    ExpressionSyntax receiver = invocation.Expression;
-    while (receiver is ParenthesizedExpressionSyntax parenthesizedReceiver)
-    {
-      receiver = parenthesizedReceiver.Expression;
-    }
-
-    if (receiver is not MemberAccessExpressionSyntax { Expression: BaseExpressionSyntax }) return false;
-
-    SymbolInfo info = semanticModel.GetSymbolInfo(invocation, cancellationToken);
-    return info.Symbol is IMethodSymbol called
-      && SymbolEqualityComparer.Default.Equals(called.OriginalDefinition, target);
+    return method.Body is BlockSyntax body
+      ? BlockEdit(text, whole, body, invocation, endOfLine, memberIndent, unit)
+      : ArrowEdit(whole, method, invocation, endOfLine, memberIndent, unit);
   }
 
-  private static TextChange BlockChange(
+  private static TextChange BlockEdit(
+    SourceText text,
     string whole,
-    MethodDeclarationSyntax method,
     BlockSyntax body,
     string invocation,
-    string endOfLine)
+    string endOfLine,
+    string memberIndent,
+    string unit)
   {
-    bool sameLine = body.OpenBraceToken.GetLocation().GetLineSpan().StartLinePosition.Line
-      == body.CloseBraceToken.GetLocation().GetLineSpan().StartLinePosition.Line;
-    if (!sameLine)
+    SyntaxToken open = body.OpenBraceToken;
+    SyntaxToken close = body.CloseBraceToken;
+    bool sameLine = text.Lines.GetLineFromPosition(open.SpanStart).LineNumber
+      == text.Lines.GetLineFromPosition(close.SpanStart).LineNumber;
+    if (sameLine)
     {
-      int braceIndent = LineIndent(whole, body.CloseBraceToken.SpanStart);
-      string insertion = endOfLine + new string(' ', braceIndent + 2) + invocation;
-      return new TextChange(new TextSpan(body.OpenBraceToken.Span.End, 0), insertion);
+      string content = whole[open.Span.End..close.SpanStart].Trim();
+      string inner = memberIndent + unit;
+      string block =
+        "{" + endOfLine +
+        inner + invocation + endOfLine +
+        (content.Length == 0 ? "" : inner + content + endOfLine) +
+        memberIndent + "}";
+      return Replace(whole, open.SpanStart, close.Span.End, block, endOfLine, memberIndent);
     }
 
-    int indentWidth = LineIndent(whole, method.Identifier.SpanStart);
-    string indent = new string(' ', indentWidth);
-    string inner = new string(' ', indentWidth + 2);
-    List<string> lines = [inner + invocation];
-    foreach (StatementSyntax statement in body.Statements)
+    string statementIndent = StatementIndent(text, body) ?? LineIndent(text, close.SpanStart) + unit;
+    SyntaxTriviaList trailing = open.TrailingTrivia;
+    if (trailing.Count > 0 && trailing[trailing.Count - 1].IsKind(SyntaxKind.EndOfLineTrivia))
     {
-      lines.Add(inner + statement.ToString().Trim());
+      string braceEndOfLine = trailing[trailing.Count - 1].ToFullString();
+      return new TextChange(new TextSpan(open.FullSpan.End, 0), statementIndent + invocation + braceEndOfLine);
     }
 
-    string block = "{" + endOfLine + string.Join(endOfLine, lines) + endOfLine + indent + "}";
-    int start = body.OpenBraceToken.SpanStart;
-    while (start > 0 && whole[start - 1] is ' ' or '\t')
+    int next = open.Span.End;
+    while (next < whole.Length && whole[next] is ' ' or '\t')
     {
-      start--;
+      next++;
     }
 
-    return new TextChange(new TextSpan(start, body.CloseBraceToken.Span.End - start), block.Insert(0, endOfLine + indent));
+    string insertion = endOfLine + statementIndent + invocation + endOfLine + statementIndent;
+    return new TextChange(TextSpan.FromBounds(open.Span.End, next), insertion);
   }
 
-  private static TextChange ExpressionChange(
+  private static TextChange ArrowEdit(
     string whole,
     MethodDeclarationSyntax method,
     string invocation,
-    string endOfLine)
+    string endOfLine,
+    string memberIndent,
+    string unit)
   {
     ArrowExpressionClauseSyntax arrow = method.ExpressionBody!;
-    int indentWidth = LineIndent(whole, method.Identifier.SpanStart);
-    string indent = new string(' ', indentWidth);
-    string inner = new string(' ', indentWidth + 2);
-    string expression = arrow.Expression.ToString().Trim();
-    string second = expression + ";";
+    SyntaxToken semicolon = method.SemicolonToken;
+    string inner = memberIndent + unit;
+    string expression = whole[arrow.ArrowToken.Span.End..semicolon.SpanStart].Trim();
+    string beforeSemicolon = EndsInLineComment(semicolon) ? endOfLine + inner : "";
     string block =
-      endOfLine + indent + "{" + endOfLine +
+      "{" + endOfLine +
       inner + invocation + endOfLine +
-      inner + second + endOfLine +
-      indent + "}";
-
-    int start = arrow.SpanStart;
-    while (start > 0 && whole[start - 1] is ' ' or '\t')
-    {
-      start--;
-    }
-
-    int end = method.SemicolonToken.Span.End;
-    return new TextChange(new TextSpan(start, end - start), block);
+      inner + expression + beforeSemicolon + ";" + endOfLine +
+      memberIndent + "}";
+    return Replace(whole, arrow.SpanStart, semicolon.Span.End, block, endOfLine, memberIndent);
   }
 
-  private static int LineIndent(string text, int position)
+  private static bool EndsInLineComment(SyntaxToken semicolon)
   {
-    int lineStart = position > 0 ? text.LastIndexOf('\n', position - 1) + 1 : 0;
-    int indent = 0;
-    while (lineStart + indent < text.Length && text[lineStart + indent] == ' ')
+    SyntaxToken last = semicolon.GetPreviousToken();
+    return last.TrailingTrivia.Any(static trivia => trivia.IsKind(SyntaxKind.SingleLineCommentTrivia))
+      || semicolon.LeadingTrivia.Any(static trivia => trivia.IsKind(SyntaxKind.SingleLineCommentTrivia));
+  }
+
+  private static TextChange Replace(
+    string whole,
+    int start,
+    int end,
+    string block,
+    string endOfLine,
+    string memberIndent)
+  {
+    int from = start;
+    while (from > 0 && whole[from - 1] is ' ' or '\t')
     {
-      indent++;
+      from--;
     }
 
-    return indent;
+    bool atLineStart = from == 0 || whole[from - 1] == '\n';
+    string prefix = atLineStart ? memberIndent : endOfLine + memberIndent;
+    return new TextChange(TextSpan.FromBounds(from, end), prefix + block);
+  }
+
+  private static string? StatementIndent(SourceText text, BlockSyntax body)
+  {
+    if (body.Statements.Count == 0) return null;
+
+    int start = body.Statements[0].SpanStart;
+    TextLine line = text.Lines.GetLineFromPosition(start);
+    string indent = LineIndent(text, start);
+    return line.Start + indent.Length == start ? indent : null;
+  }
+
+  private static string IndentUnit(SourceText text, MethodDeclarationSyntax method, string memberIndent)
+  {
+    if (method.Parent is BaseTypeDeclarationSyntax type)
+    {
+      string typeIndent = LineIndent(text, type.Identifier.SpanStart);
+      if (memberIndent.Length > typeIndent.Length && memberIndent.StartsWith(typeIndent, StringComparison.Ordinal))
+      {
+        return memberIndent[typeIndent.Length..];
+      }
+    }
+
+    return memberIndent.Contains('\t', StringComparison.Ordinal) ? "\t" : "  ";
+  }
+
+  private static string EndOfLine(string whole, MethodDeclarationSyntax method)
+  {
+    int newline = whole.IndexOf('\n', method.SpanStart);
+    if (newline < 0) newline = whole.IndexOf('\n', StringComparison.Ordinal);
+    if (newline < 0) return "\n";
+
+    return newline > 0 && whole[newline - 1] == '\r' ? "\r\n" : "\n";
+  }
+
+  private static string LineIndent(SourceText text, int position)
+  {
+    TextLine line = text.Lines.GetLineFromPosition(position);
+    int end = line.Start;
+    while (end < line.End && text[end] is ' ' or '\t')
+    {
+      end++;
+    }
+
+    return text.ToString(TextSpan.FromBounds(line.Start, end));
   }
 }

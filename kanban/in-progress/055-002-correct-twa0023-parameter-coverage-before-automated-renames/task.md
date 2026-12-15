@@ -143,6 +143,18 @@ Fix pass 2 (review round 1 M1, M2), on the committed tree:
     the cross-file and single-vs-split cases now expecting the constructor flag in `Definition.cs`.
 - `./bin/dev deps check`: not needed, no package reference changed.
 
+Merge with master (resume after PR #69 conflicts), on the merged tree:
+
+- `git merge origin/master`: two conflicts. `AnalyzerReleases.Unshipped.md` keeps master's TWA0004 line
+  (`# region Purpose` counts) and this task's TWA0023 line; every sibling entry (TWA0053, TWA0054, TWA0055)
+  is kept. This task file kept its resume note. `program.cs` merged cleanly with both new TWA0023
+  registrations (`TypeStemIdentifierParameterAnalyzerTests`, `TypeStemIdentifierDeclarationAnalyzerTests`)
+  and master's `ContextRegionTests`.
+- `./bin/dev build`: succeeded, 0 warnings, 0 errors.
+- `dotnet tests/timewarp-source-generators-analyzer-tests/bin/Release/net11.0/timewarp-source-generators-analyzer-tests.dll`:
+  Passed 152, Failed 0 (this task's 135 plus master's new cases). No test file edited by the merge.
+- `./bin/dev deps check`: not needed, no package reference changed.
+
 ### Review
 
 Rounds: 2. Roster: general. Round 1 effort 3, turn cap 200. Round 2 effort 2, turn cap 120, scoped to the fix since round 1 (`ddb3b25`).
