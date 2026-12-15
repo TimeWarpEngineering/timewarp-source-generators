@@ -53,39 +53,34 @@ jobs:
 
       # Prefer NuGet Trusted Publishing (OIDC). Fall back to org API key when no trust
       # policy exists yet for this package (common on first release under a new policy).
+      # Only a release continues past a failed login (dev workflow then uses the secret).
+      # A probe fails on a failed login. Task 055-007.
       - name: NuGet login (OIDC Trusted Publishing)
         if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'probe')
         id: nuget-login
-        continue-on-error: true
+        continue-on-error: ${{ github.event_name == 'release' }}
         uses: nuget/login@v1
         with:
           user: TimeWarp.Enterprises
 
+      # Runs after a failed login too, so the probe names the failure. OK prints only
+      # when the login outcome is success. Task 055-007.
       - name: Trusted publishing probe result
-        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'probe'
-        run: echo "Trusted publishing OK — OIDC exchange succeeded for this repo + workflow.yml. (A failure of the NuGet login step above means the policy is missing or misconfigured on NuGet.org.)"
+        if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && inputs.mode == 'probe' }}
+        env:
+          LOGIN_OUTCOME: ${{ steps.nuget-login.outcome }}
+        run: ./.github/scripts/trusted-publishing-probe.ps1 -LoginOutcome $env:LOGIN_OUTCOME
 
       - name: Run CI Pipeline
         if: github.event_name != 'workflow_dispatch' || inputs.mode != 'probe'
         env:
-          # OIDC key if login succeeded; otherwise org secrets (either name used historically)
-          NUGET_API_KEY_OIDC: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
-          NUGET_API_KEY_SECRET: ${{ secrets.PUBLISH_TO_NUGET_ORG || secrets.NUGET_API_KEY }}
-        run: |
-          if ('${{ github.event_name }}' -eq 'release') {
-            $apiKey = $env:NUGET_API_KEY_OIDC
-            if ([string]::IsNullOrEmpty($apiKey)) {
-              Write-Host 'OIDC Trusted Publishing unavailable; using org NuGet API key secret.'
-              $apiKey = $env:NUGET_API_KEY_SECRET
-            }
-            if ([string]::IsNullOrEmpty($apiKey)) {
-              Write-Host '::error::No NuGet API key from OIDC or secrets.PUBLISH_TO_NUGET_ORG / NUGET_API_KEY.'
-              exit 1
-            }
-            dotnet run --file tools/dev-cli/dev.cs -- workflow --api-key $apiKey
-          } else {
-            dotnet run --file tools/dev-cli/dev.cs -- workflow
-          }
+          # Release events only: OIDC key if login succeeded, and the org secret (either
+          # name used historically). dev workflow reads these variables, prefers OIDC,
+          # and prints only which source it used. The key is never a command argument.
+          # Task 055-007.
+          NUGET_API_KEY_OIDC: ${{ github.event_name == 'release' && steps.nuget-login.outputs.NUGET_API_KEY || '' }}
+          NUGET_API_KEY_SECRET: ${{ github.event_name == 'release' && (secrets.PUBLISH_TO_NUGET_ORG || secrets.NUGET_API_KEY) || '' }}
+        run: dotnet run --file tools/dev-cli/dev.cs -- workflow
 
       # The workflow test step wraps each console in dotnet-coverage.
       - name: coverage

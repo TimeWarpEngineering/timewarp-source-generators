@@ -25,6 +25,8 @@
     <!-- Include command files in compilation -->
     <Compile Include="global-usings.cs" />
     <Compile Include="endpoints/**/*.cs" />
+    <!-- Pure CI decision logic. The dev-cli test console compiles the same files. Task 055-007. -->
+    <Compile Include="ci/**/*.cs" />
   </ItemGroup>
 
   <ItemGroup>
