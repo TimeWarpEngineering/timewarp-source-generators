@@ -24,17 +24,17 @@ public static class Program
       {
         await testCase.Body();
         passed++;
-        Console.WriteLine($"PASS {testCase.Name}");
+        TimeWarp.Terminal.Terminal.WriteLine($"PASS {testCase.Name}");
       }
       catch (Exception exception)
       {
         failed++;
-        Console.WriteLine($"FAIL {testCase.Name}: {exception.Message}");
+        TimeWarp.Terminal.Terminal.WriteLine($"FAIL {testCase.Name}: {exception.Message}");
       }
     }
 
-    Console.WriteLine();
-    Console.WriteLine($"Passed: {passed}  Failed: {failed}  Total: {cases.Length}");
+    TimeWarp.Terminal.Terminal.WriteLine();
+    TimeWarp.Terminal.Terminal.WriteLine($"Passed: {passed}  Failed: {failed}  Total: {cases.Length}");
     return failed == 0 ? 0 : 1;
   }
 }

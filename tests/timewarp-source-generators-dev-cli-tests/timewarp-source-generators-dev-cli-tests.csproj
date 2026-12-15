@@ -6,8 +6,6 @@
     <RootNamespace>TimeWarp.SourceGenerators.DevCliTests</RootNamespace>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <!-- Test console uses System.Console; repo BannedSymbols target production CLIs -->
-    <NoWarn>$(NoWarn);RS0030</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
@@ -20,6 +18,8 @@
     <Compile Include="$(PkgTimeWarp_Nuru_DevCli)/content/any/services/ci-mode.cs" Link="devcli/ci-mode.cs" />
     <!-- Runs the trusted-publishing probe script with simulated login outcomes. -->
     <PackageReference Include="TimeWarp.Amuru" />
+    <!-- Output goes through TimeWarp.Terminal; System.Console is banned (RS0030). -->
+    <PackageReference Include="TimeWarp.Terminal" />
   </ItemGroup>
 
 </Project>
