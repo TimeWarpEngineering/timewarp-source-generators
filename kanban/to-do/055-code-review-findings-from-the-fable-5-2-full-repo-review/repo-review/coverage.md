@@ -15,5 +15,7 @@ A = `source/timewarp-source-generators/`, F = `source/timewarp-source-generators
 | T/program.cs | stem | sampled | Dispatch only here; also covered in harness |
 | A/file-*, A/global-usings-rule*, A/source-file-ownership.cs, T/file-*, T/global-usings-rule*, C/ | files | examined | Full file policy, helper, fixtures and smoke inputs |
 | Global-usings analyzer reference | files | skipped | Reviewer stopped at source and fixtures |
+| A/comment-*, A/purpose-*, F/comment-*, T/comment-*, T/purpose-* | comments | examined | Production and tests, including source-file-ownership.cs |
+| Comment-specific docs and external parity | comments | skipped | No external implementation comparison |
 
 Static inspection only. Earlier recorded experiments and current code inspection are distinct from a new execution.
