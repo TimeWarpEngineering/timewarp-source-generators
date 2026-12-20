@@ -26,6 +26,12 @@ Gates run on this tree:
 Smoke: `dotnet run --file tools/dev-cli/dev.cs -- self-install`, then `./bin/dev build`.
 Expect: both succeed with no NU1605 and no new warnings. `./bin/dev --capabilities` lists the build and test endpoints.
 
+### Review disposition
+
+Round 1, general, effort 1 — accepted-exceptions. No bugs or suggestions. One nit (M1, wontfix), zero open and zero fixed. See [framework](review/review-framework.md), [merged review](review/round-1/merged.md) and [verdict](review/round-1/verdict.json).
+
+**Disposition notes** — M1 concerns the scope described above. Terminal also serves two development projects outside the solution, `spikes/analyzer-hot-paths` and `spikes/partial-properties-csharp13/partial-property-test`. The recorded gates do not establish that these spikes build. Nuru requires the Amuru and Terminal minimums directly. Amuru.Tools moved in step with Amuru. This clarification preserves the original validation record and resolves the ambiguity without a product change or a fix pass.
+
 ## Spec corrections
 
 - Original: "Every outdated pin is dev-only. Bump them." (TimeWarp.Nuru*, filter only)
@@ -36,3 +42,9 @@ Expect: both succeed with no NU1605 and no new warnings. `./bin/dev --capabiliti
 ## Session
 
 - Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 0970e4ad-6c34-4e24-9858-fa5b221f236b, max-turns 500, Done — 2026-12-20T15:03:00Z
+- Review round 1 — Codex general reviewer, effort 1, uncapped, session 01a293fa-b0f9-75c1-a4db-8ef59c59f018. Read-only dependency inspection by /root/inspect (gpt-6.2-sol).
+- Review oracle: review by reviewer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 80), artifacts verdict.json — 2026-12-20T15:04:30Z
+
+## Review
+
+- Round 1: Done
