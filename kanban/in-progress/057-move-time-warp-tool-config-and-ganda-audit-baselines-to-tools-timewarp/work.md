@@ -66,3 +66,7 @@ Checks:
 ```
 
 Probe logs (outside the checkout, not committed): /tmp/t057/p5.log, /tmp/t057/q4.log, /tmp/t057/p6.log, /tmp/t057/q6.log, /tmp/t057/q6probe.log.
+
+## Session
+
+- Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 636a39f3-0124-436e-aa75-eebfc0c57427, max-turns 500, Done — 2026-12-21T09:17:19Z
