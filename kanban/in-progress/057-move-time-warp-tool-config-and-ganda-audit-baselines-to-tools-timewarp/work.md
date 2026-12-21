@@ -67,6 +67,19 @@ Checks:
 
 Probe logs (outside the checkout, not committed): /tmp/t057/p5.log, /tmp/t057/q4.log, /tmp/t057/p6.log, /tmp/t057/q6.log, /tmp/t057/q6probe.log.
 
+### Review
+
+Round 1 (general, effort 1) was clean. There were 0 bugs, 0 suggestions and 0 nits, with 0 open, fixed or wontfix. Both moves preserve blob IDs and modes, and the workflow comment names the correct path. The recorded classifier and suppression probes cover both consumers. Q10 remains with the host and Q11 follows merge.
+
+See `review/review-framework.md`, `review/round-1/merged.md` and `review/round-1/verdict.json`.
+
 ## Session
 
+- Round 1 general reviewer, Codex session 01a297e4-7516-73e1-aaa3-1cc484e04194, effort 1, uncapped. The paths helper checked tracked references.
+
 - Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 636a39f3-0124-436e-aa75-eebfc0c57427, max-turns 500, Done — 2026-12-21T09:17:19Z
+- Review oracle: review by reviewer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 80), artifacts verdict.json — 2026-12-21T09:18:29Z
+
+## Review
+
+- Round 1: Done
