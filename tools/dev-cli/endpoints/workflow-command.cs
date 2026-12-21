@@ -13,7 +13,7 @@
 // ...) it prints its message and the run exits 0. Every other event builds.
 // workflow.yml has no paths filter on pull_request, so every pull request
 // reports CI. readme.md and assets/** are packed into the nupkg, so
-// .timewarp/dev.jsonc declares them under pullRequestBuild.buildPaths.
+// .tools/timewarp/dev-cli/dev.jsonc declares them under pullRequestBuild.buildPaths.
 // Task 043.
 //   release:  API key -> tag match -> NuGet lookup -> clean -> build -> test -> push
 // The release API key comes only from the environment (ReleaseApiKey:
