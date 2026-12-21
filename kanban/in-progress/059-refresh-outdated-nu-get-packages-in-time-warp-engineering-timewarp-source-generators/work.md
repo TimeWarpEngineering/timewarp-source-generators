@@ -27,6 +27,10 @@ Gates run:
 - Test files: none added or edited. The change touches package pins only, no production code. CI runs the full suite on the PR.
 - `ganda repo audit --fix`: pass, 44 passed, 0 failed, 0 warnings. It fixed `released-version` (Version 1.0.0-beta.23 → 1.0.0-beta.24), committed with this work.
 
+### Review disposition
+
+Round 1, effort 1, roster `general`. Counts: bug 0, suggestion 0, nit 0 (open 0, fixed 0, wontfix 0). Disposition: clean. The goal restatement matches the task. The host writes `review/round-1/` from the review answer. Budget is in `review/review-framework.md`. No `review/disposition.md` in a walk; the answer carries the disposition.
+
 ## Spec corrections
 
 - Original: "Do not change <Version> in source/Directory.Build.props: the wave merges this task and does not release this repo."
@@ -35,3 +39,9 @@ Gates run:
 ## Session
 
 - Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 92572c84-5914-4e46-8df4-38b0cfd5fc5e, max-turns 500, Done — 2026-12-21T17:53:28Z
+- Review oracle: round 1, general, effort 1, grok (model grok-4.7), 2026-12-22. Disposition clean, 0 findings.
+- Review oracle: review by reviewer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7-build), session 01a299bd-0f05-7311-8545-2db8a749535a, max-turns 80, artifacts verdict.json — 2026-12-21T17:57:35Z
+
+## Review
+
+- Round 1: Done
