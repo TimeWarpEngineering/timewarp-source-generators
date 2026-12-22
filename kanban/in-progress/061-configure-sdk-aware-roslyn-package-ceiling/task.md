@@ -22,11 +22,11 @@ a release as part of this task.
 
 ## Checklist
 
-- [ ] Inspect and document the glob's exact matched package IDs and current SDK/Roslyn version.
-- [ ] Add the SDK-aware ceiling to root `.editorconfig` without disturbing other audit settings.
-- [ ] Verify audit, outdated selection/deferred versions, and wave dry-run with installed Ganda.
-- [ ] Run compatible build and relevant tests; record results and limitations.
-- [ ] Keep task 060, package pins, and releases untouched.
+- [x] Inspect and document the glob's exact matched package IDs and current SDK/Roslyn version.
+- [x] Add the SDK-aware ceiling to root `.editorconfig` without disturbing other audit settings.
+- [x] Verify audit, outdated selection/deferred versions, and wave dry-run with installed Ganda.
+- [x] Run compatible build and relevant tests; record results and limitations.
+- [x] Keep task 060, package pins, and releases untouched.
 
 ## Session
 
