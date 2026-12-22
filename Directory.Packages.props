@@ -5,9 +5,9 @@
   </PropertyGroup>
 
   <ItemGroup Label="Roslyn">
-    <PackageVersion Include="Microsoft.CodeAnalysis.Analyzers" Version="5.12.0" />
-    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
-    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="5.12.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.Analyzers" Version="5.13.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.13.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="5.13.0" />
   </ItemGroup>
 
   <ItemGroup Label="Code Analyzers">
@@ -19,10 +19,10 @@
   </ItemGroup>
 
   <ItemGroup Label="Dev CLI">
-    <PackageVersion Include="TimeWarp.Nuru" Version="4.0.0-beta.26" />
-    <PackageVersion Include="TimeWarp.Nuru.DevCli" Version="4.0.0-beta.26" />
-    <PackageVersion Include="TimeWarp.Amuru" Version="3.0.0-beta.15" />
-    <PackageVersion Include="TimeWarp.Amuru.Tools" Version="3.0.0-beta.15" />
-    <PackageVersion Include="TimeWarp.Terminal" Version="2.0.0-beta.9" />
+    <PackageVersion Include="TimeWarp.Nuru" Version="4.0.0-beta.28" />
+    <PackageVersion Include="TimeWarp.Nuru.DevCli" Version="4.0.0-beta.28" />
+    <PackageVersion Include="TimeWarp.Amuru" Version="3.0.0-beta.17" />
+    <PackageVersion Include="TimeWarp.Amuru.Tools" Version="3.0.0-beta.17" />
+    <PackageVersion Include="TimeWarp.Terminal" Version="2.0.0-beta.10" />
   </ItemGroup>
 </Project>
