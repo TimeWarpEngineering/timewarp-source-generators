@@ -4,6 +4,7 @@
 - Scope: configure and verify the SDK-aware Roslyn ceiling in a separate task; task 060 remains untouched.
 
 - Implemented in the task 061 claim on 2026-12-22.
+- Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-22T12:05:10Z
 
 ## Goal (implementer restatement)
 
