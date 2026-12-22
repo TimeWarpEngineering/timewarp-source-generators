@@ -23,3 +23,11 @@ Version: set <Version> in source/Directory.Build.props from 1.0.0-beta.24 to 1.0
 
 - Minted by ganda task wave run 20261222T090300Z-9eb0b2
 - Wave plan: release 1.0.0-beta.25
+
+## Resume note
+
+2026-12-22
+
+```text
+Resume with latest master including task 061 / PR #77 and the SDK-aware Roslyn ceiling. The ceiling filters candidate upgrades; it does not downgrade already-pinned 5.13 packages. Restore the incompatible Microsoft.CodeAnalysis pins to 5.12.0 for selected SDK 11.0.101 (Roslyn 5.12), preserve other valid updates, and rerun ceiling-aware Ganda audit, nuget outdated, and wave dry-run to replace stale task assumptions. If only dev-only pins remain, do not force a beta.25 release or release-only version bump. Honor audit --fix and validate build/tests with CS9057 resolved. No release or broader wave resume.
+```
