@@ -2,6 +2,7 @@
 
 - Implementation by Codex for task 060 (2026-12-22).
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Blocked — 2026-12-22T09:13:12Z
+- Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-22T12:15:18Z
 
 ## Goal (implementer restatement)
 
@@ -21,22 +22,27 @@
 - Edit Directory.Packages.props in this repo only.
 - Version: set <Version> in source/Directory.Build.props from 1.0.0-beta.24 to 1.0.0-beta.25 in this pull request. The prerelease suffix is -beta.N, never +beta.N. The wave releases it after merge.
 
+- Resume with latest master including task 061 / PR #77 and the SDK-aware Roslyn ceiling.
+- The ceiling filters candidate upgrades; it does not downgrade already-pinned 5.13 packages.
+- Restore the incompatible Microsoft.CodeAnalysis pins to 5.12.0 for selected SDK 11.0.101 (Roslyn 5.12), preserve other valid updates, and rerun ceiling-aware Ganda audit, nuget outdated, and wave dry-run to replace stale task assumptions.
+- If only dev-only pins remain, do not force a beta.25 release or release-only version bump.
+- Honor audit --fix and validate build/tests with CS9057 resolved.
+- No release or broader wave resume.
+
+## Notes
+
+The first attempt failed with CS9057. `ganda repo fix CS9057 --dry-run` found no code fix. The 2026-12-22 resume note supersedes the original Roslyn and release targets. Applied the exact .editorconfig ceiling from origin/master (PR #77) to this claim and restored its Roslyn and source versions. The ceiling only filters candidates, so the earlier 5.13 pins needed an explicit rollback.
+
 ## Results
 
-Updated the three Roslyn and five dev CLI package pins and set TimeWarp.SourceGenerators to 1.0.0-beta.25. The test console loads the in-tree generator as an analyzer. The installed .NET 11.0.101 SDK runs Roslyn 5.12 and cannot load the generator built against 5.13. The workflow selects SDK 11.0.x. Resume with a compatible compiler or revise the task to defer the Roslyn upgrade.
+Updated the dev CLI dependencies to Nuru and Nuru.DevCli 4.0.0-beta.28, Amuru and Amuru.Tools 3.0.0-beta.17, and Terminal 2.0.0-beta.10. Keeping Roslyn at 5.12.0 lets SDK 11.0.101 load the generator without CS9057. The wave preview found only dev dependencies, so TimeWarp.SourceGenerators stays at 1.0.0-beta.24.
 
 ### How to validate
 
-- Smoke — Run `./bin/dev build` with a compiler supporting Roslyn 5.13.
-- Expect — The test console loads the generator, the build succeeds and the beta.25 package is produced.
-
-### Gate results
-
-- `./bin/dev build` failed with CS9057 in timewarp-source-generators-test-console after producing the beta.25 package. The compiler reported 5.12.0.0 versus the generator's required 5.13.0.0.
-- `ganda repo fix CS9057 --dry-run` found no code fix and proposed no edits.
-- No test files or production types changed. No targeted test run applies.
-- `ganda repo audit --fix` passed all 44 checks with zero warnings and no edits.
-
-## Blocked
-
-2026-12-22: Provide a compatible SDK with Roslyn 5.13 or newer for local and CI builds, or revise task 060 to defer the Roslyn upgrade.
+- Smoke — Run `./bin/dev build` on SDK 11.0.101 and run the compiled test programs below. Expect the test console to load the generator and print all four fixtures. The build passed with zero warnings and errors.
+- `dotnet tests/timewarp-source-generators-analyzer-tests/bin/Release/net11.0/timewarp-source-generators-analyzer-tests.dll` passed 165 tests.
+- `dotnet tests/timewarp-source-generators-dev-cli-tests/bin/Release/net11.0/timewarp-source-generators-dev-cli-tests.dll` passed 35 tests.
+- `dotnet tests/timewarp-source-generators-test-console/bin/Release/net11.0/timewarp-source-generators-test-console.dll` printed all four expected outputs. These projects use compiled entry points, with no standalone test files changed.
+- `ganda nuget outdated` found all ten pins current and deferred three incompatible 5.13.0 candidates.
+- `ganda task wave --reposet check060 --dry-run --verbose` against the master checkout in an isolated single-repo reposet confirmed five dev-only updates, zero library updates and zero releases.
+- `ganda repo audit --fix` passed all 44 checks with no warnings or edits.
