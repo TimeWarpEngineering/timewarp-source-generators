@@ -299,3 +299,6 @@ global-usings-analyzer.severity = off
 # .nuget-cache = local package cache (gitignored; package basenames are not ours)
 # generated / .generated / build = generator/build outputs
 kebab-path-names.prune = .nuget-cache,generated,.generated,build,_ai,spikes
+
+# Keep Roslyn packages compatible with the compiler in the selected SDK.
+package-pin-currency.ceiling = Microsoft.CodeAnalysis.*=sdk-roslyn
