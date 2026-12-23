@@ -2,16 +2,16 @@
 
 - Phase: challenge
 - Status: active
-- Next action: challenge round 1 (not started): write `challenge/round-1/<challenger>.md` with one verdict for each of the 43 `open` rows in findings.md, plus misses as `RR-x-02` onward; use a model other than claude-opus-5-6, which raised every finding; read synthesis.md for RR-x-01, RR-basecall-03 and RR-typestem-06, the linked evidence for the rest; then round 2 or phase `disposition`
+- Next action: challenge round 2: write `challenge/round-2/<challenger>.md` with one verdict on each round-1 Revise (RR-filerules-03, RR-filerules-04, RR-typestem-03, RR-packaging-07, corrected claims in challenge/round-1/grok-4.7.md) and on miss RR-x-02; challenger must not be grok-4.7 / reviewer-grok-r1 (wrote those Revises and raised RR-x-02) and must not be claude-opus-5-6 (raised the four revised findings); then phase `disposition`
 - Snapshot: 55e110f47 (see scope.md, Local change identity)
-- Updated: 2026-12-23 by claude-opus-5-6 / c0a85873-f8d4-4e90-a8b4-6c87e03f60a2
+- Updated: 2026-12-23 by grok-4.7 / reviewer-grok-r1
 
 ## Budgets
 | Budget | Limit | Used |
 |--------|-------|------|
 | Boundary reviews | 6 | 6 |
 | Files per boundary reviewer | 40 | - |
-| Challenge rounds | 2 | 0 |
+| Challenge rounds | 2 | 1 |
 | Debate iterations each | 3 | 0 |
 | Launcher units per run | 24 | - |
 
@@ -25,5 +25,6 @@
 - 2026-12-23 boundary packaging done, claude-opus-5-6 / 0115b117-a047-451e-82a8-6d523d61987b -> boundaries/packaging/opus-0115b117-a047-451e-82a8-6d523d61987b.md
 - 2026-12-23 boundary delivery done, claude-opus-5-6 / d39d1d6e-86b3-4475-88a7-49869b7dc55d -> boundaries/delivery/opus-d39d1d6e-86b3-4475-88a7-49869b7dc55d.md
 - 2026-12-23 synthesis done, claude-opus-5-6 / c0a85873-f8d4-4e90-a8b4-6c87e03f60a2 -> synthesis.md
+- 2026-12-23 challenge round 1 done, grok-4.7 / reviewer-grok-r1 -> challenge/round-1/grok-4.7.md
 
 ## Failures

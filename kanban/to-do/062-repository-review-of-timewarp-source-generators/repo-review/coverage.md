@@ -28,3 +28,7 @@ Statuses: `examined`, `sampled`, `skipped`, `unverified`.
 | Recorded test, build and audit results | none | unverified | taken from tasks 060 and 061; nothing was rerun |
 | `kanban/` | none | skipped | out of scope; intent evidence only |
 | `artifacts/`, `bin/`, `obj/` | none | skipped | ignored build output, out of scope |
+
+## Challenge round 1
+
+Re-read the cited lines for the 43 open findings. No area status changed. Miss RR-x-02 is `readme.md`, already examined under `packaging`.
