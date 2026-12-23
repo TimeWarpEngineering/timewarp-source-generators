@@ -1,10 +1,10 @@
 # Repository review state
 
-- Phase: synthesis
+- Phase: challenge
 - Status: active
-- Next action: write `synthesis.md` (not started): merge duplicates, follow cross-boundary edges into `RR-x-NN`, rank; all six boundaries are checkpointed, start from findings.md, then phase `challenge`
+- Next action: challenge round 1 (not started): write `challenge/round-1/<challenger>.md` with one verdict for each of the 43 `open` rows in findings.md, plus misses as `RR-x-02` onward; use a model other than claude-opus-5-6, which raised every finding; read synthesis.md for RR-x-01, RR-basecall-03 and RR-typestem-06, the linked evidence for the rest; then round 2 or phase `disposition`
 - Snapshot: 55e110f47 (see scope.md, Local change identity)
-- Updated: 2026-12-23 by claude-opus-5-6 / d39d1d6e-86b3-4475-88a7-49869b7dc55d
+- Updated: 2026-12-23 by claude-opus-5-6 / c0a85873-f8d4-4e90-a8b4-6c87e03f60a2
 
 ## Budgets
 | Budget | Limit | Used |
@@ -24,5 +24,6 @@
 - 2026-12-23 boundary typestem done, claude-opus-5-6 / 5898109e-f5e5-41c4-a985-98a52ca8d7c1 -> boundaries/typestem/opus-5898109e-f5e5-41c4-a985-98a52ca8d7c1.md
 - 2026-12-23 boundary packaging done, claude-opus-5-6 / 0115b117-a047-451e-82a8-6d523d61987b -> boundaries/packaging/opus-0115b117-a047-451e-82a8-6d523d61987b.md
 - 2026-12-23 boundary delivery done, claude-opus-5-6 / d39d1d6e-86b3-4475-88a7-49869b7dc55d -> boundaries/delivery/opus-d39d1d6e-86b3-4475-88a7-49869b7dc55d.md
+- 2026-12-23 synthesis done, claude-opus-5-6 / c0a85873-f8d4-4e90-a8b4-6c87e03f60a2 -> synthesis.md
 
 ## Failures

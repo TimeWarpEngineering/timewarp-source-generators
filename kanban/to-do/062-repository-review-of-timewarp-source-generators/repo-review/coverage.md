@@ -24,6 +24,7 @@ Statuses: `examined`, `sampled`, `skipped`, `unverified`.
 | Git hooks, tool config, `nuget.config`, `.gitignore`, `.mailmap`, `.envrc`, editor task | `delivery` | examined | read in full; hooks not run |
 | Avatar SVGs | `delivery` | sampled | header only |
 | DevCli package, Amuru.Tools, sibling dev CLIs and workflows | `delivery` | sampled | the cited files, then text searches |
+| Cross-boundary edges, merged findings, reviewer conflicts | synthesis | sampled | the cited lines in A, F and T, then eight sibling repositories and their task records; nothing was built or run |
 | Recorded test, build and audit results | none | unverified | taken from tasks 060 and 061; nothing was rerun |
 | `kanban/` | none | skipped | out of scope; intent evidence only |
 | `artifacts/`, `bin/`, `obj/` | none | skipped | ignored build output, out of scope |
