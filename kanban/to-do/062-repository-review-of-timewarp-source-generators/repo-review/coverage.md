@@ -1,0 +1,21 @@
+# Coverage
+
+One row per area. A `skipped` row marked "pending" has not been reached yet; its boundary unit replaces the row.
+Statuses: `examined`, `sampled`, `skipped`, `unverified`.
+
+| Area | Boundary | Status | Reason |
+|------|----------|--------|--------|
+| Project manifests, props, `.slnx`, `Directory.Packages.props` | `packaging` | sampled | inventory read them for edges; rubric review pending |
+| TWA0055 analyzer, shape, marker, fix, tests, docs | `basecall` | skipped | pending; inventory read regions and the emitted marker only |
+| TW0001, TW0007, TWA0038, path helpers, tests, C, docs | `filerules` | skipped | pending; inventory read regions and `A/file-name-rule-analyzer.cs` |
+| TWA0004, TWA0053, TWA0054, fix, tests, docs | `regions` | skipped | pending; inventory read regions, `A/comment-region-analyzer.cs` and `A/purpose-region-analyzer.cs` |
+| TWA0023, skip set, tests, docs | `typestem` | skipped | pending; inventory read regions only |
+| HP spike | `typestem` | skipped | pending; inventory read regions and the manifest only |
+| Test harness (driver, runner, assertions) | `packaging` | skipped | pending; inventory read regions only |
+| PP spike, `spikes/overview.md` | `packaging` | skipped | pending; inventory read the manifest and overview |
+| Readme, glossary, releases, documentation outside rule pages | `packaging` | sampled | inventory compared the overview pages with the diagram; `documentation/releases.md` not read |
+| Dev CLI, DT, workflow, probe script | `delivery` | sampled | inventory read three handlers, the workflow and the probe for ownership; rubric review pending |
+| Git hooks, tool config, `nuget.config`, `.gitignore`, editor tasks, avatars | `delivery` | skipped | pending; inventory read two hooks and the tool config |
+| Recorded test, build and audit results | none | unverified | taken from tasks 060 and 061; nothing was rerun |
+| `kanban/` | none | skipped | out of scope; intent evidence only |
+| `artifacts/`, `bin/`, `obj/` | none | skipped | ignored build output, out of scope |

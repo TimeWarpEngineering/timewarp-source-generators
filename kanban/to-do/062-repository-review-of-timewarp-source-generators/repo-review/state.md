@@ -1,10 +1,10 @@
 # Repository review state
 
-- Phase: inventory
+- Phase: boundary-review
 - Status: active
-- Next action: inventory: SKILL.md steps 1 and 2; complete scope.md (boundaries, budgets), write inventory.md and architecture.md
+- Next action: review boundary `basecall` (not started); paths in scope.md Boundaries, then `filerules`, `regions`, `typestem`, `packaging`, `delivery`
 - Snapshot: 55e110f47 (see scope.md, Local change identity)
-- Updated: 2026-12-23 by ganda repo review
+- Updated: 2026-12-23 by claude-opus-5-6 / 6f610ccc-37db-4859-8b82-d4f739c437fe
 
 ## Budgets
 | Budget | Limit | Used |
@@ -17,5 +17,6 @@
 
 ## Checkpoints
 - 2026-12-23 workspace created by ganda repo review -> state.md, scope.md
+- 2026-12-23 inventory done, claude-opus-5-6 / 6f610ccc-37db-4859-8b82-d4f739c437fe -> scope.md, inventory.md, architecture.md
 
 ## Failures
