@@ -5,7 +5,7 @@ Statuses: `examined`, `sampled`, `skipped`, `unverified`.
 
 | Area | Boundary | Status | Reason |
 |------|----------|--------|--------|
-| Project manifests, props, `.slnx`, `Directory.Packages.props` | `packaging` | sampled | inventory read them for edges; rubric review pending |
+| Project manifests, props, `.slnx`, `.editorconfig`, `BannedSymbols.txt`, release tables, global usings | `packaging` | examined | read in full; A and F built in two temporary variants |
 | TWA0055 analyzer, shape, marker, fix, tests, docs | `basecall` | examined | all 13 files read in full; the test suite was not run |
 | Consumer use of TWA0055 in sibling repositories | `basecall` | sampled | text search, then four repositories at the cited lines |
 | TW0001, TW0007, TWA0038, path helpers, tests, C, docs | `filerules` | examined | all 27 files read in full; the test suite and the smoke console were not run |
@@ -15,9 +15,11 @@ Statuses: `examined`, `sampled`, `skipped`, `unverified`.
 | TWA0023, skip set, tests, docs | `typestem` | examined | all 9 files read in full; the analyzer was run on a probe and three sibling sources, the test suite was not run |
 | Consumer use of TWA0023 in sibling repositories | `typestem` | sampled | text searches, then the cited lines and five attribute copies |
 | HP spike | `typestem` | examined | all 14 files read in full; not built or rerun |
-| Test harness (driver, runner, assertions) | `packaging` | skipped | pending; inventory read regions only |
-| PP spike, `spikes/overview.md` | `packaging` | skipped | pending; inventory read the manifest and overview |
-| Readme, glossary, releases, documentation outside rule pages | `packaging` | sampled | inventory compared the overview pages with the diagram; `documentation/releases.md` not read |
+| Test harness (driver, failure tests, assertions, runner, manifest) | `packaging` | examined | read in full; the test suite was not run |
+| PP spike, `spikes/overview.md` | `packaging` | examined | read in full; not built |
+| Readme, glossary, release notes, documentation outside rule pages | `packaging` | examined | read in full and compared with the code last |
+| `unlicense.md`, `assets/logo.png`, `skills/.gitkeep` | `packaging` | sampled | first lines, image header, empty file |
+| Published beta.23 package and sibling manifests | `packaging` | sampled | nuspec, file list, nuget.org record, text searches |
 | Dev CLI, DT, workflow, probe script | `delivery` | sampled | inventory read three handlers, the workflow and the probe for ownership; rubric review pending |
 | Git hooks, tool config, `nuget.config`, `.gitignore`, editor tasks, avatars | `delivery` | skipped | pending; inventory read two hooks and the tool config |
 | Recorded test, build and audit results | none | unverified | taken from tasks 060 and 061; nothing was rerun |
