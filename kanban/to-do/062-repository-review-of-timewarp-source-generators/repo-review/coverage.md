@@ -12,8 +12,9 @@ Statuses: `examined`, `sampled`, `skipped`, `unverified`.
 | Consumer use of TW0001, TW0007 and TWA0038 in sibling repositories | `filerules` | sampled | text search, then the cited sections of three repositories |
 | TWA0004, TWA0053, TWA0054, fix, tests, docs | `regions` | examined | all 12 files read in full; the fix was run on four snippets, the test suite was not run |
 | Consumer use of TWA0004, TWA0053 and TWA0054 in sibling repositories | `regions` | sampled | line-based counts over 33 checkouts, then the cited files of four repositories |
-| TWA0023, skip set, tests, docs | `typestem` | skipped | pending; inventory read regions only |
-| HP spike | `typestem` | skipped | pending; inventory read regions and the manifest only |
+| TWA0023, skip set, tests, docs | `typestem` | examined | all 9 files read in full; the analyzer was run on a probe and three sibling sources, the test suite was not run |
+| Consumer use of TWA0023 in sibling repositories | `typestem` | sampled | text searches, then the cited lines and five attribute copies |
+| HP spike | `typestem` | examined | all 14 files read in full; not built or rerun |
 | Test harness (driver, runner, assertions) | `packaging` | skipped | pending; inventory read regions only |
 | PP spike, `spikes/overview.md` | `packaging` | skipped | pending; inventory read the manifest and overview |
 | Readme, glossary, releases, documentation outside rule pages | `packaging` | sampled | inventory compared the overview pages with the diagram; `documentation/releases.md` not read |

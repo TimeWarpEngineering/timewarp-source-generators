@@ -8,3 +8,4 @@ Review state: [repo-review/state.md](repo-review/state.md). Findings: [repo-revi
 - 2026-12-23 boundary basecall: claude-opus-5-6 / 6b7f5c90-6459-4749-9b2c-6b181a62453d
 - 2026-12-23 boundary filerules: claude-opus-5-6 / e23afe33-08cd-40d8-b8a6-9bab92383105
 - 2026-12-23 boundary regions: claude-opus-5-6 / b6b56f4a-223e-4638-9c0e-297df6b6b6d0
+- 2026-12-23 boundary typestem: claude-opus-5-6 / 5898109e-f5e5-41c4-a985-98a52ca8d7c1
