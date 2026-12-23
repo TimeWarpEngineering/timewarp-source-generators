@@ -20,8 +20,10 @@ Statuses: `examined`, `sampled`, `skipped`, `unverified`.
 | Readme, glossary, release notes, documentation outside rule pages | `packaging` | examined | read in full and compared with the code last |
 | `unlicense.md`, `assets/logo.png`, `skills/.gitkeep` | `packaging` | sampled | first lines, image header, empty file |
 | Published beta.23 package and sibling manifests | `packaging` | sampled | nuspec, file list, nuget.org record, text searches |
-| Dev CLI, DT, workflow, probe script | `delivery` | sampled | inventory read three handlers, the workflow and the probe for ownership; rubric review pending |
-| Git hooks, tool config, `nuget.config`, `.gitignore`, editor tasks, avatars | `delivery` | skipped | pending; inventory read two hooks and the tool config |
+| Dev CLI, DT, workflow, probe script | `delivery` | examined | all files read in full and compared with CI run records; dev CLI and tests not run |
+| Git hooks, tool config, `nuget.config`, `.gitignore`, `.mailmap`, `.envrc`, editor task | `delivery` | examined | read in full; hooks not run |
+| Avatar SVGs | `delivery` | sampled | header only |
+| DevCli package, Amuru.Tools, sibling dev CLIs and workflows | `delivery` | sampled | the cited files, then text searches |
 | Recorded test, build and audit results | none | unverified | taken from tasks 060 and 061; nothing was rerun |
 | `kanban/` | none | skipped | out of scope; intent evidence only |
 | `artifacts/`, `bin/`, `obj/` | none | skipped | ignored build output, out of scope |
