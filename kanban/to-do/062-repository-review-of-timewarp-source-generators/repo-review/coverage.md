@@ -6,7 +6,8 @@ Statuses: `examined`, `sampled`, `skipped`, `unverified`.
 | Area | Boundary | Status | Reason |
 |------|----------|--------|--------|
 | Project manifests, props, `.slnx`, `Directory.Packages.props` | `packaging` | sampled | inventory read them for edges; rubric review pending |
-| TWA0055 analyzer, shape, marker, fix, tests, docs | `basecall` | skipped | pending; inventory read regions and the emitted marker only |
+| TWA0055 analyzer, shape, marker, fix, tests, docs | `basecall` | examined | all 13 files read in full; the test suite was not run |
+| Consumer use of TWA0055 in sibling repositories | `basecall` | sampled | text search, then four repositories at the cited lines |
 | TW0001, TW0007, TWA0038, path helpers, tests, C, docs | `filerules` | skipped | pending; inventory read regions and `A/file-name-rule-analyzer.cs` |
 | TWA0004, TWA0053, TWA0054, fix, tests, docs | `regions` | skipped | pending; inventory read regions, `A/comment-region-analyzer.cs` and `A/purpose-region-analyzer.cs` |
 | TWA0023, skip set, tests, docs | `typestem` | skipped | pending; inventory read regions only |
