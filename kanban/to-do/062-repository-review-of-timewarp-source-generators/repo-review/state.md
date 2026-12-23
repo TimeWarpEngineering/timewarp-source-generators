@@ -2,14 +2,14 @@
 
 - Phase: boundary-review
 - Status: active
-- Next action: review boundary `regions` (not started); paths in scope.md Boundaries, then `typestem`, `packaging`, `delivery`
+- Next action: review boundary `typestem` (not started); paths in scope.md Boundaries, then `packaging`, `delivery`
 - Snapshot: 55e110f47 (see scope.md, Local change identity)
-- Updated: 2026-12-23 by claude-opus-5-6 / e23afe33-08cd-40d8-b8a6-9bab92383105
+- Updated: 2026-12-23 by claude-opus-5-6 / b6b56f4a-223e-4638-9c0e-297df6b6b6d0
 
 ## Budgets
 | Budget | Limit | Used |
 |--------|-------|------|
-| Boundary reviews | 6 | 2 |
+| Boundary reviews | 6 | 3 |
 | Files per boundary reviewer | 40 | - |
 | Challenge rounds | 2 | 0 |
 | Debate iterations each | 3 | 0 |
@@ -20,5 +20,6 @@
 - 2026-12-23 inventory done, claude-opus-5-6 / 6f610ccc-37db-4859-8b82-d4f739c437fe -> scope.md, inventory.md, architecture.md
 - 2026-12-23 boundary basecall done, claude-opus-5-6 / 6b7f5c90-6459-4749-9b2c-6b181a62453d -> boundaries/basecall/opus-6b7f5c90-6459-4749-9b2c-6b181a62453d.md
 - 2026-12-23 boundary filerules done, claude-opus-5-6 / e23afe33-08cd-40d8-b8a6-9bab92383105 -> boundaries/filerules/opus-e23afe33-08cd-40d8-b8a6-9bab92383105.md
+- 2026-12-23 boundary regions done, claude-opus-5-6 / b6b56f4a-223e-4638-9c0e-297df6b6b6d0 -> boundaries/regions/opus-b6b56f4a-223e-4638-9c0e-297df6b6b6d0.md
 
 ## Failures
