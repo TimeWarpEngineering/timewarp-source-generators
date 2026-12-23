@@ -1,10 +1,10 @@
 # Repository review state
 
 - Phase: challenge
-- Status: active
-- Next action: challenge round 2: write `challenge/round-2/<challenger>.md` with one verdict on each round-1 Revise (RR-filerules-03, RR-filerules-04, RR-typestem-03, RR-packaging-07, corrected claims in challenge/round-1/grok-4.7.md) and on miss RR-x-02; challenger must not be grok-4.7 / reviewer-grok-r1 (wrote those Revises and raised RR-x-02) and must not be claude-opus-5-6 (raised the four revised findings); then phase `disposition`
+- Status: parked
+- Next action: challenge round 2 still needs one verdict each on the round-1 corrected claims for RR-filerules-03, RR-filerules-04, RR-typestem-03, and RR-packaging-07 (challenge/round-1/grok-4.7.md) and on miss RR-x-02. Unblocks when a challenger other than grok-4.7 (wrote those Revises and raised RR-x-02; reviewer-grok is that same model) and other than claude-opus-5-6 (raised the four revised findings) writes `challenge/round-2/<challenger>.md`. Then phase `disposition`.
 - Snapshot: 55e110f47 (see scope.md, Local change identity)
-- Updated: 2026-12-23 by grok-4.7 / reviewer-grok-r1
+- Updated: 2026-12-23 by grok-4.7 / reviewer-grok
 
 ## Budgets
 | Budget | Limit | Used |
@@ -28,3 +28,4 @@
 - 2026-12-23 challenge round 1 done, grok-4.7 / reviewer-grok-r1 -> challenge/round-1/grok-4.7.md
 
 ## Failures
+- 2026-12-23 challenge round 2: grok-4.7 / reviewer-grok cannot verdict RR-filerules-03, RR-filerules-04, RR-typestem-03, RR-packaging-07 (revised by grok-4.7 / reviewer-grok-r1) or RR-x-02 (raised by that session). No round-2 file written. Needs a model other than grok-4.7 and claude-opus-5-6.
