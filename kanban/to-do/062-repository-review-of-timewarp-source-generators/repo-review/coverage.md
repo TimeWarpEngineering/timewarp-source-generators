@@ -8,7 +8,8 @@ Statuses: `examined`, `sampled`, `skipped`, `unverified`.
 | Project manifests, props, `.slnx`, `Directory.Packages.props` | `packaging` | sampled | inventory read them for edges; rubric review pending |
 | TWA0055 analyzer, shape, marker, fix, tests, docs | `basecall` | examined | all 13 files read in full; the test suite was not run |
 | Consumer use of TWA0055 in sibling repositories | `basecall` | sampled | text search, then four repositories at the cited lines |
-| TW0001, TW0007, TWA0038, path helpers, tests, C, docs | `filerules` | skipped | pending; inventory read regions and `A/file-name-rule-analyzer.cs` |
+| TW0001, TW0007, TWA0038, path helpers, tests, C, docs | `filerules` | examined | all 27 files read in full; the test suite and the smoke console were not run |
+| Consumer use of TW0001, TW0007 and TWA0038 in sibling repositories | `filerules` | sampled | text search, then the cited sections of three repositories |
 | TWA0004, TWA0053, TWA0054, fix, tests, docs | `regions` | skipped | pending; inventory read regions, `A/comment-region-analyzer.cs` and `A/purpose-region-analyzer.cs` |
 | TWA0023, skip set, tests, docs | `typestem` | skipped | pending; inventory read regions only |
 | HP spike | `typestem` | skipped | pending; inventory read regions and the manifest only |
