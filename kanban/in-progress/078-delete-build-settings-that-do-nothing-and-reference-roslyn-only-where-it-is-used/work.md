@@ -68,3 +68,11 @@ Removed the redundant hash exception identified in round 1 (M1). A nonempty hash
 - `./bin/dev --capabilities` has no test file parameter. No test source changed, and no standalone test covers TestCommand. CI runs the full consoles and confirms coverage on its runtime.
 - `dotnet tool restore` and `env -u DOTNET_ROLL_FORWARD dotnet tool run dotnet-coverage -- collect --nologo --output-format cobertura --output artifacts/078.cobertura.xml -- dotnet tests/*-test-console/bin/Release/net11.0/*-test-console.dll` passed. Expect smoke output and a nonempty Cobertura report. Local runtimes include .NET 10 and 11.
 - `ganda repo audit --fix` passed 45 checks with zero failures. Advisory warnings remain for build-code-style and written-paths (the existing _Imports.cs pattern and a historical task 055-009 review link).
+
+#### Conflict resolution against 8bdf03f19
+
+Kept the shared CommandRunner, TestProjects.RelativePaths and local repoRoot from master. Coverage still uses the tool manifest for roll-forward. Retained the newer round 1 corrections in this work log.
+
+- Native self-install and the five-project build above passed again with zero build warnings or errors.
+- Smoke for `tests/timewarp-source-generators-dev-cli-tests/test-project-tests.cs` (console-only, no standalone guard) after tool restore ran with `env -u DOTNET_ROLL_FORWARD dotnet tool run dotnet-coverage -- collect --nologo --output-format cobertura --output artifacts/078-cli.cobertura.xml -- dotnet run --project tests/timewarp-source-generators-dev-cli-tests --configuration Release --no-build`. Expect each solution test project exactly once and a nonempty coverage report. All 33 checks passed and the report was nonempty.
+- `ganda repo audit --fix` passed 45 checks with zero failures and the same two advisory warnings.

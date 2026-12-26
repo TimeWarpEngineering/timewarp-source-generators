@@ -13,10 +13,10 @@
 // included, or an async expression body that is only that call, looking through one
 // framework ConfigureAwait matched by symbol. await, return, assignment, a discard
 // assignment, an argument, and a non-async expression body count.
-// Abstract overrides and generated trees are out. Destructors are MethodKind.Destructor,
-// not Ordinary. Every other System.Object virtual returns a value, so IsTrackedReturn
-// excludes it. Property, indexer, and event accessors are not method declarations, so
-// they are out.
+// Abstract overrides and generated trees are out. The action registers only for
+// SyntaxKind.MethodDeclaration, which excludes destructors and property, indexer,
+// and event accessors. Every other System.Object virtual returns a value, so
+// IsTrackedReturn excludes it.
 // Opt-out: [OmitsBaseCall(reason)] matched by the exact simple name OmitsBaseCallAttribute;
 // a name that only ends with it does not match. The generator in this assembly emits that
 // type. A null, empty, or whitespace reason still reports.
@@ -64,6 +64,7 @@ public sealed class OverrideCallsBaseAnalyzer : DiagnosticAnalyzer
   private static void AnalyzeMethod(SyntaxNodeAnalysisContext context)
   {
     MethodDeclarationSyntax syntax = (MethodDeclarationSyntax)context.Node;
+    if (!syntax.Modifiers.Any(SyntaxKind.OverrideKeyword)) return;
     if (syntax.Body is null && syntax.ExpressionBody is null) return;
     if (context.SemanticModel.GetDeclaredSymbol(syntax, context.CancellationToken) is not IMethodSymbol method) return;
 
@@ -77,8 +78,6 @@ public sealed class OverrideCallsBaseAnalyzer : DiagnosticAnalyzer
     Location location,
     SyntaxNodeAnalysisContext context)
   {
-    if (method.MethodKind != MethodKind.Ordinary) return;
-    if (!method.IsOverride) return;
     if (method.OverriddenMethod is not IMethodSymbol overridden) return;
     if (overridden.IsAbstract) return;
     if (!OverrideCallsBaseShape.IsTrackedReturn(method.ReturnType)) return;
@@ -119,7 +118,7 @@ public sealed class OverrideCallsBaseAnalyzer : DiagnosticAnalyzer
     }
 
     string key = ExemptionKey(overridden);
-    foreach (string entry in raw.Split([';', ','], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+    foreach (string entry in raw.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
     {
       string normalized = entry.StartsWith("global::", StringComparison.Ordinal)
         ? entry["global::".Length..]

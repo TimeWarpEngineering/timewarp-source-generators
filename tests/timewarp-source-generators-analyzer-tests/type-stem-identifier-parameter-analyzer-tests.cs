@@ -16,6 +16,9 @@ internal static class TypeStemIdentifierParameterAnalyzerTests
 
   public static readonly (string Name, Func<Task> Body)[] Cases =
   [
+    ("setter value is skipped", SetterValue_Should_BeSkipped),
+    ("event accessor values are skipped", EventValues_Should_BeSkipped),
+    ("indexer and its parameter are skipped", Indexer_Should_BeSkipped),
     ("classic extension receiver is skipped", ClassicExtensionReceiver_Should_BeSkipped),
     ("extension block receiver is skipped", ExtensionBlockReceiver_Should_BeSkipped),
     ("lambda and anonymous method parameters warn", LambdaParameters_Should_Report),
@@ -29,6 +32,43 @@ internal static class TypeStemIdentifierParameterAnalyzerTests
     ("partial pairs across files warn once", PartialPairsAcrossFiles_Should_ReportOnce),
     ("single and split inputs agree", SingleAndSplitInputs_Should_Agree),
   ];
+
+  public static Task SetterValue_Should_BeSkipped() => Flag(
+    """
+    public class Widget
+    {
+      public Widget NextWidget { set { Widget copy = value; } }
+    }
+    """,
+    ("Widget copy", "copy", "Widget"));
+
+  public static Task EventValues_Should_BeSkipped() => Flag(
+    """
+    public delegate void Handler();
+    public class Widget
+    {
+      public event Handler Changed
+      {
+        add { Handler added = value; }
+        remove { Handler removed = value; }
+      }
+    }
+    """,
+    ("Handler added", "added", "Handler"),
+    ("Handler removed", "removed", "Handler"));
+
+  public static Task Indexer_Should_BeSkipped() => Flag(
+    """
+    public class Widget
+    {
+      public Widget this[Widget key]
+      {
+        get => key;
+        set { Widget copy = value; }
+      }
+    }
+    """,
+    ("Widget copy", "copy", "Widget"));
 
   public static Task ClassicExtensionReceiver_Should_BeSkipped() => Flag(
     """

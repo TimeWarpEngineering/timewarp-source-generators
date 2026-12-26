@@ -10,11 +10,11 @@ Three release checks repeat what the DevCli package has, and one continues when 
 
 ## Checklist
 
-- [ ] **RR-delivery-04:** The release step rewrites three checks the DevCli package already provides, one of them weaker.
+- [x] **RR-delivery-04:** The release step rewrites three checks the DevCli package already provides, one of them weaker.
   - Where: `tools/dev-cli/endpoints/workflow-command.cs:33-35,48,53,144-153,210-265`; `tools/dev-cli/ci/nuget-lookup-outcome.cs`; `tools/dev-cli/dev.cs:36-41`; `tests/timewarp-source-generators-dev-cli-tests/release-outcome-tests.cs:19-22,38-39`.
   - Fix: call `PropsVersionReader`, `TagAssertion` and `CheckVersionCommand.Handler`. Then delete the three methods, `nuget-lookup-outcome.cs`, its four cases and the NURU051 text. Keep `release-api-key.cs` and `nuget-push-outcome.cs`; the package has no equivalent.
   - Note: Three checks repeat the DevCli package, and the NuGet one continues when the lookup is inconclusive
-- [ ] **RR-delivery-06:** Dev CLI handlers repeat the same helpers, and the test list repeats the solution.
+- [x] **RR-delivery-06:** Dev CLI handlers repeat the same helpers, and the test list repeats the solution.
   - Where: `tools/dev-cli/endpoints/build-command.cs:48-60,87-112`; `test-command.cs:30-35,61-74,181-206`; `verify-samples-command.cs:30-36`; `workflow-command.cs:91-102`.
   - Fix: one internal helper with `FindRoot` and `RunAsync(command, quiet, message, ct)`, and parameters instead of fields. For the list, one DT case can compare it with the `tests/` entries of the `.slnx`.
   - Note: Repeated helpers, and a hand-kept test project list
