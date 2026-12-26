@@ -4,8 +4,7 @@
 
 #region Design
 // C# allows whitespace between '#' and 'region'. Each case names the directive text it uses.
-// The empty-Purpose and type-spanning-Design cases pin current behavior; both are open policy
-// questions in the analyzers' Open Questions regions, not settled rules.
+// A context region shelters only the comments before its first code token.
 #endregion
 
 namespace TimeWarp.SourceGenerators.AnalyzerTests;
@@ -19,7 +18,7 @@ internal static class ContextRegionTests
     ("spaced lowercase and other names still warn", SpacedOtherRegionNames_Should_Report),
     ("nested context regions shelter comments", NestedContextRegions_Should_ShelterComments),
     ("empty purpose region satisfies TWA0004", EmptyPurpose_Should_SatisfyTwa0004),
-    ("design region around a type shelters its comments", DesignAroundAType_Should_ShelterItsComments)
+    ("design region around a type reports comments after code", DesignAroundAType_Should_ReportCommentsAfterCode)
   ];
 
   private static readonly string[] PurposeDirectives =
@@ -102,21 +101,32 @@ internal static class ContextRegionTests
     Expect.Equal(0, diagnostics.Length, "An empty Purpose region is clean today (open policy question B3).");
   }
 
-  public static async Task DesignAroundAType_Should_ShelterItsComments()
+  public static async Task DesignAroundAType_Should_ReportCommentsAfterCode()
   {
     const string source =
       """
       #region Design
+      // task 055
       public class Widget
       {
-        // inside a type the Design region spans
+        // since 1024
+        #region Open Questions
+        // task 055
+        // since 1024
+        #endregion
+        // after the nested region
         public int Count { get; set; } // trailing
       }
       #endregion
       """;
 
     ImmutableArray<Diagnostic> diagnostics = await AnalyzeCommentsAsync(source);
-    Expect.Equal(0, Count(diagnostics, CommentRegionAnalyzer.OutsideRegionDiagnosticId), "A Design region around a type shelters its comments today (open policy question B2).");
+    Expect.Equal(3, Count(diagnostics, CommentRegionAnalyzer.OutsideRegionDiagnosticId), "Code ends the outer region's protection, including after the nested region.");
+    Expect.Require(diagnostics, 5, 3, 16, "outside", "A dated comment after code gets TWA0053.");
+    Expect.Require(diagnostics, 10, 3, 29, "outside", "Closing the nested region does not reset the outer region.");
+    Expect.Require(diagnostics, 11, 34, 45, "Leave history to Git and delete comments that restate the code", "TWA0053 explains which comments to delete.");
+    Expect.Equal(1, Count(diagnostics, CommentRegionAnalyzer.DatedCommentDiagnosticId), "Only the nested dating phrase is reported. Bare task references are allowed.");
+    Expect.Require(diagnostics, 8, 6, 16, "since 1024", "The nested context starts a new comment block.");
   }
 
   private static Task<ImmutableArray<Diagnostic>> AnalyzeCommentsAsync(string source) =>
