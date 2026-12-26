@@ -12,6 +12,7 @@ public static class Program
     [
       ..CiModeDetectorTests.Cases,
       ..PushFilterTests.Cases,
+      ("dev test runs every solution test project once", TestProjectTests.CompareWithSolution),
       ..ReleaseOutcomeTests.Cases,
       ..TrustedPublishingProbeTests.Cases
     ];

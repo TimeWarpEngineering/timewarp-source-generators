@@ -22,12 +22,6 @@
 #endregion
 #region Design
 // Thin wrapper around TimeWarp.Nuru to execute development commands.
-// NuGetPackageService stays out of ConfigureServices. Its public
-// HttpMessageHandler constructor is the greediest one, so source-generated
-// DI reports NURU051 unless that handler is registered. The workflow handler
-// constructs the parameterless service, which keeps the process-wide cache.
-// check-version and release use NuGetVersionService. RepoCheckVersionService
-// is not registered: its only constructor needs INuGetPackageService.
 #endregion
 
 NuruApp app = NuruApp.CreateBuilder()

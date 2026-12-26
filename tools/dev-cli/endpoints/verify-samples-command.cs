@@ -27,13 +27,9 @@ internal sealed class VerifySamplesCommand : ICommand<Unit>
 
     public async ValueTask<Unit> Handle(VerifySamplesCommand command, CancellationToken ct)
     {
-      string? repoRoot = Git.FindRoot();
-      if (repoRoot is null)
-      {
-        Terminal.WriteErrorLine("Error: could not find repository root.");
-        Environment.ExitCode = 1;
-        return Unit.Value;
-      }
+      CommandRunner runner = new(Terminal);
+      string? repoRoot = runner.FindRoot();
+      if (repoRoot is null) return Unit.Value;
 
       string samplesDirectory = Path.Combine(repoRoot, "samples");
       string[] projects = Directory.Exists(samplesDirectory)
@@ -51,17 +47,14 @@ internal sealed class VerifySamplesCommand : ICommand<Unit>
       {
         string relativePath = Path.GetRelativePath(repoRoot, project);
         Terminal.WriteLine($"Building sample {relativePath} (Release)...");
-        int exitCode = await DotNet.Build(project)
+        CommandResult build = DotNet.Build(project)
           .WithConfiguration("Release")
           .WithWorkingDirectory(repoRoot)
           .WithNoValidation()
-          .Build()
-          .RunAsync(ct);
+          .Build();
 
-        if (exitCode != 0)
+        if (!await runner.RunAsync(build, false, $"Sample build failed: {relativePath}", ct))
         {
-          Terminal.WriteErrorLine($"Sample build failed: {relativePath}".Red());
-          Environment.ExitCode = exitCode;
           return Unit.Value;
         }
       }
