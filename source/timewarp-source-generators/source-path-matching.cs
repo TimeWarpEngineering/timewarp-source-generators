@@ -12,9 +12,10 @@
 // Comparison is case-insensitive, and a pattern without "*" is an exact basename. No regex: the
 // two-pointer match keeps one backtrack point, so it is bounded by name length times pattern
 // length and cannot throw on a pattern.
-// The excluded_files list separator is ";" only. TWA0038 exclude_paths and TWA0053
-// allowed_prefixes also split on ","; excluded_files never did, so a comma stays a literal
-// character in a basename (policy B6 from the 055 review, not an oversight).
+// The excluded_files list separator is ";" only. TWA0038 exclude_paths splits on both ";"
+// and ",". TWA0053 allowed_prefixes splits only on ",". The excluded_files option has never
+// split on commas, so a comma stays a literal character in a basename (policy B6 from the
+// 055 review, not an oversight).
 // Output segments: the path is cut below the deepest known root (ProjectDir or RepositoryRoot)
 // that contains it, so a folder named bin, obj or goldens above the checkout does not count.
 // A path under no known root (absent keys, a file outside both roots, a relative path) is tested

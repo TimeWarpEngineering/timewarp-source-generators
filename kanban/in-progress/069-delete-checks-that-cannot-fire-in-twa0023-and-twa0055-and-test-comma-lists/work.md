@@ -71,3 +71,9 @@ TWA0023 drops unreachable checks and documents why query range variables and tup
 - M2 — Checked the TWA0055 design comment against the registration. Only method declarations reach the action, which excludes destructors and accessors.
 - `./bin/dev build` passed with zero warnings and errors. This pass changed only prose and touched no test files. Neither finding named a test file to rerun.
 - `ganda repo audit --fix` passed with 44 checks, zero failures and three advisories (build code style, the live task 070 kitchen and written paths).
+
+#### Round 2 fix
+
+- M3 — Checked the Design comment against all three split calls. TWA0038 accepts both separators, TWA0053 accepts only commas, and a comma remains literal in an excluded_files basename.
+- `./bin/dev build` passed with zero warnings and errors. Only a comment changed. M3 named no test file and this pass touched none.
+- `ganda repo audit --fix` passed 45 checks with zero failures and two warnings (`build-code-style` and `written-paths`).
