@@ -15,7 +15,7 @@ internal static class TypeStemIdentifierInterfaceAnalyzerTests
     ("neighbours of implicit implementations still warn", ImplicitImplementationNeighbours_Should_Report),
   ];
 
-  public static Task ImplicitInterfaceImplementations_Should_BeClean() => CleanBound(
+  public static Task ImplicitInterfaceImplementations_Should_BeClean() => Clean(
     """
     #region Purpose
     // The interface owns the parameter names of a method that implements it. The neighbours test
@@ -65,7 +65,7 @@ internal static class TypeStemIdentifierInterfaceAnalyzerTests
     }
     """);
 
-  public static Task EventCallback_Should_BeClean() => CleanBound(
+  public static Task EventCallback_Should_BeClean() => Clean(
     """
     #region Purpose
     // @bind-Value requires a parameter named ValueChanged.

@@ -134,7 +134,7 @@ internal static class OverrideCallsBaseAnalyzerShapes
           return System.Threading.Tasks.Task.CompletedTask;
         }
       }
-      """), ["SaveAsync"], "BaseWidget"),
+      """), ["SaveAsync"], "BaseWidget", AllowCompileErrors: true),
     new("bare async task call does not count", WithBase(
       """
       public class Widget : BaseWidget
@@ -165,7 +165,7 @@ internal static class OverrideCallsBaseAnalyzerShapes
       {
         public override async System.Threading.Tasks.Task SaveAsync() => (base.SaveAsync());
       }
-      """), ["SaveAsync"], "BaseWidget"),
+      """), ["SaveAsync"], "BaseWidget", AllowCompileErrors: true),
     new("bare ValueTask call does not count", WithBase(
       """
       public class Widget : BaseWidget
@@ -467,6 +467,7 @@ internal static class OverrideCallsBaseAnalyzerShapes
 
     """ + derived;
 
+  // Parenthesized expressions used as statements intentionally exercise recovery from CS0201.
   internal sealed record Shape(
     string Name,
     string Source,
@@ -474,5 +475,6 @@ internal static class OverrideCallsBaseAnalyzerShapes
     string BaseType,
     string Path = "/src/widget.cs",
     Dictionary<string, string>? Config = null,
-    bool ReferencedBase = false);
+    bool ReferencedBase = false,
+    bool AllowCompileErrors = false);
 }

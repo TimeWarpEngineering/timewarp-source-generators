@@ -25,12 +25,6 @@ internal static class ContextRegionTests
     ("analyzer and code fix agree on comment kinds", CommentPredicates_Should_AgreeOnEveryTriviaKind)
   ];
 
-  private static readonly string[] Enabled =
-  [
-    CommentRegionAnalyzer.OutsideRegionDiagnosticId,
-    CommentRegionAnalyzer.DatedCommentDiagnosticId
-  ];
-
   private static readonly string[] PurposeDirectives =
   [
     "#region Purpose",
@@ -185,7 +179,7 @@ internal static class ContextRegionTests
   }
 
   private static Task<ImmutableArray<Diagnostic>> AnalyzeCommentsAsync(string source) =>
-    AnalyzerTestDriver.AnalyzeAsync(new CommentRegionAnalyzer(), source, "/src/widget.cs", enabledIds: Enabled);
+    AnalyzerTestDriver.AnalyzeAsync(new CommentRegionAnalyzer(), source, "/src/widget.cs");
 
   private static int Count(ImmutableArray<Diagnostic> diagnostics, string id) =>
     diagnostics.Count(diagnostic => diagnostic.Id == id);

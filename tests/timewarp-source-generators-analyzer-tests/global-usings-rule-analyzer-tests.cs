@@ -6,6 +6,23 @@ namespace TimeWarp.SourceGenerators.AnalyzerTests;
 
 internal static class GlobalUsingsRuleAnalyzerTests
 {
+  public static readonly (string Name, Func<Task> Body)[] Cases =
+  [
+    ("descriptor is warning, on by default, kebab default", Descriptor_Should_BeWarningEnabledByDefaultWithKebabFilename),
+    ("namespace-first file-scoped using warns", NamespaceFirstFileScopedUsing_Should_ReportTw0007),
+    ("usings before namespace warn", UsingsBeforeNamespace_Should_ReportTw0007),
+    ("block-namespace using warns", BlockNamespaceUsing_Should_ReportTw0007),
+    ("global using does not warn", GlobalUsing_Should_NotReport),
+    ("using static does not warn", UsingStatic_Should_NotReport),
+    ("using alias does not warn", UsingAlias_Should_NotReport),
+    ("global-usings.cs itself does not warn", GlobalUsingsFile_Should_NotReport),
+    ("PascalCase filename is configurable", PascalCaseFilename_Should_SkipConfiguredFileAndAppearInMessage),
+    ("excluded_files skips matching files", ExcludedFiles_Should_NotReport),
+    ("enabled by default warns", EnabledByDefault_Should_ReportWithoutEnablement),
+    ("shebang runfile does not warn", ShebangRunfile_Should_NotReport),
+    ("file without a shebang still warns", FileWithoutShebang_Should_Report)
+  ];
+
   public static async Task NamespaceFirstFileScopedUsing_Should_ReportTw0007()
   {
     const string source =
@@ -17,7 +34,8 @@ internal static class GlobalUsingsRuleAnalyzerTests
       }
       """;
 
-    ImmutableArray<Diagnostic> diagnostics = await AnalyzerTestDriver.GetDiagnosticsAsync(
+    ImmutableArray<Diagnostic> diagnostics = await AnalyzerTestDriver.AnalyzeAsync(
+      new GlobalUsingsRuleAnalyzer(),
       source,
       "/src/widget.cs"
     );
@@ -42,7 +60,8 @@ internal static class GlobalUsingsRuleAnalyzerTests
       }
       """;
 
-    ImmutableArray<Diagnostic> diagnostics = await AnalyzerTestDriver.GetDiagnosticsAsync(
+    ImmutableArray<Diagnostic> diagnostics = await AnalyzerTestDriver.AnalyzeAsync(
+      new GlobalUsingsRuleAnalyzer(),
       source,
       "/src/widget.cs"
     );
@@ -64,7 +83,8 @@ internal static class GlobalUsingsRuleAnalyzerTests
       }
       """;
 
-    ImmutableArray<Diagnostic> diagnostics = await AnalyzerTestDriver.GetDiagnosticsAsync(
+    ImmutableArray<Diagnostic> diagnostics = await AnalyzerTestDriver.AnalyzeAsync(
+      new GlobalUsingsRuleAnalyzer(),
       source,
       "/src/widget.cs"
     );
@@ -76,14 +96,15 @@ internal static class GlobalUsingsRuleAnalyzerTests
   {
     const string source =
       """
-      namespace Sample;
       global using System.Text;
+      namespace Sample;
       public class Widget
       {
       }
       """;
 
-    ImmutableArray<Diagnostic> diagnostics = await AnalyzerTestDriver.GetDiagnosticsAsync(
+    ImmutableArray<Diagnostic> diagnostics = await AnalyzerTestDriver.AnalyzeAsync(
+      new GlobalUsingsRuleAnalyzer(),
       source,
       "/src/widget.cs"
     );
@@ -102,7 +123,8 @@ internal static class GlobalUsingsRuleAnalyzerTests
       }
       """;
 
-    ImmutableArray<Diagnostic> diagnostics = await AnalyzerTestDriver.GetDiagnosticsAsync(
+    ImmutableArray<Diagnostic> diagnostics = await AnalyzerTestDriver.AnalyzeAsync(
+      new GlobalUsingsRuleAnalyzer(),
       source,
       "/src/widget.cs"
     );
@@ -121,7 +143,8 @@ internal static class GlobalUsingsRuleAnalyzerTests
       }
       """;
 
-    ImmutableArray<Diagnostic> diagnostics = await AnalyzerTestDriver.GetDiagnosticsAsync(
+    ImmutableArray<Diagnostic> diagnostics = await AnalyzerTestDriver.AnalyzeAsync(
+      new GlobalUsingsRuleAnalyzer(),
       source,
       "/src/widget.cs"
     );
@@ -136,7 +159,8 @@ internal static class GlobalUsingsRuleAnalyzerTests
       using System.Text;
       """;
 
-    ImmutableArray<Diagnostic> diagnostics = await AnalyzerTestDriver.GetDiagnosticsAsync(
+    ImmutableArray<Diagnostic> diagnostics = await AnalyzerTestDriver.AnalyzeAsync(
+      new GlobalUsingsRuleAnalyzer(),
       source,
       "/src/global-usings.cs"
     );
@@ -151,14 +175,16 @@ internal static class GlobalUsingsRuleAnalyzerTests
       [GlobalUsingsRuleAnalyzer.FileNameOption] = "GlobalUsings.cs"
     };
 
-    ImmutableArray<Diagnostic> skipped = await AnalyzerTestDriver.GetDiagnosticsAsync(
+    ImmutableArray<Diagnostic> skipped = await AnalyzerTestDriver.AnalyzeAsync(
+      new GlobalUsingsRuleAnalyzer(),
       "using System.Text;",
       "/src/GlobalUsings.cs",
       config
     );
     Expect.Equal(0, skipped.Length, "Configured PascalCase GlobalUsings.cs should be skipped.");
 
-    ImmutableArray<Diagnostic> reported = await AnalyzerTestDriver.GetDiagnosticsAsync(
+    ImmutableArray<Diagnostic> reported = await AnalyzerTestDriver.AnalyzeAsync(
+      new GlobalUsingsRuleAnalyzer(),
       """
       namespace Sample;
       using System.Text;
@@ -181,7 +207,8 @@ internal static class GlobalUsingsRuleAnalyzerTests
       [GlobalUsingsRuleAnalyzer.ExcludedFilesOption] = "legacy-usings.cs"
     };
 
-    ImmutableArray<Diagnostic> diagnostics = await AnalyzerTestDriver.GetDiagnosticsAsync(
+    ImmutableArray<Diagnostic> diagnostics = await AnalyzerTestDriver.AnalyzeAsync(
+      new GlobalUsingsRuleAnalyzer(),
       """
       namespace Sample;
       using System.Text;
@@ -198,7 +225,8 @@ internal static class GlobalUsingsRuleAnalyzerTests
 
   public static async Task EnabledByDefault_Should_ReportWithoutEnablement()
   {
-    ImmutableArray<Diagnostic> diagnostics = await AnalyzerTestDriver.GetDiagnosticsAsync(
+    ImmutableArray<Diagnostic> diagnostics = await AnalyzerTestDriver.AnalyzeAsync(
+      new GlobalUsingsRuleAnalyzer(),
       """
       namespace Sample;
       using System.Text;
@@ -206,8 +234,7 @@ internal static class GlobalUsingsRuleAnalyzerTests
       {
       }
       """,
-      "/src/widget.cs",
-      enableTw0007: false
+      "/src/widget.cs"
     );
 
     Expect.Equal(1, diagnostics.Length, "TW0007 reports without an editorconfig severity.");
@@ -235,7 +262,8 @@ internal static class GlobalUsingsRuleAnalyzerTests
       .Count();
     Expect.Equal(1, usingCount, "The shebang file still contains its using.");
 
-    ImmutableArray<Diagnostic> diagnostics = await AnalyzerTestDriver.GetDiagnosticsAsync(
+    ImmutableArray<Diagnostic> diagnostics = await AnalyzerTestDriver.AnalyzeAsync(
+      new GlobalUsingsRuleAnalyzer(),
       source,
       "/src/run.cs"
     );
@@ -252,7 +280,8 @@ internal static class GlobalUsingsRuleAnalyzerTests
       }
       """;
 
-    ImmutableArray<Diagnostic> diagnostics = await AnalyzerTestDriver.GetDiagnosticsAsync(
+    ImmutableArray<Diagnostic> diagnostics = await AnalyzerTestDriver.AnalyzeAsync(
+      new GlobalUsingsRuleAnalyzer(),
       source,
       "/src/widget.cs"
     );
@@ -260,7 +289,7 @@ internal static class GlobalUsingsRuleAnalyzerTests
     Expect.Contains("System.Text", diagnostics[0].GetMessage(), "The reported using is System.Text.");
   }
 
-  public static void Descriptor_Should_BeWarningEnabledByDefaultWithKebabFilename()
+  public static Task Descriptor_Should_BeWarningEnabledByDefaultWithKebabFilename()
   {
     GlobalUsingsRuleAnalyzer analyzer = new();
     DiagnosticDescriptor descriptor = analyzer.SupportedDiagnostics.Single();
@@ -268,5 +297,6 @@ internal static class GlobalUsingsRuleAnalyzerTests
     Expect.Equal(DiagnosticSeverity.Warning, descriptor.DefaultSeverity, "Default severity is warning.");
     Expect.True(descriptor.IsEnabledByDefault, "TW0007 is on by default.");
     Expect.Equal("global-usings.cs", GlobalUsingsRuleAnalyzer.DefaultFileName, "Default filename is kebab.");
+    return Task.CompletedTask;
   }
 }

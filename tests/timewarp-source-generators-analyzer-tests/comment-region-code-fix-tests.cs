@@ -30,12 +30,6 @@ internal static class CommentRegionCodeFixTests
     ("only TWA0053 is fixable", FixableIds_Should_BeTwa0053Only)
   ];
 
-  private static readonly string[] Enabled =
-  [
-    CommentRegionAnalyzer.OutsideRegionDiagnosticId,
-    CommentRegionAnalyzer.DatedCommentDiagnosticId
-  ];
-
   public static async Task CodeFix_Should_RemoveOneComment()
   {
     const string source =
@@ -354,7 +348,7 @@ internal static class CommentRegionCodeFixTests
       Document document = solution.GetDocument(id)!;
       trigger ??= document;
       SyntaxTree tree = (await document.GetSyntaxTreeAsync())!;
-      ImmutableArray<Diagnostic> found = await AnalyzerTestDriver.AnalyzeTreeAsync(new CommentRegionAnalyzer(), tree, Enabled);
+      ImmutableArray<Diagnostic> found = await AnalyzerTestDriver.AnalyzeTreeAsync(new CommentRegionAnalyzer(), tree);
       diagnostics[id] = [.. found.Where(diagnostic => diagnostic.Id == CommentRegionAnalyzer.OutsideRegionDiagnosticId)];
     }
 

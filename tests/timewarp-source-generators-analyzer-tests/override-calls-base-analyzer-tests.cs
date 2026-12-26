@@ -59,6 +59,7 @@ internal static class OverrideCallsBaseAnalyzerTests
       new OverrideCallsBaseAnalyzer(),
       [("/src/omits-base-call-attribute.cs", OverrideCallsBaseAnalyzerShapes.AttributeStub), (shape.Path, shape.Source)],
       analyzerConfig: shape.Config,
+      allowCompileErrors: shape.AllowCompileErrors,
       extraReferences: references);
 
     Diagnostic[] reported = [.. diagnostics.Where(diagnostic => diagnostic.Location.SourceTree?.FilePath == shape.Path)];

@@ -16,19 +16,7 @@ public static class Program
   {
     (string Name, Func<Task> Body)[] cases =
     [
-      ("descriptor is warning, on by default, kebab default", Wrap(GlobalUsingsRuleAnalyzerTests.Descriptor_Should_BeWarningEnabledByDefaultWithKebabFilename)),
-      ("namespace-first file-scoped using warns", GlobalUsingsRuleAnalyzerTests.NamespaceFirstFileScopedUsing_Should_ReportTw0007),
-      ("usings before namespace warn", GlobalUsingsRuleAnalyzerTests.UsingsBeforeNamespace_Should_ReportTw0007),
-      ("block-namespace using warns", GlobalUsingsRuleAnalyzerTests.BlockNamespaceUsing_Should_ReportTw0007),
-      ("global using does not warn", GlobalUsingsRuleAnalyzerTests.GlobalUsing_Should_NotReport),
-      ("using static does not warn", GlobalUsingsRuleAnalyzerTests.UsingStatic_Should_NotReport),
-      ("using alias does not warn", GlobalUsingsRuleAnalyzerTests.UsingAlias_Should_NotReport),
-      ("global-usings.cs itself does not warn", GlobalUsingsRuleAnalyzerTests.GlobalUsingsFile_Should_NotReport),
-      ("PascalCase filename is configurable", GlobalUsingsRuleAnalyzerTests.PascalCaseFilename_Should_SkipConfiguredFileAndAppearInMessage),
-      ("excluded_files skips matching files", GlobalUsingsRuleAnalyzerTests.ExcludedFiles_Should_NotReport),
-      ("enabled by default warns", GlobalUsingsRuleAnalyzerTests.EnabledByDefault_Should_ReportWithoutEnablement),
-      ("shebang runfile does not warn", GlobalUsingsRuleAnalyzerTests.ShebangRunfile_Should_NotReport),
-      ("file without a shebang still warns", GlobalUsingsRuleAnalyzerTests.FileWithoutShebang_Should_Report),
+      ..GlobalUsingsRuleAnalyzerTests.Cases,
       ..AnalyzerFailureTests.Cases,
       ..AnalyzerConfigScopeTests.Cases,
       ..FileNameRuleAnalyzerTests.Cases,
@@ -52,6 +40,22 @@ public static class Program
       ..OmitsBaseCallAttributeGeneratorTests.Cases
     ];
 
+    HashSet<System.Reflection.MethodInfo> registered = cases.Select(test => test.Body.Method).ToHashSet();
+    string[] missing =
+    [
+      .. typeof(Program).Assembly.DefinedTypes
+        .SelectMany(type => type.DeclaredMethods)
+        // Roslyn embeds the enclosing test name in generated lambda methods.
+        .Where(method => !method.Name.StartsWith('<'))
+        .Where(method => method.Name.Contains("_Should_", StringComparison.Ordinal) && !registered.Contains(method))
+        .Select(method => $"{method.DeclaringType}.{method.Name}")
+    ];
+    if (missing.Length > 0)
+    {
+      Console.Error.WriteLine("Tests missing from Cases:\n" + string.Join("\n", missing));
+      return 1;
+    }
+
     int passed = 0;
     int failed = 0;
 
@@ -73,14 +77,5 @@ public static class Program
     Console.WriteLine();
     Console.WriteLine($"Passed: {passed}  Failed: {failed}  Total: {cases.Length}");
     return failed == 0 ? 0 : 1;
-  }
-
-  private static Func<Task> Wrap(Action action)
-  {
-    return () =>
-    {
-      action();
-      return Task.CompletedTask;
-    };
   }
 }

@@ -27,7 +27,7 @@ internal static class FileScopeRuleTests
     """
     namespace Sample;
     using System.Text;
-    public class Widget
+    public partial class Widget
     {
     }
     """;

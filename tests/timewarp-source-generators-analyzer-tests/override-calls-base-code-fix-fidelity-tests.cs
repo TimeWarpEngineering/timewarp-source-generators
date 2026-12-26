@@ -289,7 +289,6 @@ internal static class OverrideCallsBaseCodeFixFidelityTests
     foreach (string member in members)
     {
       string source = OverrideCallsBaseCodeFixTests.Wrap(member);
-      Expect.Equal(0, OverrideCallsBaseCodeFixHarness.ErrorsOf(source).Length, "The withheld fixture compiles.");
       int[] counts = await OverrideCallsBaseCodeFixHarness.ActionCountsAsync(source);
       Expect.Equal(1, counts.Length, "One TWA0055 diagnostic.");
       Expect.Equal(0, counts[0], "No action when awaiting the discarded call is illegal.");

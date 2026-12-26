@@ -1,13 +1,10 @@
 #region Purpose
-// Proves the test driver fails loudly when an analyzer or generator throws (task 055-001).
+// Proves the test driver fails loudly on broken snippets and analyzer or generator exceptions.
 #endregion
 
 #region Design
-// ThrowingAnalyzer is the TW0007 analyzer plus a throwing tree action, so the TW0007 entry point's
-// id filter would keep its (empty) results: only the AD0001 check before that filter catches the
-// throw. Deriving avoids a new DiagnosticDescriptor in a project with no release tracking, and the
-// fixtures carry no [DiagnosticAnalyzer]/[Generator] of their own (RS1036, RS1038, RS1041).
-// Each case asserts a "no diagnostics" style call throws AnalyzerFailureException naming the
+// The fixtures carry no [DiagnosticAnalyzer]/[Generator] of their own (RS1036, RS1038, RS1041).
+// Each throwing analyzer case asserts a "no diagnostics" style call throws AnalyzerFailureException naming the
 // analyzer, the file and the thrown message, instead of returning an empty result.
 #endregion
 
@@ -18,7 +15,8 @@ internal static class AnalyzerFailureTests
   public static readonly (string Name, Func<Task> Body)[] Cases =
   [
     ("throwing analyzer fails AnalyzeAsync", ThrowingAnalyzer_Should_FailAnalyzeAsync),
-    ("throwing analyzer fails the TW0007 entry point", ThrowingAnalyzer_Should_FailTw0007EntryPoint),
+    ("broken snippets require an explicit opt-out", BrokenSnippet_Should_RequireOptOut),
+    ("generator host rejects broken input", BrokenGeneratorInput_Should_FailCompilation),
     ("throwing analyzer fails the scoped entry point", ThrowingAnalyzer_Should_FailScopedEntryPoint),
     ("throwing generator fails RunGenerators", ThrowingGenerator_Should_FailRunGenerators)
   ];
@@ -38,11 +36,40 @@ internal static class AnalyzerFailureTests
     ExpectAnalyzerContext(failure);
   }
 
-  public static async Task ThrowingAnalyzer_Should_FailTw0007EntryPoint()
+  public static async Task BrokenSnippet_Should_RequireOptOut()
   {
-    AnalyzerFailureException failure = await ExpectFailureAsync(
-      () => AnalyzerTestDriver.GetDiagnosticsAsync(new ThrowingAnalyzer(), Source, "/src/widget.cs", analyzerConfig: null, enableTw0007: true));
-    ExpectAnalyzerContext(failure);
+    const string broken = "class Widget : MissingBase { }";
+    const string path = "/src/broken.cs";
+    try
+    {
+      await AnalyzerTestDriver.AnalyzeAsync(new GlobalUsingsRuleAnalyzer(), broken, path);
+    }
+    catch (InvalidOperationException exception)
+    {
+      Expect.Contains("CS0246", exception.Message, "The failure names the compiler error.");
+      Expect.Contains(path, exception.Message, "The failure names the file.");
+      ImmutableArray<Diagnostic> diagnostics = await AnalyzerTestDriver.AnalyzeAsync(
+        new GlobalUsingsRuleAnalyzer(), broken, path, allowCompileErrors: true);
+      Expect.Equal(0, diagnostics.Length, "An intentional compiler error is separate from analyzer diagnostics.");
+      return;
+    }
+
+    throw new InvalidOperationException("The driver accepted a missing base type.");
+  }
+
+  public static Task BrokenGeneratorInput_Should_FailCompilation()
+  {
+    try
+    {
+      AnalyzerTestDriver.RunGenerators(new FileNameRuleAnalyzer(), "class Widget : MissingBase { }");
+    }
+    catch (InvalidOperationException exception)
+    {
+      Expect.Contains("CS0246", exception.Message, "The generator host checks the resulting compilation.");
+      return Task.CompletedTask;
+    }
+
+    throw new InvalidOperationException("The generator host accepted a missing base type.");
   }
 
   public static async Task ThrowingAnalyzer_Should_FailScopedEntryPoint()

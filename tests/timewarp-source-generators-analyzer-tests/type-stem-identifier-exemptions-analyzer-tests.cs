@@ -290,7 +290,7 @@ internal static class TypeStemIdentifierExemptionsAnalyzerTests
     ("CancellationToken ct", "ct", "CancellationToken"),
     ("HttpStatusCode code", "code", "HttpStatusCode"));
 
-  public static Task ValueLikeTypes_Should_BeClean() => CleanBound(
+  public static Task ValueLikeTypes_Should_BeClean() => Clean(
     """
     #region Purpose
     // Guid, the date and time types, JsonElement, and OneOf do not name a role.
