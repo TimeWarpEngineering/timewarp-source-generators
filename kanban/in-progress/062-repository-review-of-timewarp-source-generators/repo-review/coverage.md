@@ -32,3 +32,7 @@ Statuses: `examined`, `sampled`, `skipped`, `unverified`.
 ## Challenge round 1
 
 Re-read the cited lines for the 43 open findings. No area status changed. Miss RR-x-02 is `readme.md`, already examined under `packaging`.
+
+## Challenge round 2 and disposition
+
+No area status changed. The four round 2 findings and RR-x-02 were re-read by gpt-6.3-astra. Disposition re-read the lines it lists; nothing was built or run.
