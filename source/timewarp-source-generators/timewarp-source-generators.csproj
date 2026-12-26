@@ -57,7 +57,7 @@
     </ItemGroup>
   </Target>
 
-  <!-- Opens the nupkg this build packed and fails when it is not analyzer-only: a declared
+  <!-- Opens the nupkg this build packed and rejects a placeholder description or non-analyzer content: a declared
        dependency (Roslyn included), a lib/ or ref/ asset, a missing analyzer or code-fix DLL under
        analyzers/dotnet/cs, or missing build/buildTransitive props. Runs on every pack, which
        GeneratePackageOnBuild makes every build of this project (task 055-006). -->
@@ -78,6 +78,10 @@
       <_AnalyzerPackageRequiredFile Include="$(_AnalyzerPackageCheckDirectory)build/$(PackageId).props" />
       <_AnalyzerPackageRequiredFile Include="$(_AnalyzerPackageCheckDirectory)buildTransitive/$(PackageId).props" />
     </ItemGroup>
+    <XmlPeek XmlInputPath="@(_AnalyzerPackageNuspec)" Query="//*[local-name()='description']/text()">
+      <Output TaskParameter="Result" PropertyName="_AnalyzerPackageDescription" />
+    </XmlPeek>
+    <Error Condition="'$(_AnalyzerPackageDescription)' == 'Package Description'" Text="$(_AnalyzerPackageFile) uses the NuGet placeholder description. Set Description in source/Directory.Build.props." />
     <XmlPeek XmlInputPath="@(_AnalyzerPackageNuspec)" Query="//*[local-name()='dependency']/@id">
       <Output TaskParameter="Result" ItemName="_AnalyzerPackageDependency" />
     </XmlPeek>
