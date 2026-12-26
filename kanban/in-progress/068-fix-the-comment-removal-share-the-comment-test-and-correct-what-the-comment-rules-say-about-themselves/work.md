@@ -19,7 +19,7 @@ Fix the comment removal, share the comment test, and correct what the comment ru
 ## Review
 
 - Round 1 requested changes. Fix pass 2 addressed M1.
-
+- Round 2: Done
 ## Notes
 
 Confirmed the four findings against the claimed sources. The first regression run exposed a space left on the previous token because Roslyn attaches the documentation comment to the next token. The fix removes that space and preserves the line ending.
@@ -41,5 +41,7 @@ Removing a trailing `///` comment now keeps the two declarations on separate lin
 
 ### Review disposition
 
+- Final disposition: `accepted-exceptions` after 2 rounds, effort 1, roster `general`. Final counts: 0 open, 1 nit fixed (M1), 1 nit `wontfix` (M2, constructed trigger).
+- Round 2 at 7990090 confirmed the M1 fix and raised no new finding. See `review/round-2/merged.md` and `review/review-framework.md`.
 - Round 1 at 0bca40c, M1 fixed in pass 2. The Design section now distinguishes standalone and trailing `///` blocks and explains where the fix finds the preceding spaces. No runtime behavior changed.
 - M2 remains `wontfix` as recorded in [round 1](review/round-1/merged.md). A trailing `/** */` or a `///` at EOF without a line break can leave a preceding space. Both cases predate this task.
