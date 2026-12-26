@@ -15,21 +15,21 @@ internal static class FileNameRuleAnalyzerTests
 {
   public static readonly (string Name, Func<Task> Body)[] Cases =
   [
-    ("TW0001 reports a PascalCase basename", Wrap(PascalCaseBasename_Should_ReportTw0001)),
-    ("TW0001 skips kebab and multi-dot kebab names", Wrap(KebabNames_Should_NotReport)),
-    ("TW0001 excluded_files skips only the listed file", Wrap(ExcludedFile_Should_NotReport)),
-    ("TW0001 excluded_files reads the tree options", Wrap(TreeScopedExclusion_Should_ApplyToItsPathOnly))
+    ("TW0001 reports a PascalCase basename", PascalCaseBasename_Should_ReportTw0001),
+    ("TW0001 skips kebab and multi-dot kebab names", KebabNames_Should_NotReport),
+    ("TW0001 excluded_files skips only the listed file", ExcludedFile_Should_NotReport),
+    ("TW0001 excluded_files reads the tree options", TreeScopedExclusion_Should_ApplyToItsPathOnly)
   ];
 
   private const string Source =
     """
     namespace Sample;
-    public class Widget
+    public partial class Widget
     {
     }
     """;
 
-  public static void PascalCaseBasename_Should_ReportTw0001()
+  public static Task PascalCaseBasename_Should_ReportTw0001()
   {
     ImmutableArray<Diagnostic> diagnostics = Run(["/repo/src/PascalCase.cs", "/repo/src/my_file.cs"]);
 
@@ -39,9 +39,10 @@ internal static class FileNameRuleAnalyzerTests
     Expect.Contains("'PascalCase.cs'", pascal.GetMessage(CultureInfo.InvariantCulture), "Message names the basename.");
     Expect.Equal(new TextSpan(0, 0), pascal.Location.SourceSpan, "Span is zero-width at the file start.");
     Expect.Span(pascal, 1, 1, 1, "Diagnostic anchors at line 1, column 1.");
+    return Task.CompletedTask;
   }
 
-  public static void KebabNames_Should_NotReport()
+  public static Task KebabNames_Should_NotReport()
   {
     ImmutableArray<Diagnostic> diagnostics = Run(
     [
@@ -52,9 +53,10 @@ internal static class FileNameRuleAnalyzerTests
     ]);
 
     ExpectFiles(diagnostics, ["/repo/src/WidgetStore.cs"], "Only the PascalCase file reports.");
+    return Task.CompletedTask;
   }
 
-  public static void ExcludedFile_Should_NotReport()
+  public static Task ExcludedFile_Should_NotReport()
   {
     Dictionary<string, string> options = new()
     {
@@ -66,9 +68,10 @@ internal static class FileNameRuleAnalyzerTests
       TestAnalyzerConfig.Shared(options));
 
     ExpectFiles(diagnostics, ["/repo/src/OtherWidget.cs"], "Listed names are skipped; an unlisted PascalCase file still reports.");
+    return Task.CompletedTask;
   }
 
-  public static void TreeScopedExclusion_Should_ApplyToItsPathOnly()
+  public static Task TreeScopedExclusion_Should_ApplyToItsPathOnly()
   {
     TestAnalyzerConfig config = TestAnalyzerConfig.Scoped(
       global: null,
@@ -80,6 +83,7 @@ internal static class FileNameRuleAnalyzerTests
     ImmutableArray<Diagnostic> diagnostics = Run(["/repo/legacy/PascalCase.cs", "/repo/src/PascalCase.cs"], config);
 
     ExpectFiles(diagnostics, ["/repo/src/PascalCase.cs"], "The exclusion on one tree does not reach another tree.");
+    return Task.CompletedTask;
   }
 
   private static ImmutableArray<Diagnostic> Run(string[] paths, TestAnalyzerConfig? config = null)
@@ -108,10 +112,4 @@ internal static class FileNameRuleAnalyzerTests
       Expect.Equal(FileNameRuleAnalyzer.DiagnosticId, diagnostic.Id, "Only TW0001 reports.");
     }
   }
-
-  private static Func<Task> Wrap(Action action) => () =>
-  {
-    action();
-    return Task.CompletedTask;
-  };
 }

@@ -3,7 +3,6 @@
 #endregion
 
 #region Design
-// Snippets enable both ids through SpecificDiagnosticOptions except the on-by-default case.
 // Per-folder uses SyntaxTreeOptionsProvider, the compiler's folder .editorconfig severity map.
 // The pragma case concatenates the directive so this file holds no suppression line.
 #endregion
@@ -30,12 +29,6 @@ internal static class CommentRegionAnalyzerTests
     ("dating outside a region is only TWA0053", DatingOutsideARegion_Should_BeOnlyTwa0053),
     ("editorconfig severity enables one folder", EditorConfigSeverity_Should_EnableOneFolder),
     ("pragma disable suppresses TWA0053", PragmaDisable_Should_Suppress)
-  ];
-
-  private static readonly string[] Enabled =
-  [
-    CommentRegionAnalyzer.OutsideRegionDiagnosticId,
-    CommentRegionAnalyzer.DatedCommentDiagnosticId
   ];
 
   public static Task Descriptors_Should_BeWarningsEnabledByDefault()
@@ -336,7 +329,7 @@ internal static class CommentRegionAnalyzerTests
   {
     const string source =
       """
-      public class Widget; // note
+      public partial class Widget; // note
       """;
 
     FolderSeverityProvider treeOptions = new(
@@ -350,7 +343,6 @@ internal static class CommentRegionAnalyzerTests
       new CommentRegionAnalyzer(),
       [("/repo/src/widget.cs", source), ("/repo/tests/widget.cs", source)],
       analyzerConfig: null,
-      enabledIds: null,
       treeOptions: treeOptions);
     Expect.Equal(1, diagnostics.Length, "Only the folder whose severity is warning reports.");
     Expect.Equal("/repo/src/widget.cs", diagnostics[0].Location.GetLineSpan().Path, "The reported file is under src.");
@@ -378,7 +370,7 @@ internal static class CommentRegionAnalyzerTests
     string source,
     string path = "/src/widget.cs",
     Dictionary<string, string>? config = null) =>
-    AnalyzerTestDriver.AnalyzeAsync(new CommentRegionAnalyzer(), source, path, config, Enabled);
+    AnalyzerTestDriver.AnalyzeAsync(new CommentRegionAnalyzer(), source, path, config);
 
   private static int Count(ImmutableArray<Diagnostic> diagnostics, string id) =>
     diagnostics.Count(diagnostic => diagnostic.Id == id);
