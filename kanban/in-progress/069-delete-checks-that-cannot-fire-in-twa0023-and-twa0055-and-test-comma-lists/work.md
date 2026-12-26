@@ -63,3 +63,10 @@ TWA0023 drops unreachable checks and documents why query range variables and tup
 - `override-calls-base-analyzer-shapes.cs` passed the exemption case with only Close reported.
 - `analyzer-test-driver.cs` supplied Roslyn-parsed options for both lists.
 - `ganda repo audit --fix` passed 45 checks with zero failures and two advisory warnings (`build-code-style` and `written-paths`).
+
+#### Round 1 fixes
+
+- M1 — Checked both reference pages against the comma-only splits. Both explain that the compiler ends the value at the first semicolon. Release history is unchanged.
+- M2 — Checked the TWA0055 design comment against the registration. Only method declarations reach the action, which excludes destructors and accessors.
+- `./bin/dev build` passed with zero warnings and errors. This pass changed only prose and touched no test files. Neither finding named a test file to rerun.
+- `ganda repo audit --fix` passed with 44 checks, zero failures and three advisories (build code style, the live task 070 kitchen and written paths).

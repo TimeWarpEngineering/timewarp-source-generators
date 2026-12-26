@@ -13,10 +13,10 @@
 // included, or an async expression body that is only that call, looking through one
 // framework ConfigureAwait matched by symbol. await, return, assignment, a discard
 // assignment, an argument, and a non-async expression body count.
-// Abstract overrides and generated trees are out. Destructors are MethodKind.Destructor,
-// not Ordinary. Every other System.Object virtual returns a value, so IsTrackedReturn
-// excludes it. Property, indexer, and event accessors are not method declarations, so
-// they are out.
+// Abstract overrides and generated trees are out. The action registers only for
+// SyntaxKind.MethodDeclaration, which excludes destructors and property, indexer,
+// and event accessors. Every other System.Object virtual returns a value, so
+// IsTrackedReturn excludes it.
 // Opt-out: [OmitsBaseCall(reason)] matched by the exact simple name OmitsBaseCallAttribute;
 // a name that only ends with it does not match. The generator in this assembly emits that
 // type. A null, empty, or whitespace reason still reports.
