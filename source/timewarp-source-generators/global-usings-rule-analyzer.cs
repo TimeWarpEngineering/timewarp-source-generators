@@ -16,7 +16,7 @@
 // Build output is SourcePathMatching.IsNamingRuleOutput, shared with TW0001: obj, bin and
 // artifacts/generated below the owning ProjectDir or RepositoryRoot (the whole path when no root
 // is known), plus TemporaryGeneratedFile_ temps. excluded_files is a ';' list of basenames where
-// "*" is the only wildcard. There is no package-ownership gate (scope matrix in task 055-004).
+// "*" is the only wildcard.
 // Each non-global using re-reads the options, roots and exclusions. That is deliberate: task 055-008
 // measured that work at a few microseconds per using and under 1 ms per full analysis of real
 // TimeWarp source (spikes/analyzer-hot-paths/findings.md), so a per-tree hoist was not worth a
@@ -99,6 +99,8 @@ public class GlobalUsingsRuleAnalyzer : DiagnosticAnalyzer
     string[] exceptions = GetConfiguredExceptions(context);
     if (SourcePathMatching.MatchesAnyFileName(fileName, exceptions))
       return;
+
+    if (SourceFileOwnership.IsExternal(SourceFileOwnership.Normalize(filePath), roots)) return;
 
     string usingName = usingDirective.Name?.ToString() ?? usingDirective.ToString();
     var diagnostic = Diagnostic.Create(Rule, usingDirective.GetLocation(), usingName, globalUsingsFileName);

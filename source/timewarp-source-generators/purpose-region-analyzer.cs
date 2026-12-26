@@ -75,6 +75,8 @@ public class PurposeRegionAnalyzer : DiagnosticAnalyzer
     SyntaxToken firstToken = root.GetFirstToken();
     if (firstToken.RawKind == 0) return;
 
+    if (SourceFileOwnership.IsExternal(context.Tree, context.Options)) return;
+
     string fileName = Path.GetFileName(context.Tree.FilePath);
     context.ReportDiagnostic(Diagnostic.Create(Rule, firstToken.GetLocation(), fileName));
   }

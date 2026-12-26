@@ -12,7 +12,7 @@ Steven decided on 2026-12-26:
 
 ## Checklist
 
-- [ ] **RR-x-01:** Five of eight rules report on NuGet package source files; this blocked the Flexbox and Mediator refreshes.
+- [x] **RR-x-01:** Five of eight rules report on NuGet package source files; this blocked the Flexbox and Mediator refreshes.
   - Where: `source/timewarp-source-generators/type-stem-identifier-analyzer.cs:235`; `source/timewarp-source-generators/purpose-region-analyzer.cs:60-80`; `source/timewarp-source-generators/file-name-rule-analyzer.cs:11-12,94-96`; `source/timewarp-source-generators/global-usings-rule-analyzer.cs:19,89-91`; `source/timewarp-source-generators/override-calls-base-analyzer.cs:74-90`; pinned by `tests/timewarp-source-generators-analyzer-tests/package-scope-matrix-tests.cs:8-12,43-59`.
   - Fix: Add the package check to all five rules. Make it just before a diagnostic is reported, so clean code pays nothing for it. TWA0023 has one method that all its reports pass through. - Keep each rule's own list of output folders. Only the package and outside-the-roots tests are shared. - Flip five rows of the matrix test, and state the rule once in the `SourceFileOwnership` Design region.
   - Note: `tests/timewarp-source-generators-analyzer-tests/package-scope-matrix-tests.cs` pins five rules as reporting on package files. Its Design calls TWA0004 an open evidence gap, so this is a scope choice, not a Violation

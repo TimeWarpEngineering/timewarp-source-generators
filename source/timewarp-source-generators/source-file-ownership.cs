@@ -1,9 +1,11 @@
 #region Purpose
-// Decides whether the consuming repository owns a syntax tree, so TWA0038 does not report .cs files
+// Decides whether the consuming repository owns a syntax tree, so analyzers skip files
 // a NuGet package compiles in (contentFiles, or a Compile item from the package's build props).
 #endregion
 
 #region Design
+// All eight rules skip package content and rooted files outside both known roots. Each rule
+// keeps its own output folder exclusions. Check external paths only when a report is pending.
 // Inputs are build_property keys made visible by build/TimeWarp.SourceGenerators.props:
 // NuGetPackageRoot, ProjectDir, RepositoryRoot (a TimeWarp Directory.Build.props convention).
 // Each key may be absent (a consumer that excludes build assets, or a test), so every rule degrades:
@@ -56,9 +58,22 @@ internal static class SourceFileOwnership
 
     string normalized = Normalize(path!);
     if (IsBuildOutput(normalized, roots)) return false;
-    if (IsPackageContent(normalized, roots.NuGetPackageRoot)) return false;
-    return !IsOutsideRoots(normalized, roots);
+    return !IsExternal(normalized, roots);
   }
+
+  /// <summary>Checks the diagnostic tree using its own configuration.</summary>
+  public static bool IsExternal(SyntaxTree? tree, AnalyzerOptions options)
+  {
+    if (tree is null || string.IsNullOrEmpty(tree.FilePath)) return false;
+
+    AnalyzerConfigOptionsProvider provider = options.AnalyzerConfigOptionsProvider;
+    Roots roots = ReadRoots(provider.GetOptions(tree), provider.GlobalOptions);
+    return IsExternal(Normalize(tree.FilePath), roots);
+  }
+
+  /// <summary>Checks a normalized path independently of the rule's output folders.</summary>
+  public static bool IsExternal(string normalized, Roots roots) =>
+    IsPackageContent(normalized, roots.NuGetPackageRoot) || IsOutsideRoots(normalized, roots);
 
   /// <summary>True when the path sits under an obj/ or goldens/ directory below its owning root.</summary>
   public static bool IsBuildOutput(string normalized, Roots roots) =>

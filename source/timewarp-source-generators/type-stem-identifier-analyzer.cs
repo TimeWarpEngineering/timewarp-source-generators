@@ -125,7 +125,7 @@ public sealed class TypeStemIdentifierAnalyzer : DiagnosticAnalyzer
     Location? location = GetIdentifierLocation(field, context.CancellationToken);
     if (location is null) return;
 
-    AnalyzeIdentifier(field.Type, field.Name, location, field.GetAttributes(), context.ReportDiagnostic);
+    AnalyzeIdentifier(field.Type, field.Name, location, field.GetAttributes(), context.Options, context.ReportDiagnostic);
   }
 
   private static void AnalyzeProperty(SymbolAnalysisContext context)
@@ -144,7 +144,7 @@ public sealed class TypeStemIdentifierAnalyzer : DiagnosticAnalyzer
     Location? location = GetIdentifierLocation(property, context.CancellationToken);
     if (location is null) return;
 
-    AnalyzeIdentifier(property.Type, property.Name, location, property.GetAttributes(), context.ReportDiagnostic);
+    AnalyzeIdentifier(property.Type, property.Name, location, property.GetAttributes(), context.Options, context.ReportDiagnostic);
   }
 
   private static void AnalyzePartialConstructors(SymbolAnalysisContext context)
@@ -164,7 +164,7 @@ public sealed class TypeStemIdentifierAnalyzer : DiagnosticAnalyzer
         Location? location = GetIdentifierLocation(parameter, context.CancellationToken);
         if (location is null) continue;
 
-        AnalyzeIdentifier(parameter.Type, parameter.Name, location, parameter.GetAttributes(), context.ReportDiagnostic);
+        AnalyzeIdentifier(parameter.Type, parameter.Name, location, parameter.GetAttributes(), context.Options, context.ReportDiagnostic);
       }
     }
   }
@@ -183,6 +183,7 @@ public sealed class TypeStemIdentifierAnalyzer : DiagnosticAnalyzer
       parameter.Name,
       parameterSyntax.Identifier.GetLocation(),
       parameter.GetAttributes(),
+      context.Options,
       context.ReportDiagnostic
     );
   }
@@ -193,7 +194,7 @@ public sealed class TypeStemIdentifierAnalyzer : DiagnosticAnalyzer
     if (context.SemanticModel.GetDeclaredSymbol(variableDeclarator, context.CancellationToken) is not ILocalSymbol local)
       return;
 
-    AnalyzeLocal(local, variableDeclarator.Identifier.GetLocation(), context.ReportDiagnostic);
+    AnalyzeLocal(local, variableDeclarator.Identifier.GetLocation(), context.Options, context.ReportDiagnostic);
   }
 
   private static void AnalyzeSingleVariableDesignation(SyntaxNodeAnalysisContext context)
@@ -202,7 +203,7 @@ public sealed class TypeStemIdentifierAnalyzer : DiagnosticAnalyzer
     if (context.SemanticModel.GetDeclaredSymbol(singleVariableDesignation, context.CancellationToken) is not ILocalSymbol local)
       return;
 
-    AnalyzeLocal(local, singleVariableDesignation.Identifier.GetLocation(), context.ReportDiagnostic);
+    AnalyzeLocal(local, singleVariableDesignation.Identifier.GetLocation(), context.Options, context.ReportDiagnostic);
   }
 
   private static void AnalyzeForEachStatement(SyntaxNodeAnalysisContext context)
@@ -211,7 +212,7 @@ public sealed class TypeStemIdentifierAnalyzer : DiagnosticAnalyzer
     if (context.SemanticModel.GetDeclaredSymbol(forEachStatement, context.CancellationToken) is not ILocalSymbol local)
       return;
 
-    AnalyzeLocal(local, forEachStatement.Identifier.GetLocation(), context.ReportDiagnostic);
+    AnalyzeLocal(local, forEachStatement.Identifier.GetLocation(), context.Options, context.ReportDiagnostic);
   }
 
   private static void AnalyzeCatchDeclaration(SyntaxNodeAnalysisContext context)
@@ -221,15 +222,15 @@ public sealed class TypeStemIdentifierAnalyzer : DiagnosticAnalyzer
     if (context.SemanticModel.GetDeclaredSymbol(catchDeclaration, context.CancellationToken) is not ILocalSymbol local)
       return;
 
-    AnalyzeLocal(local, catchDeclaration.Identifier.GetLocation(), context.ReportDiagnostic);
+    AnalyzeLocal(local, catchDeclaration.Identifier.GetLocation(), context.Options, context.ReportDiagnostic);
   }
 
-  private static void AnalyzeLocal(ILocalSymbol local, Location location, Action<Diagnostic> report)
+  private static void AnalyzeLocal(ILocalSymbol local, Location location, AnalyzerOptions options, Action<Diagnostic> report)
   {
     if (local.IsImplicitlyDeclared) return;
     if (IsCompilerGeneratedName(local.Name)) return;
 
-    AnalyzeIdentifier(local.Type, local.Name, location, local.GetAttributes(), report);
+    AnalyzeIdentifier(local.Type, local.Name, location, local.GetAttributes(), options, report);
   }
 
   private static void AnalyzeIdentifier(
@@ -237,6 +238,7 @@ public sealed class TypeStemIdentifierAnalyzer : DiagnosticAnalyzer
     string identifier,
     Location location,
     ImmutableArray<AttributeData> attributes,
+    AnalyzerOptions options,
     Action<Diagnostic> report)
   {
     if (string.IsNullOrEmpty(identifier)) return;
@@ -249,6 +251,8 @@ public sealed class TypeStemIdentifierAnalyzer : DiagnosticAnalyzer
     string? stem = GetStem(unwrapped);
     if (stem is null) return;
     if (identifier.EndsWith(stem, StringComparison.OrdinalIgnoreCase)) return;
+
+    if (SourceFileOwnership.IsExternal(location.SourceTree, options)) return;
 
     report(Diagnostic.Create(Rule, location, identifier, stem));
   }
