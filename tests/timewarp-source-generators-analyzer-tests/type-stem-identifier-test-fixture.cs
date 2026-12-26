@@ -3,8 +3,8 @@
 #endregion
 
 #region Design
-// TypeStemIdentifierAttribute stays in TimeWarp.Architecture.Attributes. The stub is matched by
-// simple name. Locate maps one snippet to the identifier span the diagnostic must occupy.
+// Analyzer-only tests use a legacy consumer copy to exercise simple-name matching.
+// Locate maps one snippet to the identifier span the diagnostic must occupy.
 // A second occurrence of that snippet throws. Flag refuses a second match of the same span.
 // FlagFiles is the multi-file form: each flag names its file, and the count covers every file.
 #endregion

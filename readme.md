@@ -20,7 +20,7 @@ TimeWarp.SourceGenerators ships Roslyn analyzers for C# file names, global using
 
 Every rule reports a diagnostic. Two rules also offer an optional code action in the IDE (the light bulb, with fix-all): TWA0053 removes the comment, and TWA0055 inserts the base call. The other rules have no code fix; you change the code or the file name yourself.
 
-The package generates one source file into each compilation: the internal `OmitsBaseCallAttribute` that opts a method out of TWA0055. Everything else is diagnostics only.
+The package generates two internal, embedded attributes in `TimeWarp.SourceGenerators`. Use `TypeStemIdentifierAttribute` for TWA0023 and `OmitsBaseCallAttribute` for TWA0055. Everything else is diagnostics only.
 
 ## Give a Star! :star:
 
@@ -107,7 +107,7 @@ TWA0038 reports only files the consuming repository owns. It skips a file under 
 dotnet_diagnostic.TWA0038.exclude_paths = tools/dev-cli/vendored/**, **/third-party/*.cs
 ```
 
-TWA0023 opt-out is `[TypeStemIdentifier("reason")]`. The attribute type stays in `TimeWarp.Architecture.Attributes` and is matched by simple name. The rule also skips types whose names do not name the role: `Guid`, `DateTime`, `DateTimeOffset`, `DateOnly`, `TimeOnly`, `TimeSpan`, `JsonElement`, and `OneOf` / `OneOfBase` (any arity). `Guid?` and the other nullable forms are skipped too. A property is skipped only when its type is one of those. A typed id such as `TenantId` still reports. A public property, and the parameters of a public method, that implicitly implement an interface member are skipped, because the interface fixes those names; the interface declaration itself still reports. Blazor `EventCallback` and `EventCallback<T>` are skipped too (`@bind-Value` requires `ValueChanged`).
+TWA0023 opt-out is `[TypeStemIdentifier("reason")]`. Import `TimeWarp.SourceGenerators` to use the generated attribute on a field, property, or parameter. Existing copies still work because the analyzer matches the exact simple name. The rule also skips types whose names do not name the role: `Guid`, `DateTime`, `DateTimeOffset`, `DateOnly`, `TimeOnly`, `TimeSpan`, `JsonElement`, and `OneOf` / `OneOfBase` (any arity). `Guid?` and the other nullable forms are skipped too. A property is skipped only when its type is one of those. A typed id such as `TenantId` still reports. A public property, and the parameters of a public method, that implicitly implement an interface member are skipped, because the interface fixes those names; the interface declaration itself still reports. Blazor `EventCallback` and `EventCallback<T>` are skipped too (`@bind-Value` requires `ValueChanged`).
 
 ### Diagnostic ID prefixes (SSOT)
 

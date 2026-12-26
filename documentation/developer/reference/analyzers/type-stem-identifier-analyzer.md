@@ -6,7 +6,7 @@ For a named type that already names the role, the identifier is the type name. I
 
 This rule moved from `TimeWarp.Architecture.Analyzers`. The id is still **TWA0023**. It is on by default.
 
-The opt-out attribute stays in `TimeWarp.Architecture.Attributes`. The analyzer matches the exact simple name `TypeStemIdentifierAttribute`, in any namespace, and requires a non-empty reason. A name that only ends with it, such as `MyTypeStemIdentifierAttribute`, does not opt out. The analyzer does not reference that package.
+The package emits an internal, embedded `TimeWarp.SourceGenerators.TypeStemIdentifierAttribute` for fields, properties, and parameters. Import `TimeWarp.SourceGenerators` to use it. The analyzer matches the exact simple name `TypeStemIdentifierAttribute`, in any namespace, and requires a non-empty reason. A name that only ends with it, such as `MyTypeStemIdentifierAttribute`, does not opt out. Existing copies, including those in `TimeWarp.Architecture.Attributes`, continue to work.
 
 ## Rule Details
 

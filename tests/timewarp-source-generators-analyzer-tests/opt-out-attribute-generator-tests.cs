@@ -1,5 +1,5 @@
 #region Purpose
-// Runs OmitsBaseCallAttributeGenerator and checks the marker it emits.
+// Runs OptOutAttributeGenerator and checks both markers it emits.
 #endregion
 
 #region Design
@@ -15,10 +15,11 @@
 
 namespace TimeWarp.SourceGenerators.AnalyzerTests;
 
-internal static class OmitsBaseCallAttributeGeneratorTests
+internal static class OptOutAttributeGeneratorTests
 {
   public static readonly (string Name, Func<Task> Body)[] Cases =
   [
+    ("type stem marker covers fields, properties and parameters", Generator_Should_ExemptTypeStemIdentifiers),
     ("marker generator exempts without a stub", Generator_Should_ExemptWithoutAStub),
     ("marker compiles beside shadow System and Microsoft namespaces", Generator_Should_CompileBesideShadowNamespaces)
   ];
@@ -106,10 +107,54 @@ internal static class OmitsBaseCallAttributeGeneratorTests
     }
     """;
 
+  public static async Task Generator_Should_ExemptTypeStemIdentifiers()
+  {
+    const string user =
+      """
+      using TimeWarp.SourceGenerators;
+
+      public class Widget
+      {
+        [TypeStemIdentifier("wire name")]
+        public Widget Parent;
+
+        [TypeStemIdentifier("wire name")]
+        public Widget Child { get; set; }
+
+        public void Save([TypeStemIdentifier("wire name")] Widget item) { }
+
+        [TypeStemIdentifier("   ")]
+        public Widget MissingReason;
+      }
+      """;
+
+    GeneratorDriverRunResult result = AnalyzerTestDriver.RunGenerators(new OptOutAttributeGenerator(), user);
+    var generated = result.Results.Single().GeneratedSources
+      .Select(source => (source.HintName, source.SourceText.ToString()));
+    ImmutableArray<Diagnostic> diagnostics = await AnalyzerTestDriver.AnalyzeAsync(
+      new TypeStemIdentifierAnalyzer(),
+      [("Widget.cs", user), .. generated]);
+    Expect.Contains("MissingReason", diagnostics.Single().GetMessage(), "Only the blank reason still reports.");
+
+    const string legacy =
+      """
+      using TimeWarp.Architecture.Attributes;
+      public class Legacy
+      {
+        [TypeStemIdentifier("wire name")]
+        public Legacy Parent;
+      }
+      """;
+    diagnostics = await AnalyzerTestDriver.AnalyzeAsync(
+      new TypeStemIdentifierAnalyzer(),
+      [("Legacy.cs", legacy), ("Attribute.cs", TypeStemIdentifierTestFixture.AttributeStub), .. generated]);
+    Expect.Equal(0, diagnostics.Length, "An existing consumer marker still works beside the generated marker.");
+  }
+
   public static async Task Generator_Should_ExemptWithoutAStub()
   {
     GeneratorDriverRunResult result = AnalyzerTestDriver.RunGenerators(
-      new OmitsBaseCallAttributeGenerator(),
+      new OptOutAttributeGenerator(),
       "namespace Sample; public class Marker { }");
     GeneratorRunResult run = result.Results.Single();
     Expect.True(run.Exception is null, "Generator throws nothing.");
@@ -141,7 +186,7 @@ internal static class OmitsBaseCallAttributeGeneratorTests
   public static async Task Generator_Should_CompileBesideShadowNamespaces()
   {
     GeneratorDriverRunResult result = AnalyzerTestDriver.RunGenerators(
-      new OmitsBaseCallAttributeGenerator(),
+      new OptOutAttributeGenerator(),
       "namespace Sample; public class Marker { }");
     string[] generated = [.. result.Results.Single().GeneratedSources.Select(source => source.SourceText.ToString())];
     string reasonedBlock = Reasoned.Replace("namespace Sample;", "namespace Sample\n{", StringComparison.Ordinal) + "\n}\n";
@@ -192,6 +237,9 @@ internal static class OmitsBaseCallAttributeGeneratorTests
 
       public class Widget : BaseWidget
       {
+        [TimeWarp.SourceGenerators.TypeStemIdentifier("wire name")]
+        public BaseWidget Parent;
+
         [TimeWarp.SourceGenerators.OmitsBaseCall("base stays empty")]
         public override void Save()
         {
