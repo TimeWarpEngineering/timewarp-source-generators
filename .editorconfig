@@ -284,6 +284,9 @@ dotnet_diagnostic.TWA0023.severity = none
 dotnet_diagnostic.TWA0053.severity = none
 dotnet_diagnostic.TWA0054.severity = none
 
+[source/timewarp-source-generators/*.cs]
+dotnet_diagnostic.RS1015.severity = error
+
 # ═══════════════════════════════════════════════════════════════════════════════
 # ganda repo audit (https://github.com/TimeWarpEngineering/timewarp-ganda)
 # ═══════════════════════════════════════════════════════════════════════════════

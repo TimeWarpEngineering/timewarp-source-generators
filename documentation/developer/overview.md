@@ -9,20 +9,11 @@ Understanding the design decisions and philosophy:
 - [Analyzer Release Tracking](./conceptual/analyzer-release-tracking.md) - Why we keep rules "unshipped"
 
 ### [How-to Guides](./how-to-guides/overview.md)
-Step-by-step instructions:
-- [Configure File Name Analyzer](./how-to-guides/configure-file-name-analyzer.md)
-- [Configure Global Usings Analyzer](./how-to-guides/configure-global-usings-analyzer.md)
+Configure file names and global usings.
 
 ### [Reference](./reference/overview.md)
 Detailed technical documentation:
 - [Analyzers](./reference/analyzers/overview.md)
-  - [File Name Rule Analyzer](./reference/analyzers/file-name-rule-analyzer.md) (TW0001)
-  - [Global Usings Rule Analyzer](./reference/analyzers/global-usings-rule-analyzer.md) (TW0007)
-  - [Purpose Region Analyzer](./reference/analyzers/purpose-region-analyzer.md) (TWA0004)
-  - [Type Stem Identifier Analyzer](./reference/analyzers/type-stem-identifier-analyzer.md) (TWA0023)
-  - [File Length Analyzer](./reference/analyzers/file-length-analyzer.md) (TWA0038)
-  - [Comment Region Analyzer](./reference/analyzers/comment-region-analyzer.md) (TWA0053, TWA0054)
-  - [Override Calls Base Analyzer](./reference/analyzers/override-calls-base-analyzer.md) (TWA0055)
 - [Source Generators](./reference/source-generators/overview.md)
 
 ## Quick Links
@@ -36,4 +27,4 @@ Detailed technical documentation:
 1. **Kebab-case everywhere** - All files and directories use kebab-case
 2. **On by default** - Rules report without an `.editorconfig` entry. A repo opts out with `dotnet_diagnostic.<id>.severity = none`
 3. **Performance first** - Diagnostic analyzers stay narrow
-4. **Flexible configuration** - Full control via `.editorconfig`
+4. **Flexible configuration** - Set severities and rule-specific options in `.editorconfig`

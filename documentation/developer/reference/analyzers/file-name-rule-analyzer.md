@@ -11,7 +11,7 @@ The FileNameRuleAnalyzer enforces kebab-case naming conventions for C# source fi
 - **Default Severity**: Info (enabled)
 - **Message**: File '{0}' should use kebab-case naming convention (e.g., 'my-file.cs' or 'my-type.my-partial.cs')
 
-> **Diagnostic ID (SSOT):** This rule is **TW0001** from TimeWarp.SourceGenerators. It is **not** a TimeWarp Architecture analyzer (`TWA*`). Do **not** enable or suppress it with `TWA001` / `dotnet_diagnostic.TWA001.*` — use `dotnet_diagnostic.TW0001.*` in `.editorconfig`, or `<NoWarn>$(NoWarn);TW0001</NoWarn>` in the project. A `#pragma warning disable` does not suppress TW0001 (see [Suppressing Violations](#suppressing-violations)).
+> Use `dotnet_diagnostic.TW0001.*` in `.editorconfig`. This rule has a `TW` ID, not a `TWA*` ID.
 
 ## Kebab-Case Pattern
 

@@ -44,7 +44,8 @@ public class FileLengthAnalyzer : DiagnosticAnalyzer
       category: "Maintainability",
       DiagnosticSeverity.Warning,
       isEnabledByDefault: true,
-      description: "A long file is a sign that its type does more than one job. Refactor toward single responsibility by extracting named types; splitting one class across partial files is not the fix in product code."
+      description: "A long file is a sign that its type does more than one job. Refactor toward single responsibility by extracting named types; splitting one class across partial files is not the fix in product code.",
+      helpLinkUri: "https://github.com/TimeWarpEngineering/timewarp-source-generators/blob/master/documentation/developer/reference/analyzers/file-length-analyzer.md"
     );
 
   /// <summary>Diagnostics this analyzer reports.</summary>

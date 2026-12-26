@@ -52,7 +52,8 @@ public sealed class CommentRegionAnalyzer : DiagnosticAnalyzer
       category: "Documentation",
       DiagnosticSeverity.Warning,
       isEnabledByDefault: true,
-      description: "A comment is allowed only inside #region Purpose, #region Design, or #region Open Questions. XML doc comments follow the same rule. Tooling prefixes are listed in dotnet_diagnostic.TWA0053.allowed_prefixes."
+      description: "A comment is allowed only inside #region Purpose, #region Design, or #region Open Questions. XML doc comments follow the same rule. Tooling prefixes are listed in dotnet_diagnostic.TWA0053.allowed_prefixes.",
+      helpLinkUri: "https://github.com/TimeWarpEngineering/timewarp-source-generators/blob/master/documentation/developer/reference/analyzers/comment-region-analyzer.md"
     );
 
   private static readonly DiagnosticDescriptor DatedCommentRule =
@@ -64,7 +65,8 @@ public sealed class CommentRegionAnalyzer : DiagnosticAnalyzer
       category: "Documentation",
       DiagnosticSeverity.Warning,
       isEnabledByDefault: true,
-      description: "Inside a Purpose, Design, or Open Questions region, a comment does not carry a task number or a since, until, before, from, or as-of date. History is git."
+      description: "Inside a Purpose, Design, or Open Questions region, a comment does not carry a task number or a since, until, before, from, or as-of date. History is git.",
+      helpLinkUri: "https://github.com/TimeWarpEngineering/timewarp-source-generators/blob/master/documentation/developer/reference/analyzers/comment-region-analyzer.md"
     );
 
   /// <summary>Diagnostics this analyzer reports.</summary>

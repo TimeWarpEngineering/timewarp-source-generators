@@ -47,7 +47,8 @@ public sealed class OverrideCallsBaseAnalyzer : DiagnosticAnalyzer
       category: "Usage",
       DiagnosticSeverity.Warning,
       isEnabledByDefault: true,
-      description: "An override of a virtual void, Task, or ValueTask method calls the method it overrides. A discarded Task or ValueTask call does not count: a bare call statement, an async expression body that is only that call, or either one ending in a framework ConfigureAwait. A call inside a lambda or local function does not count. Opt out with OmitsBaseCallAttribute or dotnet_diagnostic.TWA0055.exempt_methods."
+      description: "An override of a virtual void, Task, or ValueTask method calls the method it overrides. A discarded Task or ValueTask call does not count: a bare call statement, an async expression body that is only that call, or either one ending in a framework ConfigureAwait. A call inside a lambda or local function does not count. Opt out with OmitsBaseCallAttribute or dotnet_diagnostic.TWA0055.exempt_methods.",
+      helpLinkUri: "https://github.com/TimeWarpEngineering/timewarp-source-generators/blob/master/documentation/developer/reference/analyzers/override-calls-base-analyzer.md"
     );
 
   /// <summary>Diagnostics this analyzer reports.</summary>

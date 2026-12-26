@@ -42,7 +42,8 @@ public class GlobalUsingsRuleAnalyzer : DiagnosticAnalyzer
     Category,
     DiagnosticSeverity.Warning,
     isEnabledByDefault: true,
-    description: "File-level using directives should be moved to the project global-usings file as global using directives. Default filename is kebab-case global-usings.cs."
+    description: "File-level using directives should be moved to the project global-usings file as global using directives. Default filename is kebab-case global-usings.cs.",
+    helpLinkUri: "https://github.com/TimeWarpEngineering/timewarp-source-generators/blob/master/documentation/developer/reference/analyzers/global-usings-rule-analyzer.md"
   );
 
   private static readonly string[] DefaultExceptions =
