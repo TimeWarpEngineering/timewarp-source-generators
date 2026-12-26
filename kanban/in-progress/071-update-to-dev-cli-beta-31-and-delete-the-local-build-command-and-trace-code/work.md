@@ -13,6 +13,7 @@
 Confirmed the Debug clean and Release build mismatch, the private span field access, and the duplicated telemetry guidance. Both workflow calls use the constructor supplied by beta.31.
 
 The first bootstrap could not resolve the shared source in Directory.Build.props. Directory.Build.targets reads the package's content path after NuGet imports it. Restore then reported NU1605 because Nuru beta.31 requires Amuru beta.18. Raised the direct Amuru pin to that minimum.
+- Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T17:11:39Z
 
 ## Results
 
