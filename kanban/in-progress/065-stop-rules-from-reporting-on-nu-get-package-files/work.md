@@ -18,6 +18,7 @@ Checked all five report paths and the five package-reporting rows against the ca
 - M1 and M2. Updated the five reference pages, packaging comments and beta.24 release notes to describe the shared ownership check.
 - M3. Removed PackageReports and the alternate expectation. All eight rows now require the owned path alone.
 - Fix pass for round 1. Checked the five rule pages, packaging comments, release notes and eight matrix rows against SourceFileOwnership.
+- Implement oracle: implement-fix-2 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-26T16:51:38Z
 
 ## Results
 
