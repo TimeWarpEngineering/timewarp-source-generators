@@ -1,0 +1,34 @@
+## Goal (implementer restatement)
+
+Keep the written results and delete the rest.
+
+- RR-typestem-05 — Delete the project and its `.cs` files in `spikes/analyzer-hot-paths/`.
+- Keep `findings.md` and `results-2026-12-15.md` where they are. Add the commit that holds the code to `findings.md`.
+- Reword the Design line to "re-measure before caching".
+- RR-packaging-07 — Delete `spikes/partial-properties-csharp13/`, the empty roadmap and its link in `documentation/developer/overview.md`.
+- Optionally delete `documentation/developer/conceptual/partial-properties-field-keyword.md` and `spikes/overview.md`.
+- Check that each place still looks as described before changing it. Change only what this card names. Stop before a release.
+
+## Session
+
+- Implementation on 2026-12-27 in the task 077 claim. Verified the four Design citations and the analyzer reference. Both optional pages had no incoming links outside kanban.
+
+## Results
+
+Removed the finished analyzer benchmark and obsolete partial-properties experiment, including the copied analyzer logic and outdated generator instructions. The findings now identify the commit containing the benchmark. All five citations and the raw results remain intact. Removed the empty roadmap, its navigation entry and both optional pages. The only analyzer changes are Design comments about when to measure again.
+
+### How to validate
+
+- Smoke — List tracked files with `git ls-files spikes` and follow the findings link from the file name analyzer reference to the raw results.
+- Expect — Only `findings.md` and `results-2026-12-15.md` remain. Both links resolve. Verified all five citations, unchanged raw results and the benchmark tree at `44b8c0991`. No references to removed pages remain outside kanban.
+- `./bin/dev build` passed with zero warnings and zero errors.
+- No tests changed. The following analyzer suite files lack the `#if !JARIBU_MULTI` guard and run in CI.
+  - `tests/timewarp-source-generators-analyzer-tests/analyzer-failure-tests.cs` — suite only.
+  - `tests/timewarp-source-generators-analyzer-tests/file-scope-rule-tests.cs` — suite only.
+  - `tests/timewarp-source-generators-analyzer-tests/global-usings-rule-analyzer-tests.cs` — suite only.
+  - `tests/timewarp-source-generators-analyzer-tests/package-scope-matrix-tests.cs` — suite only.
+  - `tests/timewarp-source-generators-analyzer-tests/program.cs` — suite only.
+  - `tests/timewarp-source-generators-analyzer-tests/type-stem-identifier-exemptions-analyzer-tests.cs` — suite only.
+  - `tests/timewarp-source-generators-analyzer-tests/type-stem-identifier-naming-analyzer-tests.cs` — suite only.
+  - `tests/timewarp-source-generators-analyzer-tests/type-stem-identifier-test-fixture.cs` — suite only.
+- `ganda repo audit --fix` passed with 44 checks, 0 failures and 3 warnings. The two unmatched paths came from .editorconfig and an earlier review record.

@@ -25,9 +25,6 @@ Detailed technical documentation:
   - [Override Calls Base Analyzer](./reference/analyzers/override-calls-base-analyzer.md) (TWA0055)
 - [Source Generators](./reference/source-generators/overview.md)
 
-### [Roadmap](./roadmap.md)
-Future plans and feature ideas
-
 ## Quick Links
 
 - Configure analyzers: `.editorconfig`
