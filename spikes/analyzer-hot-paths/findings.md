@@ -14,7 +14,8 @@ because it is a whole-tree walk.
 
 ## Method
 
-`analyzer-hot-paths.csproj` references the shipped analyzer project and does not change it.
+Commit `44b8c0991deb1eef217cd0c599a51cd802210e1c` contains the benchmark code in
+`spikes/analyzer-hot-paths/`. Its project referenced the shipped analyzer project without changing it.
 
 - **Analyzer actions**: `InstrumentedAnalyzer` wraps a shipped `DiagnosticAnalyzer`. Each registered
   action gets a probe that counts the call, times it and reads the thread's allocated bytes. The probe
@@ -192,5 +193,5 @@ No registration was changed, so no parity check of an alternative was needed.
 - NuGet package types do not bind in the real inputs. That narrows TWA0023's interface sets to
   in-source interfaces, and per-parameter lookups over external interfaces are not covered. Those
   interfaces cost the same dictionary miss per interface.
-- The spike is not in the solution and is not built by CI. Rebuild it before rerunning after an
-  analyzer API change.
+- The benchmark ran outside the solution and CI. Before repeating the measurements against a newer
+  analyzer, check the copied interface lookup against the current implementation.

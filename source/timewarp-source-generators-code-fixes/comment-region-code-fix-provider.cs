@@ -10,12 +10,13 @@
 // keeps that indent and takes the spaces before the code. A trailing comment takes the spaces
 // in front of it and keeps the line break. A comment with code on both sides keeps one space:
 // the spaces in front go only when a space follows, and with a space on neither side the comment
-// becomes one space. A documentation comment that already ends in a line break loses only its
-// indent, so the next member keeps its own. The spans do not overlap.
+// becomes one space. The spans do not overlap.
+// A standalone /// block takes its indent and its own line break. After code, the fix replaces
+// the block with its line break and removes the spaces before it. Roslyn puts the block in the
+// next token's leading trivia, so the fix looks for those spaces in the previous token's
+// trailing trivia.
 // Lines are classified by FullSpan: a /** */ comment's Span starts after "/**", so Span would
 // read "/**" as code and leave a blank line.
-// IsComment repeats the analyzer's ContextRegion.IsComment: this assembly builds first and the
-// analyzer assembly must not reference Workspaces. A test asserts the two agree on every kind.
 // TWA0054 has no fix.
 #endregion
 
@@ -68,19 +69,16 @@ public sealed class CommentRegionCodeFixProvider : CodeFixProvider
 
     int start = diagnostic.Location.SourceSpan.Start;
     SyntaxTrivia trivia = root.FindTrivia(start);
-    if (trivia.SpanStart != start || !IsComment(trivia)) return document;
+    if (trivia.SpanStart != start || !ContextRegion.IsComment(trivia)) return document;
 
-    (List<SyntaxTrivia> remove, bool commentBecomesSpace) = TriviaToRemove(trivia);
+    (List<SyntaxTrivia> remove, SyntaxTrivia replacement) = TriviaToRemove(trivia);
     SyntaxNode updated = root.ReplaceTrivia(
       remove,
-      (original, _) =>
-        commentBecomesSpace && original.SpanStart == start
-          ? SyntaxFactory.Space
-          : default);
+      (original, _) => original == trivia ? replacement : default);
     return document.WithSyntaxRoot(updated);
   }
 
-  private static (List<SyntaxTrivia> Trivia, bool CommentBecomesSpace) TriviaToRemove(SyntaxTrivia comment)
+  private static (List<SyntaxTrivia> Trivia, SyntaxTrivia Replacement) TriviaToRemove(SyntaxTrivia comment)
   {
     List<SyntaxTrivia> remove = [];
     SyntaxToken token = comment.Token;
@@ -95,17 +93,27 @@ public sealed class CommentRegionCodeFixProvider : CodeFixProvider
     if (index < 0)
     {
       remove.Add(comment);
-      return (remove, false);
+      return (remove, default);
     }
 
     remove.Add(comment);
-    if (EndsWithNewLine(comment))
+    (bool codeBefore, bool codeAfter, bool commentBefore, bool commentAfter) = Classify(comment);
+    string text = comment.ToFullString();
+    if (text.Length > 0 && text[^1] is '\n' or '\r')
     {
       AddPrecedingWhitespace(list, index, remove);
-      return (remove, false);
+      if (!codeBefore) return (remove, default);
+
+      if (index == 0 && list == token.LeadingTrivia)
+      {
+        SyntaxTriviaList trailing = token.GetPreviousToken().TrailingTrivia;
+        AddPrecedingWhitespace(trailing, trailing.Count, remove);
+      }
+
+      string lineBreak = text.EndsWith("\r\n", StringComparison.Ordinal) ? "\r\n" : text[^1].ToString();
+      return (remove, SyntaxFactory.EndOfLine(lineBreak));
     }
 
-    (bool codeBefore, bool codeAfter, bool commentBefore, bool commentAfter) = Classify(comment);
     if (!codeBefore && !codeAfter)
     {
       AddPrecedingWhitespace(list, index, remove);
@@ -114,7 +122,7 @@ public sealed class CommentRegionCodeFixProvider : CodeFixProvider
         AddFollowingLineBreak(list, index, remove);
       }
 
-      return (remove, false);
+      return (remove, default);
     }
 
     if (!codeBefore)
@@ -129,22 +137,22 @@ public sealed class CommentRegionCodeFixProvider : CodeFixProvider
         AddFollowingLineBreak(list, index, remove);
       }
 
-      return (remove, false);
+      return (remove, default);
     }
 
     if (!codeAfter)
     {
       AddPrecedingWhitespace(list, index, remove);
-      return (remove, false);
+      return (remove, default);
     }
 
     if (HasSeparatorAfter(comment))
     {
       AddPrecedingWhitespace(list, index, remove);
-      return (remove, false);
+      return (remove, default);
     }
 
-    return (remove, !HasSeparatorBefore(comment));
+    return (remove, HasSeparatorBefore(comment) ? default : SyntaxFactory.Space);
   }
 
   private static void AddPrecedingWhitespace(SyntaxTriviaList list, int commentIndex, List<SyntaxTrivia> remove)
@@ -197,7 +205,7 @@ public sealed class CommentRegionCodeFixProvider : CodeFixProvider
     TextSpan lineSpan = TextSpan.FromBounds(line.Start, line.End);
     foreach (SyntaxTrivia trivia in root.DescendantTrivia(lineSpan))
     {
-      if (!IsComment(trivia)) continue;
+      if (!ContextRegion.IsComment(trivia)) continue;
 
       spans.Add(trivia.FullSpan);
     }
@@ -258,17 +266,4 @@ public sealed class CommentRegionCodeFixProvider : CodeFixProvider
     char character = text[position];
     return character is not ('\n' or '\r') && char.IsWhiteSpace(character);
   }
-
-  private static bool EndsWithNewLine(SyntaxTrivia comment)
-  {
-    string text = comment.ToFullString();
-    return text.Length > 0 && (text[^1] == '\n' || text[^1] == '\r');
-  }
-
-  /// <summary>True when <paramref name="trivia"/> is a line, block, or XML doc comment; matches the analyzer's ContextRegion.IsComment.</summary>
-  internal static bool IsComment(SyntaxTrivia trivia) =>
-    trivia.IsKind(SyntaxKind.SingleLineCommentTrivia)
-    || trivia.IsKind(SyntaxKind.MultiLineCommentTrivia)
-    || trivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia)
-    || trivia.IsKind(SyntaxKind.MultiLineDocumentationCommentTrivia);
 }

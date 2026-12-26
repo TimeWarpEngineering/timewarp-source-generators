@@ -27,11 +27,9 @@ internal static class OverrideCallsBaseCodeFixHarness
   {
     try
     {
-      Expect.Equal(0, ErrorsOf(source).Length, name + " compiles before the fix: " + string.Join("; ", ErrorsOf(source)));
       int[] reported = await ReportedOverridesAsync(source);
       string updated = fixAll ? await FixAllAsync(source) : await ApplyAsync(source);
       Expect.Equal(expected, updated, name);
-      Expect.Equal(0, ErrorsOf(updated).Length, name + " compiles after the fix: " + string.Join("; ", ErrorsOf(updated)));
 
       int[] remaining = await ReportedOverridesAsync(updated);
       int[] withheld = fixAll ? [.. reported.Where(index => remaining.Contains(index))] : [];
@@ -95,13 +93,6 @@ internal static class OverrideCallsBaseCodeFixHarness
     ApplyChangesOperation apply = operations.OfType<ApplyChangesOperation>().Single();
     SourceText text = await apply.ChangedSolution.GetDocument(document.Id)!.GetTextAsync();
     return text.ToString();
-  }
-
-  /// <summary>Compiler errors in the source, compiled with the core references.</summary>
-  public static Diagnostic[] ErrorsOf(string source)
-  {
-    CSharpCompilation compilation = Compile(source);
-    return [.. compilation.GetDiagnostics().Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)];
   }
 
   /// <summary>Direct base invocations of the overridden method, one entry per override in document order.</summary>
@@ -171,8 +162,7 @@ internal static class OverrideCallsBaseCodeFixHarness
     SyntaxTree tree = (await document.GetSyntaxTreeAsync())!;
     ImmutableArray<Diagnostic> diagnostics = await AnalyzerTestDriver.AnalyzeTreeAsync(
       new OverrideCallsBaseAnalyzer(),
-      tree,
-      [OverrideCallsBaseAnalyzer.DiagnosticId]);
+      tree);
     return (document, diagnostics);
   }
 

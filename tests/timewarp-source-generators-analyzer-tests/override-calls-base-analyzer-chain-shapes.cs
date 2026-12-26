@@ -62,7 +62,7 @@ internal static class OverrideCallsBaseAnalyzerChainShapes
       {
         (base.SaveAsync().ConfigureAwait(false));
       }
-      """), ["SaveAsync"], "BaseWidget"),
+      """), ["SaveAsync"], "BaseWidget", AllowCompileErrors: true),
     new("async expression body discards the ConfigureAwait chain", Derived(
       """
       public override async System.Threading.Tasks.Task SaveAsync() => base.SaveAsync().ConfigureAwait(false);

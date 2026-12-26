@@ -16,9 +16,6 @@ Detailed technical documentation:
 - [Analyzers](./reference/analyzers/overview.md)
 - [Source Generators](./reference/source-generators/overview.md)
 
-### [Roadmap](./roadmap.md)
-Future plans and feature ideas
-
 ## Quick Links
 
 - Configure analyzers: `.editorconfig`

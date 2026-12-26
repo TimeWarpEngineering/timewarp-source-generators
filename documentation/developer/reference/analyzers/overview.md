@@ -15,7 +15,7 @@ All rules are enabled by default. Follow a rule ID for examples, exceptions and 
 
 ## Common Configuration
 
-All analyzers are configured through `.editorconfig`:
+Use `.editorconfig` to set severities and supported rule options.
 
 ```ini
 # Opt out

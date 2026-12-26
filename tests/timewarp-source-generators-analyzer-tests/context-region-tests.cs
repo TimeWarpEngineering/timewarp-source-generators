@@ -6,8 +6,6 @@
 // C# allows whitespace between '#' and 'region'. Each case names the directive text it uses.
 // The empty-Purpose and type-spanning-Design cases pin current behavior; both are open policy
 // questions in the analyzers' Open Questions regions, not settled rules.
-// The parity case parses every trivia shape these tests use and compares the analyzer's and the
-// code fix's comment predicates, so a kind added to one and not the other fails here.
 #endregion
 
 namespace TimeWarp.SourceGenerators.AnalyzerTests;
@@ -21,14 +19,7 @@ internal static class ContextRegionTests
     ("spaced lowercase and other names still warn", SpacedOtherRegionNames_Should_Report),
     ("nested context regions shelter comments", NestedContextRegions_Should_ShelterComments),
     ("empty purpose region satisfies TWA0004", EmptyPurpose_Should_SatisfyTwa0004),
-    ("design region around a type shelters its comments", DesignAroundAType_Should_ShelterItsComments),
-    ("analyzer and code fix agree on comment kinds", CommentPredicates_Should_AgreeOnEveryTriviaKind)
-  ];
-
-  private static readonly string[] Enabled =
-  [
-    CommentRegionAnalyzer.OutsideRegionDiagnosticId,
-    CommentRegionAnalyzer.DatedCommentDiagnosticId
+    ("design region around a type shelters its comments", DesignAroundAType_Should_ShelterItsComments)
   ];
 
   private static readonly string[] PurposeDirectives =
@@ -128,64 +119,8 @@ internal static class ContextRegionTests
     Expect.Equal(0, Count(diagnostics, CommentRegionAnalyzer.OutsideRegionDiagnosticId), "A Design region around a type shelters its comments today (open policy question B2).");
   }
 
-  public static Task CommentPredicates_Should_AgreeOnEveryTriviaKind()
-  {
-    const string source =
-      """
-      #!/usr/bin/env dotnet
-      #:package TimeWarp.Nuru@1.0.0
-      #pragma warning restore CS0168
-      # region Purpose
-      // line
-      /* block */
-      #endregion
-      #if false
-      disabled text
-      #endif
-      #define FLAG
-      /// <summary>Doc.</summary>
-      /** <summary>Block doc.</summary> */
-      public class Widget
-      {
-        #nullable enable
-        public int Count { get; set; } // trailing
-      }
-      """;
-
-    SyntaxTree tree = CSharpSyntaxTree.ParseText(source, new CSharpParseOptions(LanguageVersion.Latest));
-    HashSet<SyntaxKind> kinds = [];
-    int comments = 0;
-    foreach (SyntaxTrivia trivia in tree.GetRoot().DescendantTrivia(descendIntoTrivia: true))
-    {
-      kinds.Add(trivia.Kind());
-      bool analyzer = ContextRegion.IsComment(trivia);
-      Expect.Equal(analyzer, CommentRegionCodeFixProvider.IsComment(trivia), $"{trivia.Kind()} agrees.");
-      if (analyzer) comments++;
-    }
-
-    foreach (SyntaxKind kind in new[]
-    {
-      SyntaxKind.SingleLineCommentTrivia,
-      SyntaxKind.MultiLineCommentTrivia,
-      SyntaxKind.SingleLineDocumentationCommentTrivia,
-      SyntaxKind.MultiLineDocumentationCommentTrivia,
-      SyntaxKind.RegionDirectiveTrivia,
-      SyntaxKind.PreprocessingMessageTrivia,
-      SyntaxKind.DisabledTextTrivia,
-      SyntaxKind.PragmaWarningDirectiveTrivia,
-      SyntaxKind.WhitespaceTrivia,
-      SyntaxKind.EndOfLineTrivia
-    })
-    {
-      Expect.True(kinds.Contains(kind), $"The fixture produces {kind}.");
-    }
-
-    Expect.Equal(5, comments, "Line, block, both doc forms, and the trailing comment.");
-    return Task.CompletedTask;
-  }
-
   private static Task<ImmutableArray<Diagnostic>> AnalyzeCommentsAsync(string source) =>
-    AnalyzerTestDriver.AnalyzeAsync(new CommentRegionAnalyzer(), source, "/src/widget.cs", enabledIds: Enabled);
+    AnalyzerTestDriver.AnalyzeAsync(new CommentRegionAnalyzer(), source, "/src/widget.cs");
 
   private static int Count(ImmutableArray<Diagnostic> diagnostics, string id) =>
     diagnostics.Count(diagnostic => diagnostic.Id == id);

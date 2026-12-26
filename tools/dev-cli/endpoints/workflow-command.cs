@@ -19,9 +19,8 @@
 // NUGET_API_KEY_OIDC, then NUGET_API_KEY_SECRET). workflow.yml sets both on
 // release events. There is no --api-key option, so the key is never a
 // dev workflow argument, and only its source is printed.
-// The lookup and the push report what NuGet showed (NuGetLookupClassifier,
-// NuGetPushClassifier): an empty search is inconclusive, and a push that
-// --skip-duplicate skipped says nothing new was published. Task 055-007.
+// The shared check-version gate stops on an inconclusive lookup. NuGetPushClassifier
+// reports a skipped duplicate separately from a newly published package.
 // Invokes sibling command handlers in-process so CI needs no self-install
 // The test step sets Coverage so CI writes Cobertura under artifacts/coverage
 // Clean uses IRepoCleanService (no shell to ./bin/dev)
@@ -29,9 +28,6 @@
 // must match the git tag (GITHUB_REF_NAME) on release events
 // Pack is GeneratePackageOnBuild; push targets artifacts/packages/*.nupkg
 // Handlers return ValueTask because Mediator 15 removed ICommandHandler.
-// NuGetPackageService is constructed here. Its greediest public constructor
-// takes HttpMessageHandler, which source-generated DI cannot satisfy (NURU051).
-// The parameterless constructor keeps the process-wide registration cache.
 #endregion
 
 namespace DevCli.Commands;
@@ -49,55 +45,43 @@ internal sealed class WorkflowCommand : ICommand<Unit>
 
     private readonly ITerminal Terminal;
     private readonly IRepoCleanService RepoCleanService;
-    private readonly NuGetPackageService NuGetPackageService = new();
-    private CancellationToken Ct;
-    private string RepoRoot = null!;
+    private readonly CheckVersionCommand.Handler CheckVersion;
 
     public Handler
     (
       ITerminal terminal,
-      IRepoCleanService repoCleanService
+      IRepoCleanService repoCleanService,
+      NuGetVersionService nuGetVersionService,
+      IRepoConfigService repoConfigService,
+      IPackableProjectService packableProjectService
     )
     {
       Terminal = terminal;
       RepoCleanService = repoCleanService;
+      CheckVersion = new(terminal, nuGetVersionService, repoConfigService, packableProjectService);
     }
 
     public async ValueTask<Unit> Handle(WorkflowCommand command, CancellationToken ct)
     {
-      Ct = ct;
-
-      if (!FindRepoRoot()) return Unit.Value;
+      string? repoRoot = new CommandRunner(Terminal).FindRoot();
+      if (repoRoot is null) return Unit.Value;
 
       if (!TryDetermineMode(command.Mode, out CiMode mode)) return Unit.Value;
       Terminal.WriteLine($"Starting CI workflow (mode: {mode})...");
 
       if (mode == CiMode.Release)
       {
-        await RunReleaseWorkflowAsync();
+        await RunReleaseWorkflowAsync(repoRoot, ct);
       }
       else
       {
-        await RunPrWorkflowAsync();
+        await RunPrWorkflowAsync(repoRoot, ct);
       }
 
       if (Environment.ExitCode == 0)
         Terminal.WriteLine("\nWorkflow completed successfully!".Green());
 
       return Unit.Value;
-    }
-
-    private bool FindRepoRoot()
-    {
-      string? root = Git.FindRoot();
-      if (root is null)
-      {
-        Terminal.WriteErrorLine("Error: could not find repository root.");
-        Environment.ExitCode = 1;
-        return false;
-      }
-      RepoRoot = root;
-      return true;
     }
 
     private bool TryDetermineMode(string? explicitMode, out CiMode mode)
@@ -124,23 +108,23 @@ internal sealed class WorkflowCommand : ICommand<Unit>
       return true;
     }
 
-    private async Task RunPrWorkflowAsync()
+    private async Task RunPrWorkflowAsync(string repoRoot, CancellationToken ct)
     {
-      PullRequestBuildDecision decision = await PullRequestBuildClassifier.DecideAsync(RepoRoot, Ct);
+      PullRequestBuildDecision decision = await PullRequestBuildClassifier.DecideAsync(repoRoot, ct);
       Terminal.WriteLine(decision.Message);
       if (!decision.RequiresBuild) return;
 
-      if (!await RunStepAsync("Clean", CleanAsync)) return;
-      if (!await RunStepAsync("Build", () => new BuildCommand.Handler(Terminal).Handle(new BuildCommand(), Ct))) return;
-      await RunStepAsync("Test", RunTestsAsync);
+      if (!await RunStepAsync("Clean", () => CleanAsync(ct))) return;
+      if (!await RunStepAsync("Build", () => new BuildCommand.Handler(Terminal).Handle(new BuildCommand(), ct))) return;
+      await RunStepAsync("Test", () => RunTestsAsync(ct));
     }
 
-    private async Task RunReleaseWorkflowAsync()
+    private async Task RunReleaseWorkflowAsync(string repoRoot, CancellationToken ct)
     {
       ReleaseApiKey apiKey = SelectApiKey();
       if (apiKey.Source == ReleaseApiKeySource.None) return;
 
-      string? version = ReadVersion();
+      string? version = PropsVersionReader.Read(repoRoot);
       if (version is null)
       {
         Terminal.WriteErrorLine("Error: could not read Version from source/Directory.Build.props.".Red());
@@ -148,18 +132,31 @@ internal sealed class WorkflowCommand : ICommand<Unit>
         return;
       }
 
-      if (!CheckVersionMatchesTag(version)) return;
-      if (!await CheckNotPublishedOnNuGetAsync(version)) return;
-      if (!await RunStepAsync("Clean", CleanAsync)) return;
-      if (!await RunStepAsync("Build", () => new BuildCommand.Handler(Terminal).Handle(new BuildCommand(), Ct))) return;
-      if (!await RunStepAsync("Test", RunTestsAsync)) return;
-      await PushPackageAsync(version, apiKey);
+      if (Environment.GetEnvironmentVariable("GITHUB_EVENT_NAME") == "release")
+      {
+        TagAssertionResult tag = TagAssertion.Validate(Environment.GetEnvironmentVariable("GITHUB_REF_NAME"), version);
+        if (!tag.IsValid)
+        {
+          Terminal.WriteErrorLine($"Error: {tag.Error}".Red());
+          Environment.ExitCode = 1;
+          return;
+        }
+
+        Terminal.WriteLine($"Release tag '{tag.ExpectedTag}' matches Version '{version}'.");
+      }
+
+      CheckVersionCommand check = new() { Package = PackageId, SourceVersion = version };
+      if (!await RunStepAsync("Check NuGet", () => CheckVersion.Handle(check, ct))) return;
+      if (!await RunStepAsync("Clean", () => CleanAsync(ct))) return;
+      if (!await RunStepAsync("Build", () => new BuildCommand.Handler(Terminal).Handle(new BuildCommand(), ct))) return;
+      if (!await RunStepAsync("Test", () => RunTestsAsync(ct))) return;
+      await PushPackageAsync(repoRoot, version, apiKey, ct);
     }
 
-    private async ValueTask<Unit> CleanAsync()
+    private async ValueTask<Unit> CleanAsync(CancellationToken ct)
     {
       Terminal.WriteLine("Cleaning repository artifacts...");
-      CleanResult result = await RepoCleanService.CleanAsync(Ct);
+      CleanResult result = await RepoCleanService.CleanAsync(ct);
       Terminal.WriteLine
       (
         $"Clean complete: {result.ObjDirectoriesDeleted} obj, {result.BinDirectoriesDeleted} bin, {result.RootBinFilesCleaned} root-bin items."
@@ -167,8 +164,8 @@ internal sealed class WorkflowCommand : ICommand<Unit>
       return Unit.Value;
     }
 
-    private ValueTask<Unit> RunTestsAsync() =>
-      new TestCommand.Handler(Terminal).Handle(new TestCommand { Coverage = true }, Ct);
+    private ValueTask<Unit> RunTestsAsync(CancellationToken ct) =>
+      new TestCommand.Handler(Terminal).Handle(new TestCommand { Coverage = true }, ct);
 
     private async Task<bool> RunStepAsync(string title, Func<ValueTask<Unit>> step)
     {
@@ -206,68 +203,11 @@ internal sealed class WorkflowCommand : ICommand<Unit>
       return apiKey;
     }
 
-    private string? ReadVersion()
-    {
-      string propsPath = Path.Combine(RepoRoot, "source", "Directory.Build.props");
-      if (!File.Exists(propsPath)) return null;
-
-      Match match = Regex.Match(File.ReadAllText(propsPath), "<Version>(.+?)</Version>");
-      return match.Success ? match.Groups[1].Value : null;
-    }
-
-    private bool CheckVersionMatchesTag(string version)
-    {
-      // Only enforce on tag-triggered releases; workflow_dispatch has no tag
-      if (Environment.GetEnvironmentVariable("GITHUB_EVENT_NAME") != "release") return true;
-
-      string? tag = Environment.GetEnvironmentVariable("GITHUB_REF_NAME");
-      string? tagVersion = tag?.TrimStart('v');
-
-      if (tagVersion != version)
-      {
-        Terminal.WriteErrorLine($"Error: release tag '{tag}' does not match Version '{version}'.".Red());
-        Environment.ExitCode = 1;
-        return false;
-      }
-
-      Terminal.WriteLine($"Release tag '{tag}' matches Version '{version}'.");
-      return true;
-    }
-
-    private async Task<bool> CheckNotPublishedOnNuGetAsync(string version)
-    {
-      Terminal.WriteLine($"\n=== Check NuGet (not published) ===");
-      Terminal.WriteLine($"Checking if {PackageId} {version} is already on NuGet.org...");
-
-      NuGetSearchResult? search = await NuGetPackageService.SearchAsync(PackageId, Ct);
-      NuGetLookupOutcome outcome = NuGetLookupClassifier.Classify(search?.Versions.Select(v => v.Version), version);
-
-      switch (outcome)
-      {
-        case NuGetLookupOutcome.AlreadyPublished:
-          Terminal.WriteErrorLine
-          (
-            $"Error: {PackageId} {version} is already published to NuGet.org. Increment Version in source/Directory.Build.props.".Red()
-          );
-          Environment.ExitCode = 1;
-          return false;
-        case NuGetLookupOutcome.Inconclusive:
-          Terminal.WriteLine
-          (
-            $"NuGet.org search returned no result for {PackageId}; cannot confirm whether {version} is published. Continuing: the push skips a duplicate.".Yellow()
-          );
-          return true;
-        default:
-          Terminal.WriteLine($"{PackageId} {version} is not listed in the NuGet.org search results.");
-          return true;
-      }
-    }
-
-    private async Task PushPackageAsync(string version, ReleaseApiKey apiKey)
+    private async Task PushPackageAsync(string repoRoot, string version, ReleaseApiKey apiKey, CancellationToken ct)
     {
       Terminal.WriteLine("\n=== Push to NuGet ===");
 
-      string nupkgPath = Path.Combine(RepoRoot, "artifacts", "packages", $"{PackageId}.{version}.nupkg");
+      string nupkgPath = Path.Combine(repoRoot, "artifacts", "packages", $"{PackageId}.{version}.nupkg");
       if (!File.Exists(nupkgPath))
       {
         Terminal.WriteErrorLine($"Error: package not found: {nupkgPath}".Red());
@@ -278,7 +218,7 @@ internal sealed class WorkflowCommand : ICommand<Unit>
       Terminal.WriteLine($"Pushing {PackageId}.{version}.nupkg...");
 
       DotNetNuGetPushBuilder push = DotNet.NuGet()
-        .WithWorkingDirectory(RepoRoot)
+        .WithWorkingDirectory(repoRoot)
         .Push(nupkgPath)
         .WithSource(NuGetSource)
         .WithSkipDuplicate()
@@ -286,7 +226,7 @@ internal sealed class WorkflowCommand : ICommand<Unit>
         .WithApiKey(apiKey.Value!);
 
       // Captured so the outcome can be read. NuGet does not echo the API key.
-      CommandOutput output = await push.CaptureAsync(Ct);
+      CommandOutput output = await push.CaptureAsync(ct);
       Terminal.WriteLine(output.Combined);
 
       switch (NuGetPushClassifier.Classify(output.ExitCode, output.Combined))

@@ -1,7 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net11.0</TargetFramework>
     <RootNamespace>TimeWarp.SourceGenerators</RootNamespace>
     <IncludeBuildOutput>false</IncludeBuildOutput>
     <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
@@ -11,9 +10,6 @@
          decision (task 041): the package needs the .NET 11 SDK compiler and does not load in
          Visual Studio. Only RS1041 is suppressed. -->
     <NoWarn>$(NoWarn);RS1041</NoWarn>
-    <LangVersion>latest</LangVersion>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
   <ItemGroup>
@@ -22,12 +18,6 @@
       <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
       <PrivateAssets>all</PrivateAssets>
     </ProjectReference>
-  </ItemGroup>
-
-  <ItemGroup>
-    <!-- The root Directory.Build.props adds the compile reference. The compiler hosts Roslyn, so an
-         analyzer-only package must not declare it as a dependency (task 055-006). -->
-    <PackageReference Update="Microsoft.CodeAnalysis.CSharp" PrivateAssets="all" />
   </ItemGroup>
 
   <ItemGroup>

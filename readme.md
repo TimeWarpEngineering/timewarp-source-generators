@@ -20,7 +20,7 @@ TimeWarp.SourceGenerators checks C# file names (TW0001), global usings (TW0007),
 
 Every rule reports a diagnostic. Two rules also offer an optional code action in the IDE (the light bulb, with fix-all): TWA0053 removes the comment, and TWA0055 inserts the base call or awaits an existing discarded call. The other rules have no code fix; you change the code or the file name yourself.
 
-The package generates one source file into each compilation: the internal `OmitsBaseCallAttribute` that opts a method out of TWA0055. Everything else is diagnostics only.
+The package generates two internal, embedded attributes in `TimeWarp.SourceGenerators`. Use `TypeStemIdentifierAttribute` for TWA0023 and `OmitsBaseCallAttribute` for TWA0055. Everything else is diagnostics only.
 
 ## Give a Star! :star:
 

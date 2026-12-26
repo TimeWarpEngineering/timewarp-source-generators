@@ -44,6 +44,7 @@
 // FindImplementationForInterfaceMember returns for a same-name member of
 // ContainingType.AllInterfaces; the interface fixes those names and CA1725 fails a renamed
 // parameter), indexers,
+// query range variables (rare), tuple element names (no attribute target for opting out),
 // anonymous-type members, enum members (named values, not a role of the enum type),
 // TypeKind.Error / type parameters / pointers / function pointers / dynamic. Record positional
 // parameters: analyze the parameter; skip the synthesized property (IsImplicitlyDeclared or
@@ -63,7 +64,7 @@
 // measured a per-method cache (spikes/analyzer-hot-paths/findings.md): real TimeWarp methods average
 // about two checked parameters and GetMembers(name) misses cheaply, so the cache would save under
 // 1 ms per full analysis. It only pays on types with dozens of same-name interface members, and it
-// would need per-compilation state. Re-measure with that spike before caching.
+// would need per-compilation state. Re-measure before caching.
 //
 // The skip set (types whose name says nothing about the role) lives in TypeStemSkipSet.
 //
@@ -83,7 +84,6 @@ public sealed class TypeStemIdentifierAnalyzer : DiagnosticAnalyzer
   public const string DiagnosticId = "TWA0023";
 
   private const string OptOutAttributeName = "TypeStemIdentifierAttribute";
-  private const string SetterValueParameterName = "value";
 
   private static readonly DiagnosticDescriptor Rule =
     new
@@ -121,7 +121,6 @@ public sealed class TypeStemIdentifierAnalyzer : DiagnosticAnalyzer
     IFieldSymbol field = (IFieldSymbol)context.Symbol;
     if (field.IsImplicitlyDeclared) return;
     if (field.ContainingType?.TypeKind == TypeKind.Enum) return;
-    if (IsCompilerGeneratedName(field.Name)) return;
 
     Location? location = GetIdentifierLocation(field, context.CancellationToken);
     if (location is null) return;
@@ -140,7 +139,6 @@ public sealed class TypeStemIdentifierAnalyzer : DiagnosticAnalyzer
     if (ImplementsInterfaceMemberImplicitly(property)) return;
     if (property.ContainingType?.IsAnonymousType == true) return;
     if (IsRecordPositionalProperty(property, context.CancellationToken)) return;
-    if (IsCompilerGeneratedName(property.Name)) return;
 
     Location? location = GetIdentifierLocation(property, context.CancellationToken);
     if (location is null) return;
@@ -160,8 +158,6 @@ public sealed class TypeStemIdentifierAnalyzer : DiagnosticAnalyzer
 
       foreach (IParameterSymbol parameter in definition.Parameters)
       {
-        if (parameter.IsDiscard || IsCompilerGeneratedName(parameter.Name)) continue;
-
         Location? location = GetIdentifierLocation(parameter, context.CancellationToken);
         if (location is null) continue;
 
@@ -228,9 +224,6 @@ public sealed class TypeStemIdentifierAnalyzer : DiagnosticAnalyzer
 
   private static void AnalyzeLocal(ILocalSymbol local, Location location, AnalyzerOptions options, Action<Diagnostic> report)
   {
-    if (local.IsImplicitlyDeclared) return;
-    if (IsCompilerGeneratedName(local.Name)) return;
-
     AnalyzeIdentifier(local.Type, local.Name, location, local.GetAttributes(), options, report);
   }
 
@@ -261,8 +254,6 @@ public sealed class TypeStemIdentifierAnalyzer : DiagnosticAnalyzer
   private static bool ShouldSkipParameter(IParameterSymbol parameter)
   {
     if (parameter.IsDiscard) return true;
-    if (parameter.IsImplicitlyDeclared) return true;
-    if (IsCompilerGeneratedName(parameter.Name)) return true;
 
     if (parameter.ContainingSymbol is IPropertySymbol { IsIndexer: true })
       return true;
@@ -278,19 +269,8 @@ public sealed class TypeStemIdentifierAnalyzer : DiagnosticAnalyzer
     if (method.MethodKind == MethodKind.Constructor && method.PartialImplementationPart is not null) return true;
     if (method.IsOverride) return true;
     if (method.ExplicitInterfaceImplementations.Length > 0) return true;
-    if (ImplementsInterfaceMemberImplicitly(method)) return true;
-    if (method.AssociatedSymbol is IPropertySymbol { IsIndexer: true }) return true;
-    if (method.AssociatedSymbol is IEventSymbol) return true;
-    if (method.MethodKind is MethodKind.EventAdd or MethodKind.EventRemove) return true;
-    if (method.MethodKind == MethodKind.PropertySet
-        && string.Equals(parameter.Name, SetterValueParameterName, StringComparison.Ordinal))
-    {
-      return true;
-    }
-
-    return false;
+    return ImplementsInterfaceMemberImplicitly(method);
   }
-
 
   private static bool ImplementsInterfaceMemberImplicitly(ISymbol member)
   {
@@ -392,8 +372,4 @@ public sealed class TypeStemIdentifierAnalyzer : DiagnosticAnalyzer
 
     return null;
   }
-
-  private static bool IsCompilerGeneratedName(string name) =>
-    name.Length > 0 && name[0] == '<';
-
 }

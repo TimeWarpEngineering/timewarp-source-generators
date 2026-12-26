@@ -22,6 +22,8 @@ The list of rules is repeated by hand in several documents, no rule links to its
 - Check that each place still looks as described before changing it. The review read snapshot 55e110f47.
 - Change only what this card names. Stop before a release.
 
+- Merge origin/master into this branch, resolve the conflicts so that both sides keep their intent (new or deleted rules on master must be in the one list of rules and in the release table), run the build and the tests, and commit. Do not rebase.
+
 ## Session
 
 - 2026-12-26, task 067 implementer in the claimed worktree.
@@ -29,11 +31,20 @@ The list of rules is repeated by hand in several documents, no rule links to its
 - Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session ae1d7d35-3da9-490f-abfe-8785c8b3b73a, max-turns 200, artifacts verdict.json — 2026-12-26T17:04:52Z
 - Implement oracle: implement-fix-2 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-26T17:06:43Z
 
+- 2026-12-27, resumed PR #84 and resolved eight conflicts with origin/master at 44c5f8a. Both opt-out attributes and the directive-line comment exception are documented. The set of rule IDs stayed the same.
+
 ## Results
 
 All eight diagnostics now link to their reference pages. The analyzer overview lists each rule, default severity and code fix in one table. The README gives a short summary, and the TW0007 reference now explains how to move a using. The build rejects missing help links and stale release metadata. The unshipped table keeps just the analyzer class names in Notes.
 
 ### How to validate
+
+- Smoke — Run `./bin/dev build` and then `dotnet tests/timewarp-source-generators-analyzer-tests/bin/Release/net11.0/timewarp-source-generators-analyzer-tests.dll`.
+- Expect — The resumed build passed with zero warnings and errors. The analyzer console passed all 170 cases, including the renamed `opt-out-attribute-generator-tests.cs`. The test files below have no standalone guard and ran together in this console.
+- The resumed local check matched all eight descriptor links, class names, categories and severities with the reference and release tables. All edited documentation links resolved.
+- `ganda repo audit --fix` passed 45 checks with zero failures and two warnings (build-code-style and written-paths).
+
+#### Original implementation checks
 
 - Smoke — Follow each rule ID from the analyzer overview and compare its page with the descriptor link and its category and severity with the unshipped row.
 - Expect — Eight IDs lead to seven pages because TWA0053 and TWA0054 share one. All eight matches and the edited Markdown links passed a local path check.

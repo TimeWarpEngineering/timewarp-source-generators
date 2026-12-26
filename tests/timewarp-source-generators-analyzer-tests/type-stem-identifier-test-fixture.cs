@@ -1,10 +1,10 @@
 #region Purpose
-// Shared TWA0023 harness: attribute stub, enablement, and snippet location.
+// Shared TWA0023 harness: attribute stub and snippet location.
 #endregion
 
 #region Design
-// TypeStemIdentifierAttribute stays in TimeWarp.Architecture.Attributes. The stub is matched by
-// simple name. Locate maps one snippet to the identifier span the diagnostic must occupy.
+// Analyzer-only tests use a legacy consumer copy to exercise simple-name matching.
+// Locate maps one snippet to the identifier span the diagnostic must occupy.
 // A second occurrence of that snippet throws. Flag refuses a second match of the same span.
 // FlagFiles is the multi-file form: each flag names its file, and the count covers every file.
 #endregion
@@ -30,30 +30,10 @@ internal static class TypeStemIdentifierTestFixture
     """;
 
   internal const string FeaturePath = "Feature.cs";
-  internal static readonly string[] Enabled = [TypeStemIdentifierAnalyzer.DiagnosticId];
   internal static async Task Clean(string source)
   {
     ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(source);
     Expect.Equal(0, diagnostics.Length, "Expected no TWA0023.");
-  }
-
-  internal static async Task CleanBound(string source)
-  {
-    CSharpCompilation csharpCompilation = CSharpCompilation.Create(
-      "BindCheck",
-      [CSharpSyntaxTree.ParseText(source, new CSharpParseOptions(LanguageVersion.Latest))],
-      AnalyzerTestDriver.CoreReferences,
-      new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
-    );
-    string[] errors =
-    [
-      .. csharpCompilation
-        .GetDiagnostics()
-        .Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)
-        .Select(diagnostic => diagnostic.GetMessage())
-    ];
-    Expect.Equal(0, errors.Length, "Snippet must bind: " + string.Join("; ", errors));
-    await Clean(source);
   }
 
   internal static Task Flag(string source, params (string Snippet, string Identifier, string Stem)[] flags) =>
@@ -98,8 +78,7 @@ internal static class TypeStemIdentifierTestFixture
   internal static Task<ImmutableArray<Diagnostic>> AnalyzeFilesAsync((string Path, string Source)[] files) =>
     AnalyzerTestDriver.AnalyzeAsync(
       new TypeStemIdentifierAnalyzer(),
-      [("TypeStemIdentifierAttribute.cs", AttributeStub), .. files],
-      enabledIds: Enabled
+      [("TypeStemIdentifierAttribute.cs", AttributeStub), .. files]
     );
 
   internal static (int Line, int Start, int End) Locate(string source, string snippet, string identifier)

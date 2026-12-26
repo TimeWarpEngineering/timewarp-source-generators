@@ -4,15 +4,10 @@
 
 #region Design
 // Uses CompilationWithAnalyzers (Workspaces) so tests exercise the real DiagnosticAnalyzer
-// pipeline, including AnalyzerConfigOptions. Disabled-by-default rules stay off unless the
-// caller passes their ids (SpecificDiagnosticOptions Warn) or a SyntaxTreeOptionsProvider,
-// which is how the compiler applies a folder .editorconfig severity section.
+// pipeline with rule defaults or a folder-specific SyntaxTreeOptionsProvider.
 // Every supported id is returned, so an analyzer with two rules is not truncated to the first.
-// One failure check runs before any id filter (task 055-001): an AD0001 (the analyzer threw)
-// throws AnalyzerFailureException with the analyzer, file and exception text, so a "no
-// diagnostics" assertion cannot pass on an analyzer that never finished. GetDiagnosticsAsync
-// (TW0007) goes through the same AnalyzeTreesAsync path as AnalyzeAsync. RunGenerators throws
-// the same way when a generator throws.
+// Check analyzer and generator failures before trusting results. Require snippets to compile
+// unless a case explicitly exercises malformed source. Generators can supply missing types.
 // Options: a Dictionary argument is the shared form, the same map globally and for every tree.
 // TestAnalyzerConfig.Scoped gives a global map and per-path tree maps, as an editorconfig
 // section plus the SDK global config do. Keys compare with AnalyzerConfigOptions.KeyComparer
@@ -26,31 +21,11 @@ internal static class AnalyzerTestDriver
   /// <summary>Roslyn's id for "analyzer threw an exception".</summary>
   public const string AnalyzerFailureId = "AD0001";
 
-  public static Task<ImmutableArray<Diagnostic>> GetDiagnosticsAsync(
-    string source,
-    string filePath,
-    Dictionary<string, string>? analyzerConfig = null,
-    bool enableTw0007 = true) =>
-    GetDiagnosticsAsync(new GlobalUsingsRuleAnalyzer(), source, filePath, analyzerConfig, enableTw0007);
-
-  /// <summary>The TW0007 entry point with a chosen analyzer, so a failing analyzer can be proven loud.</summary>
-  internal static async Task<ImmutableArray<Diagnostic>> GetDiagnosticsAsync(
-    DiagnosticAnalyzer analyzer,
-    string source,
-    string filePath,
-    Dictionary<string, string>? analyzerConfig,
-    bool enableTw0007)
+  public static Dictionary<string, string> ParseEditorConfigOption(string key, string value)
   {
-    SyntaxTree tree = CSharpSyntaxTree.ParseText(source, new CSharpParseOptions(LanguageVersion.Latest), path: filePath);
-    string[]? enabledIds = enableTw0007 ? [GlobalUsingsRuleAnalyzer.DiagnosticId] : null;
-
-    ImmutableArray<Diagnostic> diagnostics = await AnalyzeTreesAsync(
-      analyzer,
-      [tree],
-      TestAnalyzerConfig.Shared(analyzerConfig),
-      enabledIds,
-      treeOptions: null);
-    return [.. diagnostics.Where(d => d.Id == GlobalUsingsRuleAnalyzer.DiagnosticId)];
+    AnalyzerConfig config = AnalyzerConfig.Parse($"[*.cs]\n{key} = {value}", "/src/.editorconfig");
+    AnalyzerConfigSet set = AnalyzerConfigSet.Create(ImmutableArray.Create(config));
+    return new(set.GetOptionsForSourcePath("/src/widget.cs").AnalyzerOptions, AnalyzerConfigOptions.KeyComparer);
   }
 
   public static Task<ImmutableArray<Diagnostic>> AnalyzeAsync(
@@ -58,48 +33,54 @@ internal static class AnalyzerTestDriver
     string source,
     string filePath,
     Dictionary<string, string>? analyzerConfig = null,
-    string[]? enabledIds = null)
+    bool allowCompileErrors = false)
   {
-    return AnalyzeAsync(analyzer, [(filePath, source)], analyzerConfig, enabledIds);
+    return AnalyzeAsync(analyzer, [(filePath, source)], analyzerConfig, allowCompileErrors);
   }
 
   public static Task<ImmutableArray<Diagnostic>> AnalyzeAsync(
     DiagnosticAnalyzer analyzer,
     (string Path, string Source)[] sources,
     Dictionary<string, string>? analyzerConfig = null,
-    string[]? enabledIds = null,
+    bool allowCompileErrors = false,
     SyntaxTreeOptionsProvider? treeOptions = null,
     MetadataReference[]? extraReferences = null) =>
-    AnalyzeScopedAsync(analyzer, sources, TestAnalyzerConfig.Shared(analyzerConfig), enabledIds, treeOptions, extraReferences);
+    AnalyzeScopedAsync(analyzer, sources, TestAnalyzerConfig.Shared(analyzerConfig), allowCompileErrors, treeOptions, extraReferences);
 
   /// <summary>Runs the analyzer with distinct global and per-tree options.</summary>
   public static Task<ImmutableArray<Diagnostic>> AnalyzeScopedAsync(
     DiagnosticAnalyzer analyzer,
     (string Path, string Source)[] sources,
     TestAnalyzerConfig config,
-    string[]? enabledIds = null,
+    bool allowCompileErrors = false,
     SyntaxTreeOptionsProvider? treeOptions = null,
     MetadataReference[]? extraReferences = null)
   {
     CSharpParseOptions parseOptions = new(LanguageVersion.Latest);
+    if (sources.Length == 1 && sources[0].Source.StartsWith("#!", StringComparison.Ordinal))
+    {
+      parseOptions = parseOptions.WithFeatures([new("FileBasedProgram", "true")]);
+    }
+
     SyntaxTree[] trees =
     [
       .. sources.Select(source => CSharpSyntaxTree.ParseText(source.Source, parseOptions, path: source.Path))
     ];
 
-    return AnalyzeTreesAsync(analyzer, trees, config, enabledIds, treeOptions, extraReferences);
+    return AnalyzeTreesAsync(analyzer, trees, config, allowCompileErrors, treeOptions, extraReferences);
   }
 
   internal static ImmutableArray<MetadataReference> CoreReferences => References;
 
-  public static GeneratorDriverRunResult RunGenerators(IIncrementalGenerator generator, string source) =>
-    RunGenerators(generator, [("/src/widget.cs", source)]);
+  public static GeneratorDriverRunResult RunGenerators(IIncrementalGenerator generator, string source, bool allowCompileErrors = false) =>
+    RunGenerators(generator, [("/src/widget.cs", source)], allowCompileErrors: allowCompileErrors);
 
   /// <summary>Runs the generator over sources at explicit paths, with optional options.</summary>
   public static GeneratorDriverRunResult RunGenerators(
     IIncrementalGenerator generator,
     (string Path, string Source)[] sources,
-    TestAnalyzerConfig? config = null)
+    TestAnalyzerConfig? config = null,
+    bool allowCompileErrors = false)
   {
     CSharpParseOptions parseOptions = new(LanguageVersion.Latest);
     CSharpCompilation compilation = CSharpCompilation.Create(
@@ -115,9 +96,10 @@ internal static class AnalyzerTestDriver
       parseOptions: parseOptions,
       optionsProvider: new DictionaryAnalyzerConfigOptionsProvider(config ?? TestAnalyzerConfig.Empty)
     );
-    driver = driver.RunGenerators(compilation);
+    driver = driver.RunGeneratorsAndUpdateCompilation(compilation, out Compilation output, out _);
     GeneratorDriverRunResult result = driver.GetRunResult();
     ThrowOnGeneratorFailure(result);
+    if (!allowCompileErrors) ThrowOnCompileErrors(output);
     return result;
   }
 
@@ -143,29 +125,18 @@ internal static class AnalyzerTestDriver
   public static Task<ImmutableArray<Diagnostic>> AnalyzeTreeAsync(
     DiagnosticAnalyzer analyzer,
     SyntaxTree tree,
-    string[] enabledIds) =>
-    AnalyzeTreesAsync(analyzer, [tree], TestAnalyzerConfig.Empty, enabledIds, treeOptions: null);
+    bool allowCompileErrors = false) =>
+    AnalyzeTreesAsync(analyzer, [tree], TestAnalyzerConfig.Empty, allowCompileErrors, treeOptions: null);
 
   private static async Task<ImmutableArray<Diagnostic>> AnalyzeTreesAsync(
     DiagnosticAnalyzer analyzer,
     SyntaxTree[] trees,
     TestAnalyzerConfig config,
-    string[]? enabledIds,
+    bool allowCompileErrors,
     SyntaxTreeOptionsProvider? treeOptions,
     MetadataReference[]? extraReferences = null)
   {
-    ImmutableDictionary<string, ReportDiagnostic> specificOptions =
-      ImmutableDictionary<string, ReportDiagnostic>.Empty;
-    if (enabledIds is not null)
-    {
-      foreach (string id in enabledIds)
-      {
-        specificOptions = specificOptions.Add(id, ReportDiagnostic.Warn);
-      }
-    }
-
-    CSharpCompilationOptions compilationOptions = new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
-      .WithSpecificDiagnosticOptions(specificOptions);
+    CSharpCompilationOptions compilationOptions = new(OutputKind.DynamicallyLinkedLibrary);
     if (treeOptions is not null)
     {
       compilationOptions = compilationOptions.WithSyntaxTreeOptionsProvider(treeOptions);
@@ -194,12 +165,21 @@ internal static class AnalyzerTestDriver
 
     ImmutableArray<Diagnostic> diagnostics = await compilationWithAnalyzers.GetAnalyzerDiagnosticsAsync();
     ThrowOnAnalyzerFailure(diagnostics);
+    if (!allowCompileErrors) ThrowOnCompileErrors(compilation);
 
     HashSet<string> ids = new(analyzer.SupportedDiagnostics.Select(descriptor => descriptor.Id), StringComparer.Ordinal);
     return [.. diagnostics.Where(diagnostic => ids.Contains(diagnostic.Id))];
   }
 
-  /// <summary>The one failure check: runs on the unfiltered diagnostics, before any id filter.</summary>
+  private static void ThrowOnCompileErrors(Compilation compilation)
+  {
+    Diagnostic[] errors = [.. compilation.GetDiagnostics().Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)];
+    if (errors.Length > 0)
+    {
+      throw new InvalidOperationException("Snippet failed to compile:\n" + string.Join("\n", errors));
+    }
+  }
+
   private static void ThrowOnAnalyzerFailure(ImmutableArray<Diagnostic> diagnostics)
   {
     Diagnostic[] failures = [.. diagnostics.Where(diagnostic => diagnostic.Id == AnalyzerFailureId)];
@@ -231,6 +211,7 @@ internal static class AnalyzerTestDriver
     string[] locations =
     [
       typeof(object).Assembly.Location,
+      System.Reflection.Assembly.Load("System.Runtime").Location,
       typeof(Console).Assembly.Location,
       typeof(Enumerable).Assembly.Location,
       typeof(HttpClient).Assembly.Location,
@@ -303,11 +284,6 @@ internal sealed class DictionaryAnalyzerConfigOptionsProvider : AnalyzerConfigOp
   private readonly AnalyzerConfigOptions Global;
   private readonly Dictionary<string, AnalyzerConfigOptions> Trees;
   private readonly AnalyzerConfigOptions OtherTrees;
-
-  public DictionaryAnalyzerConfigOptionsProvider(Dictionary<string, string> options)
-    : this(TestAnalyzerConfig.Shared(options))
-  {
-  }
 
   public DictionaryAnalyzerConfigOptionsProvider(TestAnalyzerConfig config)
   {

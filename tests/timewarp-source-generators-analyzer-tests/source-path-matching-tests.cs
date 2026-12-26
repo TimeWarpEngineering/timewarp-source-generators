@@ -14,17 +14,17 @@ internal static class SourcePathMatchingTests
 {
   public static readonly (string Name, Func<Task> Body)[] Cases =
   [
-    ("basename wildcard: * is the only wildcard", Wrap(Wildcard_Should_TreatOnlyStarAsSpecial)),
-    ("basename wildcard: regex characters are literal", Wrap(RegexCharacters_Should_BeLiteral)),
-    ("basename wildcard: long names stay bounded", Wrap(PathologicalPattern_Should_FinishQuickly)),
-    ("excluded_files splits on ; only", Wrap(ExcludedFiles_Should_SplitOnSemicolonOnly)),
-    ("output segment is tested below the owning root", Wrap(OutputSegment_Should_BeTestedBelowTheOwningRoot)),
-    ("output segment with no known root tests the whole path", Wrap(OutputSegment_Should_TestWholePathWithoutRoot))
+    ("basename wildcard: * is the only wildcard", Wildcard_Should_TreatOnlyStarAsSpecial),
+    ("basename wildcard: regex characters are literal", RegexCharacters_Should_BeLiteral),
+    ("basename wildcard: long names stay bounded", PathologicalPattern_Should_FinishQuickly),
+    ("excluded_files splits on ; only", ExcludedFiles_Should_SplitOnSemicolonOnly),
+    ("output segment is tested below the owning root", OutputSegment_Should_BeTestedBelowTheOwningRoot),
+    ("output segment with no known root tests the whole path", OutputSegment_Should_TestWholePathWithoutRoot)
   ];
 
   private static readonly SourceFileOwnership.Roots NoRoots = new(null, null, null);
 
-  public static void Wildcard_Should_TreatOnlyStarAsSpecial()
+  public static Task Wildcard_Should_TreatOnlyStarAsSpecial()
   {
     Expect.True(SourcePathMatching.MatchesFileName("Widget.g.cs", "*.g.cs"), "A leading * matches a prefix run.");
     Expect.True(SourcePathMatching.MatchesFileName("widget.G.CS", "*.g.cs"), "Matching is case-insensitive.");
@@ -38,9 +38,10 @@ internal static class SourcePathMatchingTests
     Expect.True(!SourcePathMatching.MatchesFileName("Widget1.cs", "Widget?.cs"), "? is literal, not a one-character wildcard.");
     Expect.True(SourcePathMatching.MatchesFileName("Widget?.cs", "Widget?.cs"), "A literal ? matches itself.");
     Expect.True(!SourcePathMatching.MatchesAnyFileName("", ["*"]), "An empty basename matches nothing.");
+    return Task.CompletedTask;
   }
 
-  public static void RegexCharacters_Should_BeLiteral()
+  public static Task RegexCharacters_Should_BeLiteral()
   {
     Expect.True(SourcePathMatching.MatchesFileName("legacy(old.cs", "legacy(*.cs"), "An unbalanced ( is literal and does not throw.");
     Expect.True(!SourcePathMatching.MatchesFileName("legacyold.cs", "legacy(*.cs"), "The ( must be present.");
@@ -51,9 +52,10 @@ internal static class SourcePathMatchingTests
     Expect.True(SourcePathMatching.MatchesFileName("Odd+NameX.cs", "Odd+Name*.cs"), "A literal + matches itself.");
     Expect.True(!SourcePathMatching.MatchesFileName("WidgetXcs", "Widget*.cs"), "A dot is literal.");
     Expect.True(SourcePathMatching.MatchesFileName("a$b^c|d.cs", "a$b^c|*.cs"), "Anchors and alternation are literal.");
+    return Task.CompletedTask;
   }
 
-  public static void PathologicalPattern_Should_FinishQuickly()
+  public static Task PathologicalPattern_Should_FinishQuickly()
   {
     string name = new string('a', 4000) + ".cs";
     string pattern = string.Concat(Enumerable.Repeat("*a", 40)) + "*b.cs";
@@ -62,9 +64,10 @@ internal static class SourcePathMatchingTests
     stopwatch.Stop();
     Expect.True(!matched, "The name has no b.");
     Expect.True(stopwatch.Elapsed < TimeSpan.FromSeconds(1), $"Matching stays bounded; took {stopwatch.Elapsed}.");
+    return Task.CompletedTask;
   }
 
-  public static void ExcludedFiles_Should_SplitOnSemicolonOnly()
+  public static Task ExcludedFiles_Should_SplitOnSemicolonOnly()
   {
     Expect.Equal(
       "Alpha*.cs|Beta.cs",
@@ -75,9 +78,10 @@ internal static class SourcePathMatchingTests
       string.Join("|", SourcePathMatching.SplitExcludedFiles("PascalCase.cs,Other.cs")),
       "A comma is not a separator (B6): the entry stays whole.");
     Expect.Equal(0, SourcePathMatching.SplitExcludedFiles("  ").Length, "A blank list has no entries.");
+    return Task.CompletedTask;
   }
 
-  public static void OutputSegment_Should_BeTestedBelowTheOwningRoot()
+  public static Task OutputSegment_Should_BeTestedBelowTheOwningRoot()
   {
     SourceFileOwnership.Roots roots = new(null, "/home/u/bin/repo/src/app/", "/home/u/bin/repo/");
 
@@ -108,9 +112,10 @@ internal static class SourcePathMatchingTests
     Expect.True(
       !SourceFileOwnership.IsBuildOutput("/repo/OBJ/widget.cs", new(null, null, "/repo/")),
       "Ownership keeps its ordinal case rule.");
+    return Task.CompletedTask;
   }
 
-  public static void OutputSegment_Should_TestWholePathWithoutRoot()
+  public static Task OutputSegment_Should_TestWholePathWithoutRoot()
   {
     Expect.True(IsNamingOutput("/home/u/bin/repo/Widget.cs", NoRoots), "With no root known, an ancestor bin still counts (unchanged).");
     Expect.True(IsNamingOutput("obj/Widget.cs", NoRoots), "A relative obj/ path is output.");
@@ -122,14 +127,9 @@ internal static class SourcePathMatchingTests
     Expect.True(IsNamingOutput("/opt/bin/vendor/Widget.cs", elsewhere), "A path under no known root is tested whole.");
     Expect.True(SourceFileOwnership.IsBuildOutput("obj/widget.cs", NoRoots), "Ownership: a relative obj/ path is output.");
     Expect.True(SourceFileOwnership.IsBuildOutput("/ci/obj/repo/widget.cs", NoRoots), "Ownership: with no root known, the whole path is tested.");
+    return Task.CompletedTask;
   }
 
   private static bool IsNamingOutput(string path, SourceFileOwnership.Roots roots) =>
     SourcePathMatching.IsNamingRuleOutput(path, roots);
-
-  private static Func<Task> Wrap(Action action) => () =>
-  {
-    action();
-    return Task.CompletedTask;
-  };
 }

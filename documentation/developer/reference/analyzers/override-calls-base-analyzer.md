@@ -45,7 +45,7 @@ public override void Save()
 
 The match is the exact simple name `OmitsBaseCallAttribute` (written `[OmitsBaseCall]` or `[OmitsBaseCallAttribute]`). An attribute whose name only ends with it, such as `NotOmitsBaseCallAttribute`, does not opt out. The reason must be nonblank: a null, empty, or whitespace reason still reports.
 
-A list of base methods, `Namespace.Type.Method`, separated by `,`. The analyzer also splits on `;`, but the compiler ends an `.editorconfig` value at the first `;`. Nested types use dots. A generic type uses its name without arity (`Sample.Box.Reset` for `Box<T>.Reset`). A `global::` prefix is ignored. Overloads of one name are exempt together.
+A list of base methods, `Namespace.Type.Method`, separated by `,`. The compiler ends an `.editorconfig` value at the first `;`. Nested types use dots. A generic type uses its name without arity (`Sample.Box.Reset` for `Box<T>.Reset`). A `global::` prefix is ignored. Overloads of one name are exempt together.
 
 ```ini
 dotnet_diagnostic.TWA0055.exempt_methods = Sample.BaseWidget.Save, Sample.Box.Reset

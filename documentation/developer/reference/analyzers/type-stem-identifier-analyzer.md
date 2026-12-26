@@ -6,7 +6,7 @@ For a named type that already names the role, the identifier is the type name. I
 
 This rule moved from `TimeWarp.Architecture.Analyzers`. The id is still **TWA0023**. It is on by default.
 
-The opt-out attribute stays in `TimeWarp.Architecture.Attributes`. The analyzer matches the exact simple name `TypeStemIdentifierAttribute`, in any namespace, and requires a non-empty reason. A name that only ends with it, such as `MyTypeStemIdentifierAttribute`, does not opt out. The analyzer does not reference that package.
+The package emits an internal, embedded `TimeWarp.SourceGenerators.TypeStemIdentifierAttribute` for fields, properties, and parameters. Import `TimeWarp.SourceGenerators` to use it. The analyzer matches the exact simple name `TypeStemIdentifierAttribute`, in any namespace, and requires a non-empty reason. A name that only ends with it, such as `MyTypeStemIdentifierAttribute`, does not opt out. Existing copies, including those in `TimeWarp.Architecture.Attributes`, continue to work.
 
 ## Rule Details
 
@@ -33,6 +33,8 @@ A partial pair reports once. A partial method, constructor or property reports o
 The analyzer skips files under the NuGet package root. When it knows both the project directory and `$(RepositoryRoot)`, it also skips files whose absolute paths fall outside both roots.
 
 Primitives and untyped boxes (`string`, `List<T>`, `Task`, and the rest of that skip set), arrays, discards, method and type names, overrides, explicit interface implementations, setter `value`, explicit extension receivers (the `this` parameter of a classic extension method and the receiver of an `extension(...)` block), enum members, and compiler-generated names.
+
+Query range variables are outside the rule because they are rare. Tuple element names are also excluded because a tuple element cannot carry the opt-out attribute.
 
 Value-like types whose names do not name the role are also skipped, matched by metadata name: `System.Guid`, `System.DateTime`, `System.DateTimeOffset`, `System.DateOnly`, `System.TimeOnly`, `System.TimeSpan`, and `System.Text.Json.JsonElement`. `OneOf<...>` and `OneOfBase<...>` in the `OneOf` namespace are skipped at any arity. `Nullable<T>` is unwrapped first, so `Guid?` is the same skip. A property of one of these types is skipped. A property of any other named type still reports. A typed id such as `TenantId` is not in the skip set.
 

@@ -13,7 +13,7 @@ Complete reference for all code analyzers:
 - Suppression methods
 
 ### [Source Generators](./source-generators/overview.md)
-The package generates one source file into each compilation: `OmitsBaseCallAttribute.g.cs`, the internal `TimeWarp.SourceGenerators.OmitsBaseCallAttribute` that opts a method out of TWA0055. Roslyn's `Microsoft.CodeAnalysis.EmbeddedAttribute` is added beside it, so the type stays inside the compilation. TW0001 runs as an incremental generator that adds no source and only reports diagnostics. The other rules run as diagnostic analyzers.
+[`OptOutAttributeGenerator`](source-generators/overview.md) emits two internal attributes in `OptOutAttributes.g.cs`. `TimeWarp.SourceGenerators.TypeStemIdentifierAttribute` opts fields, properties and parameters out of [TWA0023](analyzers/type-stem-identifier-analyzer.md). `TimeWarp.SourceGenerators.OmitsBaseCallAttribute` opts methods out of [TWA0055](analyzers/override-calls-base-analyzer.md). Roslyn’s `Microsoft.CodeAnalysis.EmbeddedAttribute` keeps both types local to the compilation. TW0001 runs as an incremental generator that adds no source and only reports diagnostics. The other rules run as diagnostic analyzers.
 
 ## Configuration and code fixes
 
