@@ -13,6 +13,12 @@
 
 - Implementer Codex, task 072, uncapped, 2026-12-27.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T17:30:37Z
+- Review oracle, round 1: Claude Opus 5.6 (claude-opus-5-6), effort 2, roster general, 2026-12-27.
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 1217f410-e5da-4a62-b45f-c095c01e7a27, max-turns 120, artifacts verdict.json — 2026-12-26T17:32:34Z
+
+## Review
+
+- Round 1: Done
 
 ## Notes
 
@@ -21,6 +27,8 @@ Task 071 already replaced the local build handler with the DevCli package build 
 ## Results
 
 The release workflow uses DevCli to read the version, require the exact v-prefixed tag on release events, and stop before cleaning or rebuilding if NuGet cannot confirm publication status. API key selection, rebuilding and push reporting stay local. The local handlers now share repository discovery and command execution, and a console test checks the CLI project list against the solution.
+
+Review disposition: accepted-exceptions after 1 round (effort 2, roster general), reviewed at 7bd1b75. Final counts: 0 open, 0 fixed, 1 wontfix (nit). M1 is wontfix: the `System.Text.RegularExpressions` global using in `tools/dev-cli/global-usings.cs` has no remaining user. It is harmless, that list already carries other unused entries, and the card limits the change to what it names. Files: `review/review-framework.md`, `review/round-1/merged.md`.
 
 ### How to validate
 
