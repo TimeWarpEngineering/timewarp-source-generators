@@ -94,7 +94,8 @@ public sealed class TypeStemIdentifierAnalyzer : DiagnosticAnalyzer
       category: "Naming",
       DiagnosticSeverity.Warning,
       isEnabledByDefault: true,
-      description: "For a named type that already names the role, the identifier is the type name (interfaces drop a leading I). Qualify with a prefix and keep the type as the head when there are two of the same type."
+      description: "For a named type that already names the role, the identifier is the type name (interfaces drop a leading I). Qualify with a prefix and keep the type as the head when there are two of the same type.",
+      helpLinkUri: "https://github.com/TimeWarpEngineering/timewarp-source-generators/blob/master/documentation/developer/reference/analyzers/type-stem-identifier-analyzer.md"
     );
 
   /// <summary>Diagnostics this analyzer reports.</summary>

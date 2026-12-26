@@ -31,7 +31,8 @@ public class FileNameRuleAnalyzer : IIncrementalGenerator
     Category,
     DiagnosticSeverity.Info,
     isEnabledByDefault: true,
-    description: "C# file names should use kebab-case format with hyphens separating words, all lowercase. Multi-dot basenames are allowed when every segment is kebab-case (e.g., 'my-type.my-partial.cs')."
+    description: "C# file names should use kebab-case format with hyphens separating words, all lowercase. Multi-dot basenames are allowed when every segment is kebab-case (e.g., 'my-type.my-partial.cs').",
+    helpLinkUri: "https://github.com/TimeWarpEngineering/timewarp-source-generators/blob/master/documentation/developer/reference/analyzers/file-name-rule-analyzer.md"
   );
 
   // Regex: single- or multi-dot basenames where every segment is kebab-case, then .cs

@@ -13,28 +13,8 @@ Complete reference for all code analyzers:
 - Suppression methods
 
 ### [Source Generators](./source-generators/overview.md)
-The package generates one source file into each compilation: `OmitsBaseCallAttribute.g.cs`, the internal `TimeWarp.SourceGenerators.OmitsBaseCallAttribute` that opts a method out of TWA0055. Roslyn's `Microsoft.CodeAnalysis.EmbeddedAttribute` is added beside it, so the type stays inside the compilation. TW0001 runs as an incremental generator that adds no source and only reports diagnostics. TW0007, TWA0004, TWA0023, TWA0038, TWA0053, TWA0054, and TWA0055 are diagnostic analyzers. XML documentation stays in the C# file.
+The package generates one source file into each compilation: `OmitsBaseCallAttribute.g.cs`, the internal `TimeWarp.SourceGenerators.OmitsBaseCallAttribute` that opts a method out of TWA0055. Roslyn's `Microsoft.CodeAnalysis.EmbeddedAttribute` is added beside it, so the type stays inside the compilation. TW0001 runs as an incremental generator that adds no source and only reports diagnostics. The other rules run as diagnostic analyzers.
 
-## API Reference
+## Configuration and code fixes
 
-### DiagnosticDescriptor Properties
-- **Id**: Unique identifier (e.g., TW0001)
-- **Category**: Grouping for related rules
-- **Severity**: Default severity level
-- **IsEnabledByDefault**: Whether active without configuration
-
-### Configuration Keys
-- `dotnet_diagnostic.<RuleId>.severity` (every rule)
-- `dotnet_diagnostic.TW0001.excluded_files`, `dotnet_diagnostic.TW0007.excluded_files` (one file name pattern)
-- `dotnet_diagnostic.TW0007.filename`
-- `dotnet_diagnostic.TWA0038.max_lines`, `dotnet_diagnostic.TWA0038.exclude_paths`
-- `dotnet_diagnostic.TWA0053.allowed_prefixes`
-- `dotnet_diagnostic.TWA0055.exempt_methods`
-
-In an `.editorconfig` file the compiler ends a value at the first `;` or `#`. Separate list entries with `,` where the key accepts it (`exclude_paths`, `allowed_prefixes`, `exempt_methods`).
-
-### Code Fixes
-- TWA0053: remove the comment
-- TWA0055: insert the base call
-
-Every other rule is a diagnostic only.
+The [analyzer table](./analyzers/overview.md) lists default severities and available code fixes. Follow a rule ID for its `.editorconfig` keys.

@@ -43,7 +43,8 @@ public class PurposeRegionAnalyzer : DiagnosticAnalyzer
       category: "Documentation",
       DiagnosticSeverity.Warning,
       isEnabledByDefault: true,
-      description: "Every source file embeds agent/human context in a '#region Purpose' block. Trivial files use a one-line Purpose rather than being exempt. See the agent-context-regions skill."
+      description: "Every source file embeds agent/human context in a '#region Purpose' block. Trivial files use a one-line Purpose rather than being exempt. See the agent-context-regions skill.",
+      helpLinkUri: "https://github.com/TimeWarpEngineering/timewarp-source-generators/blob/master/documentation/developer/reference/analyzers/purpose-region-analyzer.md"
     );
 
   /// <summary>Diagnostics this analyzer reports.</summary>

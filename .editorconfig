@@ -286,6 +286,9 @@ dotnet_code_quality.null_check_validation_methods = NotNull
 # CA1308: Normalize strings to uppercase
 dotnet_diagnostic.ca1308.severity = none
 
+[source/timewarp-source-generators/*.cs]
+dotnet_diagnostic.RS1015.severity = error
+
 # ═══════════════════════════════════════════════════════════════════════════════
 # ganda repo audit (https://github.com/TimeWarpEngineering/timewarp-ganda)
 # ═══════════════════════════════════════════════════════════════════════════════
