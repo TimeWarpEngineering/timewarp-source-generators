@@ -6,11 +6,11 @@ The only CI job holds the permission to ask for a NuGet publishing token, for ev
 
 ## Checklist
 
-- [ ] **RR-delivery-01:** Security: every pull request build runs in a job that may request the NuGet publishing token.
+- [x] **RR-delivery-01:** Security: every pull request build runs in a job that may request the NuGet publishing token.
   - Where: `.github/workflows/workflow.yml:38-43`, with the login step at `:58-64`.
   - Fix: 1. Move login, probe and release into a `release` job that has `id-token: write` and runs only for `release` events and the probe. Leave `ci` with `contents: read`. 2. Someone who can push a branch can still edit the workflow file. To close that too, name a GitHub environment in the job and in the nuget.org policy, and limit the environment to release tags.
   - Note: `id-token: write` covers the only job, for every event, and that job runs code from the branch. Whether nuget.org would accept such a token was not checked
-- [ ] **RR-delivery-02:** CI path lists omit files that change the build; such a merge gets no run and blocks the next release.
+- [x] **RR-delivery-02:** CI path lists omit files that change the build; such a merge gets no run and blocks the next release.
   - Where: `.github/workflows/workflow.yml:12-21`; `.tools/timewarp/dev-cli/dev.jsonc:13-18`.
   - Fix: add the omitted paths to the push filter and drop `:20`. Terminal's filter already lists the readme, the logo and the tool manifest. In `dev.jsonc`, add `.github/scripts/**` and replace `assets/**` with `assets/logo.png`, because the avatars are not packed.
   - Note: The filter omits `.editorconfig`, `BannedSymbols.txt`, the `.slnx`, the packed readme and logo, and others. The one missing run cited was not queried again
