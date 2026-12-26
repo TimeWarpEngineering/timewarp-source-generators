@@ -17,7 +17,7 @@ Steven decided on 2026-12-26:
 
 ## Checklist
 
-- [ ] **RR-basecall-02:** Framework bases that must not be called are re-listed per consumer, and the fix inserts the call.
+- [x] **RR-basecall-02:** Framework bases that must not be called are re-listed per consumer, and the fix inserts the call.
   - Where: `source/timewarp-source-generators/override-calls-base-analyzer.cs:112-130` (exemptions come only from configuration); `source/timewarp-source-generators-code-fixes/override-calls-base-code-fix-provider.cs:98-101` (the insertion).
   - Fix: add a built-in exempt set, limited to methods that at least two repositories already exempt, checked in `IsExempt` beside the configured list. `source/timewarp-source-generators/type-stem-skip-set.cs` is the precedent in this package. Consumers can then delete ganda's line, state's line, two of architecture's ten entries and nuru's 16 attributes (`FlushAsync` needs its own decision, because only nuru exempts it).
   - Note: The fix inserts the call (`source/timewarp-source-generators-code-fixes/override-calls-base-code-fix-provider.cs:98-101`) and its compile check cannot see a base that throws or prints twice
