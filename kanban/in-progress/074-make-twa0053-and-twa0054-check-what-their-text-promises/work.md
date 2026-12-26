@@ -22,7 +22,7 @@ Make TWA0053 and TWA0054 check what their text promises. Make the rules, their t
 ## Review
 
 - Round 1: Blocked — open M1, M2, M3
-
+- Round 2: Done
 ## Notes
 
 Confirmed the depth-only check, pinned test, matcher grammar and reference wording. The readme now summarizes TWA0054 on line 19. The resolved question is in the analyzer's Open Questions region.
@@ -49,3 +49,4 @@ TWA0053 allows comments up to the first code token in a Purpose, Design or Open 
 ### Review
 
 - Round 1 (effort 1, roster general) on 1436dee: 3 open suggestions (M1, M2, M3), no bugs. Fix pass addressed M1 in the index, M2 in the beta.24 notes and M3 in the warning, reference and regression assertion. The findings are in `review/round-1/`.
+- Round 2 (effort 1, roster general) on af68d7a: M1, M2 and M3 are fixed. No new findings. Final counts: 0 open, 3 fixed (all suggestions), 0 wontfix. Disposition: clean. The result is in `review/round-2/`.
