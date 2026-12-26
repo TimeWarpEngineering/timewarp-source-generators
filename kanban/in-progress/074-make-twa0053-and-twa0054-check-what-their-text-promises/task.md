@@ -18,11 +18,11 @@ Steven decided on 2026-12-26:
 
 ## Checklist
 
-- [ ] **RR-regions-01:** One Design region around a whole file turns TWA0053 off; terminal does it in 104 files.
+- [x] **RR-regions-01:** One Design region around a whole file turns TWA0053 off; terminal does it in 104 files.
   - Where: `source/timewarp-source-generators/comment-region-analyzer.cs:15-16,22-24,90-119`; pinned by `tests/timewarp-source-generators-analyzer-tests/context-region-tests.cs:114-129`.
   - Fix: shelter a comment only when no code sits between it and the `#region` line.
   - Note: The code does what its Design says, so this is a choice about the rule, not a bug. The count of 104 files was not recounted
-- [ ] **RR-regions-02:** TWA0054 promises "no task number" but does not match `task NNN`, about 4,490 lines in 21 repositories.
+- [x] **RR-regions-02:** TWA0054 promises "no task number" but does not match `task NNN`, about 4,490 lines in 21 repositories.
   - Where: `source/timewarp-source-generators/comment-dating.cs:6-16,43-45,88-132`; `source/timewarp-source-generators/comment-region-analyzer.cs:66`; `readme.md:72,88`; `documentation/developer/reference/analyzers/comment-region-analyzer.md:5,28`.
   - Fix: keep the matcher. Correct the rule's description, the readme and the reference page to "a dating phrase or a parenthesized number".
 

@@ -13,16 +13,10 @@
 // dotnet_diagnostic.TWA0053.allowed_prefixes is a comma-separated list of prefixes of the text after
 // "//". Absent, the only prefix is the auto-generated header marker. A set value replaces it.
 // A region name is read once per directive from its structured trivia (ContextRegion), so
-// "# region Design" counts. Any enclosing context region shelters a comment, even one that also
-// holds declarations, and a nested non-context region keeps the outer context.
-// TWA0054 reads comment text inside the three regions only. CommentDating defines its grammar.
-// A comment outside a region is TWA0053 and is not dated again.
-#endregion
-
-#region Open Questions
-// Q1 (2026-12-15, code-review): a Design region around a whole type shelters every comment in
-//     that type. Should a comment count as inside only when the region holds no tokens? Tests
-//     pin the current behavior until this is decided.
+// "# region Design" counts. The directive is leading trivia of the next code token (or EOF).
+// Its token's start bounds the comments the region shelters. Other regions inherit the outer
+// limit, and closing a nested context restores the outer limit even if code has passed it.
+// TWA0054 checks only sheltered comments. CommentDating defines its grammar.
 #endregion
 
 namespace TimeWarp.SourceGenerators;
@@ -47,12 +41,12 @@ public sealed class CommentRegionAnalyzer : DiagnosticAnalyzer
     new
     (
       OutsideRegionDiagnosticId,
-      title: "Comment is outside a Purpose, Design, or Open Questions region",
-      messageFormat: "Comment is outside a Purpose, Design, or Open Questions region; why and constraints go in Design, history is git, and a restatement of the code is deleted",
+      title: "Comment is outside the allowed area of a context region",
+      messageFormat: "Comment is outside the allowed area. Place it before the first code token in a Purpose, Design, or Open Questions region.",
       category: "Documentation",
       DiagnosticSeverity.Warning,
       isEnabledByDefault: true,
-      description: "A comment is allowed only inside #region Purpose, #region Design, or #region Open Questions. XML doc comments follow the same rule. Tooling prefixes are listed in dotnet_diagnostic.TWA0053.allowed_prefixes.",
+      description: "A comment is allowed only before the first code token inside #region Purpose, #region Design, or #region Open Questions. XML doc comments follow the same rule. Tooling prefixes are listed in dotnet_diagnostic.TWA0053.allowed_prefixes.",
       helpLinkUri: "https://github.com/TimeWarpEngineering/timewarp-source-generators/blob/master/documentation/developer/reference/analyzers/comment-region-analyzer.md"
     );
 
@@ -65,7 +59,7 @@ public sealed class CommentRegionAnalyzer : DiagnosticAnalyzer
       category: "Documentation",
       DiagnosticSeverity.Warning,
       isEnabledByDefault: true,
-      description: "Inside a Purpose, Design, or Open Questions region, a comment does not carry a task number or a since, until, before, from, or as-of date. History is git.",
+      description: "Inside a Purpose, Design, or Open Questions region, a comment does not carry a dating phrase or a parenthesized number. References such as task 055 are allowed.",
       helpLinkUri: "https://github.com/TimeWarpEngineering/timewarp-source-generators/blob/master/documentation/developer/reference/analyzers/comment-region-analyzer.md"
     );
 
@@ -90,30 +84,25 @@ public sealed class CommentRegionAnalyzer : DiagnosticAnalyzer
 
     string[] prefixes = ReadAllowedPrefixes(options);
     SyntaxNode root = context.Tree.GetRoot(context.CancellationToken);
-    List<bool> contextStack = [];
-    int contextDepth = 0;
+    List<int> regionLimits = [];
     foreach (SyntaxTrivia trivia in root.DescendantTrivia())
     {
       if (trivia.GetStructure() is RegionDirectiveTriviaSyntax region)
       {
-        bool isContext = ContextRegion.IsContext(region);
-        contextStack.Add(isContext);
-        if (isContext) contextDepth++;
+        int outerLimit = regionLimits.Count == 0 ? 0 : regionLimits[^1];
+        regionLimits.Add(ContextRegion.IsContext(region) ? trivia.Token.SpanStart : outerLimit);
         continue;
       }
 
       if (trivia.IsKind(SyntaxKind.EndRegionDirectiveTrivia))
       {
-        if (contextStack.Count == 0) continue;
-
-        if (contextStack[^1]) contextDepth--;
-        contextStack.RemoveAt(contextStack.Count - 1);
+        if (regionLimits.Count > 0) regionLimits.RemoveAt(regionLimits.Count - 1);
         continue;
       }
 
       if (!ContextRegion.IsComment(trivia)) continue;
 
-      if (contextDepth == 0)
+      if (regionLimits.Count == 0 || trivia.SpanStart >= regionLimits[^1])
       {
         if (HasAllowedPrefix(trivia, prefixes)) continue;
 

@@ -16,7 +16,7 @@
 
 ![TimeWarp Logo](assets/logo.png)
 
-TimeWarp.SourceGenerators checks C# file names (TW0001), global usings (TW0007), purpose regions (TWA0004), identifier names (TWA0023), file length (TWA0038), comment placement (TWA0053), dated comments and task numbers (TWA0054), and base calls in overrides (TWA0055). Rules are on by default. Opt out with `dotnet_diagnostic.<id>.severity = none`.
+TimeWarp.SourceGenerators checks C# file names (TW0001), global usings (TW0007), purpose regions (TWA0004), identifier names (TWA0023), file length (TWA0038), comment placement before code in context regions (TWA0053), a dating phrase or a parenthesized number in those comments (TWA0054), and base calls in overrides (TWA0055). Rules are on by default. Opt out with `dotnet_diagnostic.<id>.severity = none`.
 
 Every rule reports a diagnostic. Two rules also offer an optional code action in the IDE (the light bulb, with fix-all): TWA0053 removes the comment, and TWA0055 inserts the base call or awaits an existing discarded call. The other rules have no code fix; you change the code or the file name yourself.
 
