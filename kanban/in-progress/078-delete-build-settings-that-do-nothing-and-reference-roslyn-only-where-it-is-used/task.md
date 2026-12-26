@@ -17,11 +17,11 @@ Steven decided on 2026-12-26:
 
 ## Checklist
 
-- [ ] **RR-packaging-06:** Every project references Roslyn, though only four use it.
+- [x] **RR-packaging-06:** Every project references Roslyn, though only four use it.
   - Where: `Directory.Build.props:48-53`; `source/timewarp-source-generators/timewarp-source-generators.csproj:27-31`.
   - Fix: move the line and `Microsoft.CodeAnalysis.Analyzers` to `source/Directory.Build.props`, with `PrivateAssets="all"`, and delete the correction in A. HP needs its own line if it stays (RR-typestem-05). Keep the banned-API analyzer at the root.
   - Note: The root file gives every project Roslyn, and A then corrects for it
-- [ ] **RR-packaging-10:** Several build settings do nothing or repeat a parent.
+- [x] **RR-packaging-10:** Several build settings do nothing or repeat a parent.
   - Where: 
 
     | Setting | Why it can go |
@@ -36,18 +36,18 @@ Steven decided on 2026-12-26:
 
   - Fix: delete the rows above, and the matching entries in the audit baseline.
   - Note: R1 upheld each row, among them `when-multiline`, which should be `when_multiline`
-- [ ] **RR-packaging-11:** Constructed: the CommitDate check fails every build made outside a git checkout.
+- [x] **RR-packaging-11:** Constructed: the CommitDate check fails every build made outside a git checkout.
   - Where: `Directory.Build.props:81-83`.
   - Fix: add `And '$(CommitHash)' != 'unknown'` to the condition.
   - Note: The task returns `unknown` outside git, and `Directory.Build.props:81-83` rejects it. Use R1's condition, which keeps the failure for a real hash. Low priority
-- [ ] **RR-filerules-04:** Root `.editorconfig` configures TW0001 and TW0007 where nothing loads them.
+- [x] **RR-filerules-04:** Root `.editorconfig` configures TW0001 and TW0007 where nothing loads them.
   Root `.editorconfig:277-281` has no effect. The only project that loads these analyzers is C, whose own `.editorconfig` sets
   `root = true`. The TW0001 value is also cut at its first `;`, which leaves `*.g.cs`, a built-in default.
   `TW0007.filename = global-usings.cs` repeats `DefaultFileName` (`source/timewarp-source-generators/global-usings-rule-analyzer.cs:34`).
 
   - **Fix:** delete lines 277 to 281, whether or not A and F load the rules later. The boundary text wanted to keep line 281 in
     that case; that is dropped.
-- [ ] **RR-delivery-07:** Several tooling settings do nothing.
+- [x] **RR-delivery-07:** Several tooling settings do nothing.
   - Where: 
 
     | Setting | Why it can go |

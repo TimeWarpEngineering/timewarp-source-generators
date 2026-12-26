@@ -2,10 +2,7 @@
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFramework>net11.0</TargetFramework>
     <RootNamespace>TimeWarp.SourceGenerators.AnalyzerTests</RootNamespace>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
     <!-- Test console uses System.Console; repo BannedSymbols target production CLIs -->
     <NoWarn>$(NoWarn);RS0030</NoWarn>
   </PropertyGroup>

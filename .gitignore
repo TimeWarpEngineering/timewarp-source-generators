@@ -286,29 +286,11 @@ __pycache__/
 *.btm.cs
 *.odx.cs
 *.xsd.cs
-/BlazorDefault2018-05-02.Client/
-/BlazorDefault2018-05-02.Server/
-/BlazorDefault2018-05-02.Shared/
-/source/TimeWarpState.Js/dist/
-
-/test/BaseTemplateApp/
-/test/BSS/
-/test/TestApp/TestApp.Client/wwwroot/timewarpstate.js
-/source/AnyClone/
-/source/TypeSupport/
-
-/StatiqDocs/output
-/TimeWarpState.sln.EasyRun.json
-/Samples/Tutorial/Sample/Sample.sln.EasyRun.json
 *.binlog
-/Documentation/TimeWarp.State/
 *.bkp
 # Ignore all files in Razor Source Generators directories
 **/Microsoft.NET.Sdk.Razor.SourceGenerators/**
 **/Microsoft.CodeAnalysis.Razor.Compiler.SourceGenerators/**
-/Tests/Test.App/Test.App.Client/Generated/**
-/Tests/Test.App.EndToEnd.Tests/Output/**
-/Tests/Test.App/Output/**
 
 /.aider.input.history.md
 /.aider.chat.history.md

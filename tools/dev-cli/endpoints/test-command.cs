@@ -10,7 +10,6 @@
 // Streams output via Amuru RunAsync by default; --quiet uses CaptureAsync
 // --coverage restores the local dotnet-coverage tool and wraps each console run
 // Each covered run writes one Cobertura file under artifacts/coverage
-// The tool targets net8.0. DOTNET_ROLL_FORWARD=Major lets it start on the 11.0.x SDK
 // A plain test run does not collect. The workflow test step sets Coverage
 #endregion
 
@@ -143,10 +142,8 @@ internal sealed class TestCommand : ICommand<Unit>
         coverageDirectory,
         Path.GetFileNameWithoutExtension(relativePath) + ".cobertura.xml");
 
-      // dotnet-coverage 18.12.0 targets net8.0. Major roll-forward starts it on the 11.0.x SDK.
       CommandResult covered = DotNet.Tool()
         .WithWorkingDirectory(RepoRoot)
-        .WithEnvironmentVariable("DOTNET_ROLL_FORWARD", "Major")
         .Run("dotnet-coverage")
         .WithArguments
         (

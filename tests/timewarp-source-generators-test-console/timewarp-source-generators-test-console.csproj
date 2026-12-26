@@ -2,10 +2,7 @@
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFramework>net11.0</TargetFramework>
     <RootNamespace>TimeWarp.SourceGenerators.TestConsole</RootNamespace>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
     <!-- Smoke-test console intentionally uses System.Console; repo BannedSymbols target production CLIs -->
     <NoWarn>$(NoWarn);RS0030</NoWarn>
   </PropertyGroup>
