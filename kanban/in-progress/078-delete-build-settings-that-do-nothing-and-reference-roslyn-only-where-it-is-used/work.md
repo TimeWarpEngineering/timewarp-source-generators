@@ -2,6 +2,7 @@
 
 Task 078 implementation in the claimed worktree.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T17:31:44Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 98660493-15cf-4b9e-9605-8548146f2ea9, max-turns 80, artifacts verdict.json — 2026-12-26T17:34:19Z
 
 ## Goal (implementer restatement)
 
@@ -36,6 +37,10 @@ Delete build settings that do nothing, and reference Roslyn only where it is use
 - Check that each place still looks as described before changing it. The review read snapshot 55e110f47.
 - Change only what this card names. Stop before a release.
 
+## Review
+
+- Round 1: Blocked — open M1
+
 ## Notes
 
 The style trial failed on existing IDE0007 diagnostics in comment-region-code-fix-provider.cs and release-outcome-tests.cs. Keep enforcement unchanged because editing those files falls outside this card. Both spike projects are gone. Analyzer tests already reference CSharp.Workspaces.
@@ -45,6 +50,10 @@ With the 23 CLI suppressions removed, `EnforceCodeStyleInBuild=true dotnet run -
 ## Results
 
 Scoped private Roslyn references to the analyzer and code-fix projects while keeping banned API checks repository-wide. Removed duplicate project defaults, unused packaging and editor settings, obsolete ignore paths and 28 suppression entries. Builds without Git metadata now accept the unknown hash. Coverage uses the tool manifest's roll-forward setting.
+
+### Review
+
+Round 1 (effort 1, general) is not disposed. One suggestion, M1, is open: the RR-packaging-11 condition has no effect with TimeWarp.Build.Tasks 2.0.1-beta.5. See `review/round-1/`.
 
 ### How to validate
 
