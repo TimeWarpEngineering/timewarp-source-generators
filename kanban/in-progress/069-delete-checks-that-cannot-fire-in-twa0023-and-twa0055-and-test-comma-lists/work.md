@@ -44,7 +44,7 @@ Delete checks that cannot fire in TWA0023 and TWA0055, and test comma lists
 ## Review
 
 - Round 1: Blocked — open M1, M2
-
+- Round 2: Blocked — open M3
 ## Notes
 
 Verified the cited guards and splits against the claimed source. Added the setter, event and indexer cases before deleting the guards. Each case expects diagnostics on the named locals inside the accessors. The partial-constructor set, definition lookup, indexer parameter check and implicit field and property checks remain.
