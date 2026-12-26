@@ -8,6 +8,25 @@
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" PrivateAssets="all" />
   </ItemGroup>
 
+  <!-- Restore the published analyzer without a PackageReference to ourselves (task 079). -->
+  <PropertyGroup>
+    <PublishedAnalyzerVersion>1.0.0-beta.23</PublishedAnalyzerVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageDownload Include="TimeWarp.SourceGenerators" Version="[$(PublishedAnalyzerVersion)]" />
+    <!-- Expose the same path options as the package's build props. -->
+    <CompilerVisibleProperty Include="NuGetPackageRoot" />
+    <CompilerVisibleProperty Include="ProjectDir" />
+    <CompilerVisibleProperty Include="RepositoryRoot" />
+  </ItemGroup>
+
+  <!-- NuGet sets NuGetPackageRoot after Directory.Build.props is imported. -->
+  <Target Name="LoadPublishedAnalyzer" BeforeTargets="ResolveLockFileAnalyzers">
+    <ItemGroup>
+      <Analyzer Include="$(NuGetPackageRoot)/timewarp.sourcegenerators/$(PublishedAnalyzerVersion)/analyzers/dotnet/cs/timewarp-source-generators.dll" />
+    </ItemGroup>
+  </Target>
+
   <!-- Default package metadata (can be overridden in individual projects) -->
   <PropertyGroup Label="Package Metadata">
     <Version>1.0.0-beta.24</Version>

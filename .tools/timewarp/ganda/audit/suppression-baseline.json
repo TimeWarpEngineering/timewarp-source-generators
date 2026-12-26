@@ -1,7 +1,10 @@
 {
   "files": {
     ".editorconfig": {
-      "ca1308": 1
+      "ca1308": 1,
+      "TWA0023": 1,
+      "TWA0053": 1,
+      "TWA0054": 1
     },
     "source/timewarp-source-generators/timewarp-source-generators.csproj": {
       "NU5128": 1,
