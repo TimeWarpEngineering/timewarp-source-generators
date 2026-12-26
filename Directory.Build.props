@@ -72,7 +72,7 @@
       Condition="$(_CommitDateAttributeCount) &gt; 1"
       Text="$(MSBuildProjectName) has $(_CommitDateAttributeCount) CommitDate AssemblyMetadata attributes. TimeWarp.Build.Tasks is the only CommitDate producer; remove the others." />
     <Error
-      Condition="'$(CommitHash)' != '' And '$(CommitHash)' != 'unknown' And $(_CommitDateAttributeCount) != 1"
+      Condition="'$(CommitHash)' != '' And $(_CommitDateAttributeCount) != 1"
       Text="$(MSBuildProjectName) read commit $(CommitHash) but has no CommitDate AssemblyMetadata attribute." />
   </Target>
 </Project>

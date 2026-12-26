@@ -41,6 +41,10 @@ Delete build settings that do nothing, and reference Roslyn only where it is use
 
 - Round 1: Blocked — open M1
 
+## Spec corrections
+
+- RR-packaging-11 originally says “Fix: add `And '$(CommitHash)' != 'unknown'` to the condition.” Keep the existing nonempty hash check. TimeWarp.Build.Tasks 2.0.1-beta.5 already leaves the hash empty when Git fails, so a build outside a checkout needs no exception.
+
 ## Notes
 
 The style trial failed on existing IDE0007 diagnostics in comment-region-code-fix-provider.cs and release-outcome-tests.cs. Keep enforcement unchanged because editing those files falls outside this card. Both spike projects are gone. Analyzer tests already reference CSharp.Workspaces.
@@ -49,17 +53,17 @@ With the 23 CLI suppressions removed, `EnforceCodeStyleInBuild=true dotnet run -
 
 ## Results
 
-Scoped private Roslyn references to the analyzer and code-fix projects while keeping banned API checks repository-wide. Removed duplicate project defaults, unused packaging and editor settings, obsolete ignore paths and 28 suppression entries. Builds without Git metadata now accept the unknown hash. Coverage uses the tool manifest's roll-forward setting.
+Scoped private Roslyn references to the analyzer and code-fix projects while keeping banned API checks repository-wide. Removed duplicate project defaults, unused packaging and editor settings, obsolete ignore paths and 28 suppression entries. TimeWarp.Build.Tasks 2.0.1-beta.5 already resolves RR-packaging-11 by leaving CommitHash empty when Git metadata is unavailable. Coverage uses the tool manifest's roll-forward setting.
 
 ### Review
 
-Round 1 (effort 1, general) is not disposed. One suggestion, M1, is open: the RR-packaging-11 condition has no effect with TimeWarp.Build.Tasks 2.0.1-beta.5. See `review/round-1/`.
+Removed the redundant hash exception identified in round 1 (M1). A nonempty hash still requires exactly one CommitDate.
 
 ### How to validate
 
 - Smoke with `dotnet run --file tools/dev-cli/dev.cs -- self-install`. Expect an installed native CLI. Passed.
 - `./bin/dev build` passed for all five projects with zero warnings and errors. The package manifest contains no Roslyn dependency.
-- `dotnet msbuild tests/*dev-cli-tests/*.csproj -t:VerifyCommitDateMetadata -p:CommitHash=unknown` passed. Repeating with the actual HEAD hash failed as expected because the isolated target received no CommitDate.
+- `dotnet msbuild tests/*dev-cli-tests/*.csproj -t:VerifyCommitDateMetadata -p:CommitHash= -getProperty:CommitHash,CommitDate` passed with both values empty, the beta.5 fallback. Repeating with `-p:CommitHash="$(git rev-parse HEAD)"` and no date failed as expected.
 - `./bin/dev --capabilities` has no test file parameter. No test source changed, and no standalone test covers TestCommand. CI runs the full consoles and confirms coverage on its runtime.
 - `dotnet tool restore` and `env -u DOTNET_ROLL_FORWARD dotnet tool run dotnet-coverage -- collect --nologo --output-format cobertura --output artifacts/078.cobertura.xml -- dotnet tests/*-test-console/bin/Release/net11.0/*-test-console.dll` passed. Expect smoke output and a nonempty Cobertura report. Local runtimes include .NET 10 and 11.
 - `ganda repo audit --fix` passed 45 checks with zero failures. Advisory warnings remain for build-code-style and written-paths (the existing _Imports.cs pattern and a historical task 055-009 review link).
