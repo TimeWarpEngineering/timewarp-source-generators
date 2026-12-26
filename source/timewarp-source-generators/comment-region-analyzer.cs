@@ -42,7 +42,7 @@ public sealed class CommentRegionAnalyzer : DiagnosticAnalyzer
     (
       OutsideRegionDiagnosticId,
       title: "Comment is outside the allowed area of a context region",
-      messageFormat: "Comment is outside the allowed area. Place it before the first code token in a Purpose, Design, or Open Questions region.",
+      messageFormat: "Comment is outside the opening comments of a Purpose, Design, or Open Questions region. Explain why and record constraints in Design before the first code token. Leave history to Git and delete comments that restate the code.",
       category: "Documentation",
       DiagnosticSeverity.Warning,
       isEnabledByDefault: true,

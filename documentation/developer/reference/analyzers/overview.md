@@ -9,8 +9,8 @@ All rules are enabled by default. Follow a rule ID for examples, exceptions and 
 | [TWA0004](purpose-region-analyzer.md) | A source file missing `#region Purpose` | Documentation | Warning | None |
 | [TWA0023](type-stem-identifier-analyzer.md) | An identifier that does not end with its type stem | Naming | Warning | None |
 | [TWA0038](file-length-analyzer.md) | A file over the line limit (500 by default) | Maintainability | Warning | None |
-| [TWA0053](comment-region-analyzer.md) | A comment, including XML documentation, outside Purpose, Design or Open Questions | Documentation | Warning | Remove the comment |
-| [TWA0054](comment-region-analyzer.md) | A task number or dating phrase inside those regions | Documentation | Warning | None |
+| [TWA0053](comment-region-analyzer.md) | A comment, including XML documentation, outside Purpose, Design or Open Questions or after the first code token in one of those regions | Documentation | Warning | Remove the comment |
+| [TWA0054](comment-region-analyzer.md) | A dating phrase or a parenthesized number in the opening comments of those regions | Documentation | Warning | None |
 | [TWA0055](override-calls-base-analyzer.md) | An override that omits the base call or discards its task | Usage | Warning | Insert the call or await an existing discarded call |
 
 ## Common Configuration

@@ -8,6 +8,8 @@ TWA0004, TWA0023, TWA0055, TW0001 and TW0007 now skip source files under the NuG
 
 The package now emits an internal `TimeWarp.SourceGenerators.TypeStemIdentifierAttribute` for fields, properties and parameters (task 070). TWA0023 still matches the attribute by simple name, so existing copies keep working. You can delete your copy when convenient and import `TimeWarp.SourceGenerators` to use the generated attribute.
 
+TWA0053 now allows comments in a Purpose, Design or Open Questions region only before its first code token (task 074). Wrapping a type in a Design region no longer hides comments inside the type. To turn off TWA0053 for a folder, set `dotnet_diagnostic.TWA0053.severity = none` in the matching `.editorconfig` section. TWA0054 matching is unchanged. Bare references such as `task 055` remain allowed.
+
 ## 1.0.0-beta.23
 
 TWA0055 (task 055-003):

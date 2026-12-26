@@ -124,7 +124,7 @@ internal static class ContextRegionTests
     Expect.Equal(3, Count(diagnostics, CommentRegionAnalyzer.OutsideRegionDiagnosticId), "Code ends the outer region's protection, including after the nested region.");
     Expect.Require(diagnostics, 5, 3, 16, "outside", "A dated comment after code gets TWA0053.");
     Expect.Require(diagnostics, 10, 3, 29, "outside", "Closing the nested region does not reset the outer region.");
-    Expect.Require(diagnostics, 11, 34, 45, "outside", "Trailing comments follow code.");
+    Expect.Require(diagnostics, 11, 34, 45, "Leave history to Git and delete comments that restate the code", "TWA0053 explains which comments to delete.");
     Expect.Equal(1, Count(diagnostics, CommentRegionAnalyzer.DatedCommentDiagnosticId), "Only the nested dating phrase is reported. Bare task references are allowed.");
     Expect.Require(diagnostics, 8, 6, 16, "since 1024", "The nested context starts a new comment block.");
   }

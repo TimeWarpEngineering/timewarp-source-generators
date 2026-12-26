@@ -11,7 +11,7 @@ Reports a `//` comment, a `/* */` comment, and an XML doc comment (`///` or `/**
 - **Rule ID**: TWA0053
 - **Category**: Documentation
 - **Default Severity**: Warning (enabled)
-- **Message**: Comment is outside the allowed area. Place it before the first code token in a Purpose, Design, or Open Questions region.
+- **Message**: Comment is outside the opening comments of a Purpose, Design, or Open Questions region. Explain why and record constraints in Design before the first code token. Leave history to Git and delete comments that restate the code.
 
 ```ini
 [source/**.cs]

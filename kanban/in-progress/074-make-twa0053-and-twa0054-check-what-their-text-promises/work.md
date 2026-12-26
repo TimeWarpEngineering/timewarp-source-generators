@@ -8,6 +8,9 @@ Make TWA0053 and TWA0054 check what their text promises. Make the rules, their t
 - Correct the rule's description, the readme and the reference page to "a dating phrase or a parenthesized number".
 - Check that each place still looks as described before changing it.
 - Change only what this card names. Stop before a release.
+- M1. Correct both rows in the analyzer index.
+- M2. Explain the stricter TWA0053 and unchanged TWA0054 in the beta.24 notes.
+- M3. Restore the remedy in the diagnostic and reference, and test it.
 
 ## Session
 
@@ -25,7 +28,7 @@ Confirmed the depth-only check, pinned test, matcher grammar and reference wordi
 
 ## Results
 
-TWA0053 allows comments up to the first code token in a Purpose, Design or Open Questions region. Wrapping a type no longer hides comments in its body. A nested context region can start a new comment block. The diagnostic text, readme and reference explain the boundary and clarify that TWA0054 matches a dating phrase or a parenthesized number. The matcher still allows `task 055`.
+TWA0053 allows comments up to the first code token in a Purpose, Design or Open Questions region. Wrapping a type no longer hides comments in its body. A nested context region can start a new comment block. The diagnostic text, readme and reference explain the boundary and clarify that TWA0054 matches a dating phrase or a parenthesized number. The matcher still allows `task 055`. The analyzer index and beta.24 notes explain both rules. TWA0053 advises keeping rationale and constraints in Design, leaving history to Git and deleting restatements.
 
 ### How to validate
 
@@ -35,6 +38,13 @@ TWA0053 allows comments up to the first code token in a Purpose, Design or Open 
 - Expect three TWA0053 warnings after code, one TWA0054 for the nested dating phrase and no warnings for either bare task reference.
 - `ganda repo audit --fix` passed 44 checks with zero failures and three advisories covering build style, another live task and existing path references.
 
+#### Round 1 fixes
+
+- `./bin/dev build` passed with zero warnings and errors.
+- `tests/timewarp-source-generators-analyzer-tests/context-region-tests.cs` has no `#if !JARIBU_MULTI` guard. CI runs the console suite. The temporary runner `dotnet run --file /tmp/context074-XdR5sq.cs -- tests/*analyzer-tests/bin/Release/net11.0/*analyzer-tests.dll` passed all six cases, including the new remedy assertion.
+- Smoke a trailing comment inside a type wrapped in Design. Expect TWA0053 to explain how to handle history and restatements.
+- `ganda repo audit --fix` passed 45 checks with zero failures and two warnings for build code style and unmatched paths.
+
 ### Review
 
-- Round 1 (effort 1, roster general) on 1436dee: 3 open suggestions (M1, M2, M3), no bugs. Disposition pending a fix pass. The findings are in `review/round-1/`.
+- Round 1 (effort 1, roster general) on 1436dee: 3 open suggestions (M1, M2, M3), no bugs. Fix pass addressed M1 in the index, M2 in the beta.24 notes and M3 in the warning, reference and regression assertion. The findings are in `review/round-1/`.
