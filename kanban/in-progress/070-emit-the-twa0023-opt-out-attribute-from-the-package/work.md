@@ -39,8 +39,11 @@ The renamed `OptOutAttributeGenerator` emits internal, embedded markers for TWA0
 
 ### Review
 
-- Round 1, effort 1, roster `general`: 0 bugs, 2 suggestions open (M1 four overview pages still describe the old single-marker generator, M2 no beta.24 release note). No code defects. Disposition is pending a fix pass. Findings are under `review/round-1/`.
+- Round 1, effort 1, roster `general`: 0 bugs, 2 suggestions open (M1 four overview pages still describe the old single-marker generator, M2 no beta.24 release note). No code defects. Findings are under `review/round-1/`.
+- Round 2, effort 1, roster `general`, on the fix delta `26e95ee..91e64d1`: M1 and M2 fixed, no new findings. Findings are under `review/round-2/`.
+- Final counts: 0 open, 2 fixed (both suggestions), 0 wontfix. Disposition: `clean`.
 
 ## Review
 
 - Round 1: Blocked — open M1, M2
+- Round 2: Done
