@@ -13,6 +13,7 @@
 
 Checked the generator, analyzer, fixture and both docs against the review description. The analyzer already matches the exact simple name and checks the reason. Keep its behavior and retain the older namespace stub for analyzer-only tests.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T17:16:45Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session c991deb2-7f50-4f00-918a-869629c31fe1, max-turns 80, artifacts verdict.json — 2026-12-26T17:18:23Z
 
 ## Results
 
@@ -26,3 +27,11 @@ The renamed `OptOutAttributeGenerator` emits internal, embedded markers for TWA0
 - `type-stem-identifier-test-fixture.cs` passed through its analyzer cases. Expect existing simple-name exemptions to keep working.
 - `program.cs` passed. Expect all registered cases to run with no missing tests.
 - `ganda repo audit --fix` passed with 45 checks passed, zero failures and two advisory warnings (`build-code-style` and `written-paths` in unchanged files).
+
+### Review
+
+- Round 1, effort 1, roster `general`: 0 bugs, 2 suggestions open (M1 four overview pages still describe the old single-marker generator, M2 no beta.24 release note). No code defects. Disposition is pending a fix pass. Findings are under `review/round-1/`.
+
+## Review
+
+- Round 1: Blocked — open M1, M2
