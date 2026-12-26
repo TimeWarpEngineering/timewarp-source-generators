@@ -12,9 +12,8 @@
 // On a pull request that changes only non-build paths (kanban, documentation,
 // ...) it prints its message and the run exits 0. Every other event builds.
 // workflow.yml has no paths filter on pull_request, so every pull request
-// reports CI. readme.md and assets/** are packed into the nupkg, so
-// .tools/timewarp/dev-cli/dev.jsonc declares them under pullRequestBuild.buildPaths.
-// Task 043.
+// reports CI. For the packed readme, package logo and workflow scripts, see
+// pullRequestBuild.buildPaths in .tools/timewarp/dev-cli/dev.jsonc. Tasks 043 and 063.
 //   release:  API key -> tag match -> NuGet lookup -> clean -> build -> test -> push
 // The release API key comes only from the environment (ReleaseApiKey:
 // NUGET_API_KEY_OIDC, then NUGET_API_KEY_SECRET). workflow.yml sets both on

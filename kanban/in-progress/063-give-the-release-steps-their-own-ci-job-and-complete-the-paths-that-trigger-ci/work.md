@@ -17,6 +17,7 @@ Implementing task 063 in its claimed worktree. Confirmed the single job, push pa
 - The `pull-request-id-token` audit warning is gone.
 - A probe run on master logs in.
 - Check each place before changing it, change only what this card names, leave out the optional GitHub environment and stop before a release.
+- M1. Correct the Design region to point to `pullRequestBuild.buildPaths` for packed inputs and workflow scripts.
 
 ## Results
 
@@ -24,16 +25,18 @@ Only the release job can request a NuGet publishing token. It runs on published 
 
 ### How to validate
 
-- `./bin/dev build` passed with zero warnings and zero errors.
+- `./bin/dev build` passed on both the initial implementation and the M1 fix with zero warnings and zero errors.
 - `tests/timewarp-source-generators-dev-cli-tests/program.cs` registered the new case. The compiled console passed all 36 cases via `dotnet tests/timewarp-source-generators-dev-cli-tests/bin/Release/net11.0/timewarp-source-generators-dev-cli-tests.dll`.
 - `tests/timewarp-source-generators-dev-cli-tests/push-filter-tests.cs` passed. Temporarily omitting `BannedSymbols.txt` produced exactly one failure naming that missing entry. Restored the filter before audit. Both files belong to the console and have no standalone Jaribu guard.
 - Smoke with `gh workflow run workflow.yml --ref master -f mode=probe`. [Master run 51977320153](https://github.com/TimeWarpEngineering/timewarp-source-generators/actions/runs/51977320153) passed login and probe on f87a130, before the job split. Repeat after merge to exercise the new job on master.
 - Expect the probe to run only the release job, report successful login and skip publishing. Expect a pull request to run only the read-only CI job. No release was triggered.
-- `ganda repo audit --fix` passed with 45 passes, zero failures and three warnings (build-code-style, package-project-link HTTP 404 and written-paths in .editorconfig and a prior review). The pull-request-id-token warning is gone.
+- `ganda repo audit --fix` passed on both runs with 45 passes, zero failures and three warnings (build-code-style, package-project-link HTTP 404 and written-paths in .editorconfig and a prior review). The pull-request-id-token warning is gone.
+
+- M1 changed only a comment. No test files changed or were named by the finding. Verified the comment against `dev.jsonc` and the package inputs.
 
 ### Review
 
-- Round 1 (effort 1, `general`) reviewed cfb903e: 0 bugs, 1 suggestion open (M1, a stale `assets/**` statement in the Design region of `tools/dev-cli/endpoints/workflow-command.cs`), 0 nits. Disposition is pending a fix pass. The restatement matches the task. Findings are in `review/round-1/`.
+- Round 1 (effort 1, `general`) reviewed cfb903e: 0 bugs, 1 suggestion open (M1, a stale `assets/**` statement in the Design region of `tools/dev-cli/endpoints/workflow-command.cs`), 0 nits. M1 addressed in the fix pass. The comment points to `pullRequestBuild.buildPaths` for the packed readme, logo and workflow scripts. The restatement matches the task. Findings are in `review/round-1/`.
 
 ### Notes
 
