@@ -19,7 +19,7 @@ Task 073 implementation in the claimed worktree.
 ## Review
 
 - Round 1: Blocked — open M1
-
+- Round 2: Done
 ## Notes
 
 Confirmed the configuration-only check and the insertion path before editing. Task 062, RR-basecall-02 records the two NavigationManager exemptions in architecture and state and the five TextWriter exemptions in ganda and nuru. Only nuru exempts FlushAsync. The code fix requires a TWA0055 diagnostic, so the analyzer owns the list.
@@ -43,5 +43,7 @@ TWA0055 now skips NavigateToCore and SetNavigationLockState on NavigationManager
 
 - Round 1, effort 1, roster general. Reviewed 9a41b5773c2e07386c5cba15f865fdd1b6ba17d4. The restated goal matches the task.
 - Counts: 0 bugs, 1 suggestion open (M1, the 1.0.0-beta.24 release notes do not mention the built-in list), 0 nits.
-- Disposition: pending a fix pass for M1. Round files are under `review/round-1/`.
 - Fix pass addressed M1 in the beta.24 release notes.
+- Round 2, effort 1, roster general. Reviewed the fix delta at 79a71d8e03e34fd639ee2222fbbf5aabdb330649. M1 is fixed and there are no new findings.
+- Final counts: 0 open, 1 suggestion fixed (M1), 0 wontfix.
+- Disposition: clean after 2 rounds. Files are `review/review-framework.md`, `review/round-1/` and `review/round-2/`.
