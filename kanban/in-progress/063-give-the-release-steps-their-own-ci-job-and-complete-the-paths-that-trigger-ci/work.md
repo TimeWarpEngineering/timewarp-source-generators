@@ -38,6 +38,7 @@ Only the release job can request a NuGet publishing token. It runs on published 
 ### Review
 
 - Round 1 (effort 1, `general`) reviewed cfb903e: 0 bugs, 1 suggestion open (M1, a stale `assets/**` statement in the Design region of `tools/dev-cli/endpoints/workflow-command.cs`), 0 nits. M1 addressed in the fix pass. The comment points to `pullRequestBuild.buildPaths` for the packed readme, logo and workflow scripts. The restatement matches the task. Findings are in `review/round-1/`.
+- Round 2 (effort 1, `general`) reviewed d5af55a, the fix delta since cfb903e: M1 fixed, no new findings. Final counts: 0 bugs, 1 suggestion fixed, 0 nits; 0 open, 0 wontfix. Disposition: clean. Framework in `review/review-framework.md`, merged findings in `review/round-2/`.
 
 ### Notes
 
@@ -46,3 +47,4 @@ The optional GitHub environment remains out of scope. A branch writer can still 
 ## Review
 
 - Round 1: Blocked — open M1
+- Round 2: Done
