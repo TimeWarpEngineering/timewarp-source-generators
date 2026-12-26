@@ -24,34 +24,29 @@ internal static class PackageScopeMatrixTests
   private sealed record Row(
     string Id,
     string Source,
-    bool PackageReports,
     Func<(string Path, string Source)[], TestAnalyzerConfig, Task<ImmutableArray<Diagnostic>>> Run);
 
   private static readonly Row[] Rows =
   [
-    new(FileLengthAnalyzer.DiagnosticId, LongSource(), PackageReports: false, Analyzer(new FileLengthAnalyzer())),
-    new(CommentRegionAnalyzer.OutsideRegionDiagnosticId, "public class {T}Widget; // note\n", PackageReports: false, Analyzer(new CommentRegionAnalyzer())),
+    new(FileLengthAnalyzer.DiagnosticId, LongSource(), Analyzer(new FileLengthAnalyzer())),
+    new(CommentRegionAnalyzer.OutsideRegionDiagnosticId, "public class {T}Widget; // note\n", Analyzer(new CommentRegionAnalyzer())),
     new(
       CommentRegionAnalyzer.DatedCommentDiagnosticId,
       "#region Purpose\n// in since 1000\n#endregion\npublic class {T}Widget;\n",
-      PackageReports: false,
       Analyzer(new CommentRegionAnalyzer())),
-    new(PurposeRegionAnalyzer.DiagnosticId, "namespace Sample;\npublic class {T}Widget;\n", PackageReports: false, Analyzer(new PurposeRegionAnalyzer())),
-    new(FileNameRuleAnalyzer.DiagnosticId, "namespace Sample;\npublic class {T}Widget;\n", PackageReports: false, FileNameRule),
+    new(PurposeRegionAnalyzer.DiagnosticId, "namespace Sample;\npublic class {T}Widget;\n", Analyzer(new PurposeRegionAnalyzer())),
+    new(FileNameRuleAnalyzer.DiagnosticId, "namespace Sample;\npublic class {T}Widget;\n", FileNameRule),
     new(
       GlobalUsingsRuleAnalyzer.DiagnosticId,
       "using System.Text;\nnamespace Sample;\npublic class {T}Widget;\n",
-      PackageReports: false,
       Analyzer(new GlobalUsingsRuleAnalyzer())),
     new(
       TypeStemIdentifierAnalyzer.DiagnosticId,
       "#region Purpose\n// Stem mismatch.\n#endregion\npublic class {T}Discovery { }\npublic class {T}Sample\n{\n  private readonly {T}Discovery Finder = new();\n}\n",
-      PackageReports: false,
       Analyzer(new TypeStemIdentifierAnalyzer(), ("/repo/src/app/type-stem-identifier-attribute.cs", TypeStemIdentifierTestFixture.AttributeStub))),
     new(
       OverrideCallsBaseAnalyzer.DiagnosticId,
       "public class {T}Base\n{\n  public virtual void Save() { }\n}\npublic class {T}Derived : {T}Base\n{\n  public override void Save() { }\n}\n",
-      PackageReports: false,
       Analyzer(new OverrideCallsBaseAnalyzer(), ("/repo/src/app/omits-base-call-attribute.cs", OverrideCallsBaseAnalyzerShapes.AttributeStub)))
   ];
 
@@ -80,12 +75,9 @@ internal static class PackageScopeMatrixTests
           .Select(diagnostic => diagnostic.Location.SourceTree?.FilePath ?? "(no tree)")
           .Where(path => path == package || path == owned)
           .Distinct(StringComparer.Ordinal)
-          .Order(StringComparer.Ordinal)
       ];
-      string[] expected = row.PackageReports ? [package, owned] : [owned];
-      string want = string.Join(", ", expected.Order(StringComparer.Ordinal));
-      string got = string.Join(", ", reported);
-      if (want != got) failures.Add($"{row.Id}: expected [{want}], got [{got}]");
+      if (reported.Length != 1 || reported[0] != owned)
+        failures.Add($"{row.Id}: expected [{owned}], got [{string.Join(", ", reported)}]");
     }
 
     if (failures.Count > 0) throw new InvalidOperationException(string.Join("\n", failures));

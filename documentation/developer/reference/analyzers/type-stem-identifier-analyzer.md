@@ -30,6 +30,8 @@ A partial pair reports once. A partial method, constructor or property reports o
 
 ## Not checked
 
+The analyzer skips files under the NuGet package root. When it knows both the project directory and `$(RepositoryRoot)`, it also skips files whose absolute paths fall outside both roots.
+
 Primitives and untyped boxes (`string`, `List<T>`, `Task`, and the rest of that skip set), arrays, discards, method and type names, overrides, explicit interface implementations, setter `value`, explicit extension receivers (the `this` parameter of a classic extension method and the receiver of an `extension(...)` block), enum members, and compiler-generated names.
 
 Value-like types whose names do not name the role are also skipped, matched by metadata name: `System.Guid`, `System.DateTime`, `System.DateTimeOffset`, `System.DateOnly`, `System.TimeOnly`, `System.TimeSpan`, and `System.Text.Json.JsonElement`. `OneOf<...>` and `OneOfBase<...>` in the `OneOf` namespace are skipped at any arity. `Nullable<T>` is unwrapped first, so `Guid?` is the same skip. A property of one of these types is skipped. A property of any other named type still reports. A typed id such as `TenantId` is not in the skip set.

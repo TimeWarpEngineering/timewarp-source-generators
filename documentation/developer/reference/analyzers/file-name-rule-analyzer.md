@@ -96,7 +96,7 @@ The rule checks only `.cs` files. Default exceptions, applied before `excluded_f
 
 Files in an `obj/`, `bin/`, or `artifacts/generated/` folder are not reported, and neither are `TemporaryGeneratedFile_*` files. The folder must be below the project directory or `$(RepositoryRoot)`, whichever is deeper and contains the file. A checkout under a folder such as `/home/me/bin/` is still checked. When neither root contains the file (both keys absent, or a file elsewhere), the whole path is checked. The package's `build/TimeWarp.SourceGenerators.props` makes `ProjectDir` and `RepositoryRoot` visible to the analyzer.
 
-Files that a NuGet package compiles in are reported like the project's own files. TW0001 has no package-ownership rule.
+The rule skips files under the NuGet package root, plus files whose absolute paths fall outside both the project directory and `$(RepositoryRoot)` when both roots are known.
 
 ## Implementation Details
 
