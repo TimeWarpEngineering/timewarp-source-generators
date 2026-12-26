@@ -28,10 +28,10 @@ dotnet_diagnostic.TWA0038.max_lines = 500
 - Files under the NuGet package root: `.cs` that a package compiles in through `contentFiles` or a `Compile` item in its build props. The package's `build/TimeWarp.SourceGenerators.props` makes `NuGetPackageRoot` visible. When that key is absent, a `/.nuget/packages/` path segment marks package content.
 - Files outside both the project directory and `$(RepositoryRoot)`. This rule applies only when both `ProjectDir` and `RepositoryRoot` are visible. When either is absent, the rule is off and such a file is reported.
 
-To skip a folder, add a section to `.editorconfig`.
+To skip C# files in a folder and all its subfolders, add a section to `.editorconfig`.
 
 ```ini
-[tools/dev-cli/vendored/**/*.cs]
+[tools/dev-cli/vendored/**.cs]
 dotnet_diagnostic.TWA0038.severity = none
 ```
 
