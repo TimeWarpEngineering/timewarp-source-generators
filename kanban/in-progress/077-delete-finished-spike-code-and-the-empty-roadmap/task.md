@@ -12,11 +12,11 @@ Steven decided on 2026-12-26:
 
 ## Checklist
 
-- [ ] **RR-typestem-05:** The finished hot-path spike is code no build compiles, with a copy of a private analyzer method.
+- [x] **RR-typestem-05:** The finished hot-path spike is code no build compiles, with a copy of a private analyzer method.
   - Where: all of HP except `findings.md` and `results-2026-12-15.md`; the copy is `spikes/analyzer-hot-paths/twa0023-measurements.cs:76-111`. Cited from `source/timewarp-source-generators/type-stem-identifier-analyzer.cs:62-66`, `source/timewarp-source-generators/file-name-rule-analyzer.cs:16`, `source/timewarp-source-generators/global-usings-rule-analyzer.cs:22`, `source/timewarp-source-generators/purpose-region-analyzer.cs:19` and `documentation/developer/reference/analyzers/file-name-rule-analyzer.md:103`.
   - Fix: delete the project and its `.cs` files. Keep both Markdown files, and add the commit that holds the code to `findings.md`. Reword the Design line to "re-measure before caching". The alternative is to add the project to the solution so that it compiles; that keeps the stale copy.
   - Note: Only the results are cited, never the code. Delete the code and project, keep both markdown files
-- [ ] **RR-packaging-07:** Leftovers of the removed markdown generator and an empty roadmap.
+- [x] **RR-packaging-07:** Leftovers of the removed markdown generator and an empty roadmap.
   PP and the roadmap describe work the package does not do. `spikes/partial-properties-csharp13/findings.md:34-59` still says an
   XML documentation generator exists, and `documentation/developer/roadmap.md` holds only a heading.
 
