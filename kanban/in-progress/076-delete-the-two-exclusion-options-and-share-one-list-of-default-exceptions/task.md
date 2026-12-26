@@ -18,15 +18,15 @@ Steven decided on 2026-12-26:
 
 ## Checklist
 
-- [ ] **RR-filerules-01:** `excluded_files` repeats what a `severity = none` section does, and escapes the suppression audit.
+- [x] **RR-filerules-01:** `excluded_files` repeats what a `severity = none` section does, and escapes the suppression audit.
   - Where: `source/timewarp-source-generators/file-name-rule-analyzer.cs:124-137`; `source/timewarp-source-generators/global-usings-rule-analyzer.cs:18-19,33,128-138`; `source/timewarp-source-generators/source-path-matching.cs:15-17,88-100`.
   - Fix: delete the option from both rules, with `SplitExcludedFiles`, both `GetConfiguredExceptions` methods and the tests that pin it. The smoke console and the guides change to a `severity = none` section. - The default names left after RR-filerules-03 are all suffixes, so `MatchesFileName` becomes an `EndsWith` check. - The 26 consumer sections change to `severity = none` in the same package bump. The suppression baselines in those three repositories then rise by hand, once.
   - Note: `severity = none` in a section does the same job and is counted by the audit
-- [ ] **RR-filerules-02:** `TWA0038.exclude_paths` has no consumer and carries its own glob engine.
+- [x] **RR-filerules-02:** `TWA0038.exclude_paths` has no consumer and carries its own glob engine.
   - Where: `source/timewarp-source-generators/file-length-analyzer.cs:14,35-36,78-79`; `source/timewarp-source-generators/source-file-ownership.cs:17-18,36,67-115`.
   - Fix: delete the key, `MatchesAnyGlob`, `GlobToRegex`, `MatchTimeout`, the glob test and the glob half of the helper test (`tests/timewarp-source-generators-analyzer-tests/file-length-analyzer-tests.cs:225-241,260-264`), the `exclude_paths` map in `tests/timewarp-source-generators-analyzer-tests/analyzer-config-scope-tests.cs:70`, and the documentation lines.
   - Note: The glob engine exists for one key. "No consumer" is a text search of this machine's checkouts
-- [ ] **RR-filerules-03:** Default exception lists are copies; 13 of 25 entries have no effect.
+- [x] **RR-filerules-03:** Default exception lists are copies; 13 of 25 entries have no effect.
   The two default exception lists hold 25 entries, and 13 have no effect: five can never match because the name does not end
   in `.cs`, four differ from another entry only in case, and four are covered by a wider pattern. The same six suffixes
   remain in each rule: `*.g.cs`, `*.generated.cs`, `*.designer.cs`, `*.razor.cs`, `*AssemblyInfo.cs` and
@@ -39,7 +39,7 @@ Steven decided on 2026-12-26:
     generated files. A consumer can turn that off with `generated_code = false`.
   - **Dissent settled:** round 1 said Roslyn does not treat a `*.g.cs` name as generated. Round 2 corrected that: it does by
     default, but the setting overrides it. The remedy is the same.
-- [ ] **RR-filerules-05:** The two path helpers call each other.
+- [x] **RR-filerules-05:** The two path helpers call each other.
   - Where: `source/timewarp-source-generators/source-file-ownership.cs:41-50,65,118-137,141,153-154`; `source/timewarp-source-generators/source-path-matching.cs:37,41,55,72`.
   - Fix: move `Roots`, `ReadRoots`, `ReadDirectory`, `Normalize` and the two project-root keys into `SourcePathMatching`. `SourceFileOwnership` then holds only the three ownership rules and depends one way. Correct the two descriptions in the same change.
   - Note: The two helpers call each other (`source-path-matching.cs:41`, `source-file-ownership.cs:65`). No diagnostic changes
