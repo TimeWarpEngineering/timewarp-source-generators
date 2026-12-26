@@ -1,24 +1,15 @@
 # Source Generators Reference
 
-## OmitsBaseCallAttributeGenerator
+## OptOutAttributeGenerator
 
-Adds `OmitsBaseCallAttribute.g.cs` to every compilation that references the package, as post-initialization output:
+During post-initialization, the generator adds `OptOutAttributes.g.cs` to each compilation that references the package. Import `TimeWarp.SourceGenerators` to use either attribute with a nonblank reason.
 
-```csharp
-namespace TimeWarp.SourceGenerators
-{
-  [global::Microsoft.CodeAnalysis.Embedded]
-  [global::System.AttributeUsage(global::System.AttributeTargets.Method, AllowMultiple = false, Inherited = false)]
-  internal sealed class OmitsBaseCallAttribute : global::System.Attribute
-  {
-    public string Reason { get; }
+| Attribute | Targets | Rule |
+| --- | --- | --- |
+| `TypeStemIdentifierAttribute` | Fields, properties and parameters | [TWA0023](../analyzers/type-stem-identifier-analyzer.md) |
+| `OmitsBaseCallAttribute` | Methods | [TWA0055](../analyzers/override-calls-base-analyzer.md) |
 
-    public OmitsBaseCallAttribute(string reason) => Reason = reason;
-  }
-}
-```
-
-It also adds Roslyn's `Microsoft.CodeAnalysis.EmbeddedAttribute`. The type is internal and embedded, so a project with `InternalsVisibleTo`, or two projects that both reference the package, do not see a second copy. Every framework name is `global::`-qualified. TWA0055 reads the attribute; see the [TWA0055 reference](../analyzers/override-calls-base-analyzer.md).
+The generator also adds Roslyn's `Microsoft.CodeAnalysis.EmbeddedAttribute`. Both opt-out attributes are internal and embedded so they stay local to the compilation, even with `InternalsVisibleTo`. The generated code qualifies framework names with `global::`.
 
 ## FileNameRuleAnalyzer (TW0001)
 

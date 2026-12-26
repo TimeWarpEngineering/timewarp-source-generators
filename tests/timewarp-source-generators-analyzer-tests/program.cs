@@ -37,7 +37,7 @@ public static class Program
       ..OverrideCallsBaseAnalyzerTests.Cases,
       ..OverrideCallsBaseCodeFixTests.Cases,
       ..OverrideCallsBaseCodeFixFidelityTests.Cases,
-      ..OmitsBaseCallAttributeGeneratorTests.Cases
+      ..OptOutAttributeGeneratorTests.Cases
     ];
 
     HashSet<System.Reflection.MethodInfo> registered = cases.Select(test => test.Body.Method).ToHashSet();
