@@ -1,5 +1,58 @@
 # Repository review state
 
+- Decisions: unknown
+- Verification: awaiting RR-basecall-01, RR-basecall-02, RR-basecall-03, RR-basecall-04, RR-filerules-01, RR-filerules-02, RR-filerules-03, RR-filerules-04, RR-filerules-05, RR-filerules-06, RR-regions-01, RR-regions-02, RR-regions-04, RR-regions-05, RR-regions-06, RR-regions-07, RR-regions-09, RR-typestem-01, RR-typestem-02, RR-typestem-03, RR-typestem-04, RR-typestem-05, RR-typestem-06, RR-packaging-01, RR-packaging-02, RR-packaging-03, RR-packaging-05, RR-packaging-06, RR-packaging-07, RR-packaging-08, RR-packaging-09, RR-packaging-10, RR-packaging-11, RR-packaging-12, RR-delivery-01, RR-delivery-02, RR-delivery-03, RR-delivery-04, RR-delivery-05, RR-delivery-06, RR-delivery-07, RR-delivery-08, RR-x-01, RR-x-02 (not double-checked: 0, correction not confirmed: 4)
+- Coverage: partial (see coverage.md)
+- Delivery: incomplete
+- Correction not confirmed: 4 RR-filerules-03, RR-filerules-04, RR-typestem-03, RR-packaging-07
+- Not double-checked: 0
+- Verified RR-x-01 round 1: Uphold grok-4.7 challenge/round-1/grok-4.7.md#rr-x-01
+- Verified RR-delivery-08 round 1: Uphold grok-4.7 challenge/round-1/grok-4.7.md#rr-delivery-08
+- Verified RR-delivery-07 round 1: Uphold grok-4.7 challenge/round-1/grok-4.7.md#rr-delivery-07
+- Verified RR-delivery-06 round 1: Uphold grok-4.7 challenge/round-1/grok-4.7.md#rr-delivery-06
+- Verified RR-delivery-05 round 1: Uphold grok-4.7 challenge/round-1/grok-4.7.md#rr-delivery-05
+- Verified RR-delivery-04 round 1: Uphold grok-4.7 challenge/round-1/grok-4.7.md#rr-delivery-04
+- Verified RR-delivery-03 round 1: Uphold grok-4.7 challenge/round-1/grok-4.7.md#rr-delivery-03
+- Verified RR-delivery-02 round 1: Uphold grok-4.7 challenge/round-1/grok-4.7.md#rr-delivery-02
+- Verified RR-delivery-01 round 1: Uphold grok-4.7 challenge/round-1/grok-4.7.md#rr-delivery-01
+- Verified RR-packaging-12 round 1: Uphold grok-4.7 challenge/round-1/grok-4.7.md#rr-packaging-12
+- Verified RR-packaging-11 round 1: Uphold grok-4.7 challenge/round-1/grok-4.7.md#rr-packaging-11
+- Verified RR-packaging-10 round 1: Uphold grok-4.7 challenge/round-1/grok-4.7.md#rr-packaging-10
+- Verified RR-packaging-09 round 1: Uphold grok-4.7 challenge/round-1/grok-4.7.md#rr-packaging-09
+- Verified RR-packaging-08 round 1: Uphold grok-4.7 challenge/round-1/grok-4.7.md#rr-packaging-08
+- Revised RR-packaging-07: grok-4.7
+- Verified RR-packaging-07 round 1: Revise grok-4.7 challenge/round-1/grok-4.7.md#rr-packaging-07
+- Verified RR-packaging-06 round 1: Uphold grok-4.7 challenge/round-1/grok-4.7.md#rr-packaging-06
+- Verified RR-packaging-05 round 1: Uphold grok-4.7 challenge/round-1/grok-4.7.md#rr-packaging-05
+- Verified RR-packaging-03 round 1: Uphold grok-4.7 challenge/round-1/grok-4.7.md#rr-packaging-03
+- Verified RR-packaging-02 round 1: Uphold grok-4.7 challenge/round-1/grok-4.7.md#rr-packaging-02
+- Verified RR-packaging-01 round 1: Uphold grok-4.7 challenge/round-1/grok-4.7.md#rr-packaging-01
+- Verified RR-typestem-06 round 1: Uphold grok-4.7 challenge/round-1/grok-4.7.md#rr-typestem-06
+- Verified RR-typestem-05 round 1: Uphold grok-4.7 challenge/round-1/grok-4.7.md#rr-typestem-05
+- Verified RR-typestem-04 round 1: Uphold grok-4.7 challenge/round-1/grok-4.7.md#rr-typestem-04
+- Revised RR-typestem-03: grok-4.7
+- Verified RR-typestem-03 round 1: Revise grok-4.7 challenge/round-1/grok-4.7.md#rr-typestem-03
+- Verified RR-typestem-02 round 1: Uphold grok-4.7 challenge/round-1/grok-4.7.md#rr-typestem-02
+- Verified RR-typestem-01 round 1: Uphold grok-4.7 challenge/round-1/grok-4.7.md#rr-typestem-01
+- Verified RR-regions-09 round 1: Uphold grok-4.7 challenge/round-1/grok-4.7.md#rr-regions-09
+- Verified RR-regions-07 round 1: Uphold grok-4.7 challenge/round-1/grok-4.7.md#rr-regions-07
+- Verified RR-regions-06 round 1: Uphold grok-4.7 challenge/round-1/grok-4.7.md#rr-regions-06
+- Verified RR-regions-05 round 1: Uphold grok-4.7 challenge/round-1/grok-4.7.md#rr-regions-05
+- Verified RR-regions-04 round 1: Uphold grok-4.7 challenge/round-1/grok-4.7.md#rr-regions-04
+- Verified RR-regions-02 round 1: Uphold grok-4.7 challenge/round-1/grok-4.7.md#rr-regions-02
+- Verified RR-regions-01 round 1: Uphold grok-4.7 challenge/round-1/grok-4.7.md#rr-regions-01
+- Verified RR-filerules-06 round 1: Uphold grok-4.7 challenge/round-1/grok-4.7.md#rr-filerules-06
+- Verified RR-filerules-05 round 1: Uphold grok-4.7 challenge/round-1/grok-4.7.md#rr-filerules-05
+- Revised RR-filerules-04: grok-4.7
+- Verified RR-filerules-04 round 1: Revise grok-4.7 challenge/round-1/grok-4.7.md#rr-filerules-04
+- Revised RR-filerules-03: grok-4.7
+- Verified RR-filerules-03 round 1: Revise grok-4.7 challenge/round-1/grok-4.7.md#rr-filerules-03
+- Verified RR-filerules-02 round 1: Uphold grok-4.7 challenge/round-1/grok-4.7.md#rr-filerules-02
+- Verified RR-filerules-01 round 1: Uphold grok-4.7 challenge/round-1/grok-4.7.md#rr-filerules-01
+- Verified RR-basecall-04 round 1: Uphold grok-4.7 challenge/round-1/grok-4.7.md#rr-basecall-04
+- Verified RR-basecall-03 round 1: Uphold grok-4.7 challenge/round-1/grok-4.7.md#rr-basecall-03
+- Verified RR-basecall-02 round 1: Uphold grok-4.7 challenge/round-1/grok-4.7.md#rr-basecall-02
+- Verified RR-basecall-01 round 1: Uphold grok-4.7 challenge/round-1/grok-4.7.md#rr-basecall-01
 - Phase: challenge
 - Status: parked
 - Next action: challenge round 2 still needs one verdict each on the round-1 corrected claims for RR-filerules-03, RR-filerules-04, RR-typestem-03, and RR-packaging-07 (challenge/round-1/grok-4.7.md) and on miss RR-x-02. Unblocks when a challenger other than grok-4.7 (wrote those Revises and raised RR-x-02; reviewer-grok is that same model) and other than claude-opus-5-6 (raised the four revised findings) writes `challenge/round-2/<challenger>.md`. Then phase `disposition`.
