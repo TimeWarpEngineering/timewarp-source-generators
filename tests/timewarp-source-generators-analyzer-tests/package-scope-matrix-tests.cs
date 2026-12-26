@@ -54,9 +54,9 @@ internal static class PackageScopeMatrixTests
   {
     TestAnalyzerConfig config = TestAnalyzerConfig.Shared(new()
     {
-      [SourceFileOwnership.NuGetPackageRootKey] = PackageRoot,
-      [SourceFileOwnership.ProjectDirKey] = ProjectDir,
-      [SourceFileOwnership.RepositoryRootKey] = RepositoryRoot
+      [SourcePathMatching.NuGetPackageRootKey] = PackageRoot,
+      [SourcePathMatching.ProjectDirKey] = ProjectDir,
+      [SourcePathMatching.RepositoryRootKey] = RepositoryRoot
     });
 
     List<string> failures = [];

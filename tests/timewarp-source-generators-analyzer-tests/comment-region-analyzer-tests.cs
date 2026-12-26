@@ -163,9 +163,9 @@ internal static class CommentRegionAnalyzerTests
 
     Dictionary<string, string> roots = new()
     {
-      [SourceFileOwnership.NuGetPackageRootKey] = "/home/dev/.cache/nuget-packages/",
-      [SourceFileOwnership.ProjectDirKey] = "/repo/tools/dev-cli/",
-      [SourceFileOwnership.RepositoryRootKey] = "/repo/"
+      [SourcePathMatching.NuGetPackageRootKey] = "/home/dev/.cache/nuget-packages/",
+      [SourcePathMatching.ProjectDirKey] = "/repo/tools/dev-cli/",
+      [SourcePathMatching.RepositoryRootKey] = "/repo/"
     };
     ImmutableArray<Diagnostic> package = await AnalyzeAsync(
       comment,
@@ -181,8 +181,8 @@ internal static class CommentRegionAnalyzerTests
 
     Dictionary<string, string> ancestorRoots = new()
     {
-      [SourceFileOwnership.ProjectDirKey] = "/ci/obj/repo/tools/dev-cli/",
-      [SourceFileOwnership.RepositoryRootKey] = "/ci/obj/repo/"
+      [SourcePathMatching.ProjectDirKey] = "/ci/obj/repo/tools/dev-cli/",
+      [SourcePathMatching.RepositoryRootKey] = "/ci/obj/repo/"
     };
     ImmutableArray<Diagnostic> ancestor = await AnalyzeAsync(comment, "/ci/obj/repo/tools/dev-cli/widget.cs", ancestorRoots);
     Expect.Equal(1, ancestor.Length, "An obj folder above the roots does not hide an owned file.");

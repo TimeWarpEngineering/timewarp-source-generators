@@ -17,7 +17,6 @@ internal static class GlobalUsingsRuleAnalyzerTests
     ("using alias does not warn", UsingAlias_Should_NotReport),
     ("global-usings.cs itself does not warn", GlobalUsingsFile_Should_NotReport),
     ("PascalCase filename is configurable", PascalCaseFilename_Should_SkipConfiguredFileAndAppearInMessage),
-    ("excluded_files skips matching files", ExcludedFiles_Should_NotReport),
     ("enabled by default warns", EnabledByDefault_Should_ReportWithoutEnablement),
     ("shebang runfile does not warn", ShebangRunfile_Should_NotReport),
     ("file without a shebang still warns", FileWithoutShebang_Should_Report)
@@ -198,29 +197,6 @@ internal static class GlobalUsingsRuleAnalyzerTests
 
     Expect.Equal(1, reported.Length, "Namespace-first using should still warn with PascalCase filename.");
     Expect.Contains("GlobalUsings.cs", reported[0].GetMessage(), "Message should use the configured filename.");
-  }
-
-  public static async Task ExcludedFiles_Should_NotReport()
-  {
-    Dictionary<string, string> config = new()
-    {
-      [GlobalUsingsRuleAnalyzer.ExcludedFilesOption] = "legacy-usings.cs"
-    };
-
-    ImmutableArray<Diagnostic> diagnostics = await AnalyzerTestDriver.AnalyzeAsync(
-      new GlobalUsingsRuleAnalyzer(),
-      """
-      namespace Sample;
-      using System.Text;
-      public class Widget
-      {
-      }
-      """,
-      "/src/legacy-usings.cs",
-      config
-    );
-
-    Expect.Equal(0, diagnostics.Length, "excluded_files should skip matching basenames.");
   }
 
   public static async Task EnabledByDefault_Should_ReportWithoutEnablement()

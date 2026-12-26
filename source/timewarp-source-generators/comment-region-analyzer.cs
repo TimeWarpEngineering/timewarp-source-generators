@@ -79,7 +79,7 @@ public sealed class CommentRegionAnalyzer : DiagnosticAnalyzer
     string filePath = context.Tree.FilePath;
     AnalyzerConfigOptionsProvider provider = context.Options.AnalyzerConfigOptionsProvider;
     AnalyzerConfigOptions options = provider.GetOptions(context.Tree);
-    SourceFileOwnership.Roots roots = SourceFileOwnership.ReadRoots(options, provider.GlobalOptions);
+    SourcePathMatching.Roots roots = SourcePathMatching.ReadRoots(options, provider.GlobalOptions);
     if (!SourceFileOwnership.IsOwned(filePath, roots)) return;
 
     string[] prefixes = ReadAllowedPrefixes(options);

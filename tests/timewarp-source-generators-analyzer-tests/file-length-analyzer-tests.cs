@@ -30,9 +30,8 @@ internal static class FileLengthAnalyzerTests
     ("long file under ProjectDir still warns", OwnedProjectFile_Should_ReportTwa0038),
     ("file under RepositoryRoot outside ProjectDir warns", RepositoryFile_Should_ReportTwa0038),
     ("file outside ProjectDir and RepositoryRoot is clean", OutsideRootsFile_Should_BeClean),
-    ("exclude_paths glob skips matching files", ExcludePathsGlob_Should_SkipMatches),
     ("max_lines still applies with ownership keys", MaxLinesWithRoots_Should_OverrideDefault),
-    ("glob and normalize helpers", GlobAndNormalizeHelpers_Should_Match)
+    ("normalize paths", Normalize_Should_CollapseSegments)
   ];
 
   private const string PackageRoot = "/home/dev/.cache/nuget-packages/";
@@ -41,9 +40,9 @@ internal static class FileLengthAnalyzerTests
 
   private static Dictionary<string, string> RootConfig() => new()
   {
-    [SourceFileOwnership.NuGetPackageRootKey] = PackageRoot,
-    [SourceFileOwnership.ProjectDirKey] = ProjectDir,
-    [SourceFileOwnership.RepositoryRootKey] = RepositoryRoot
+    [SourcePathMatching.NuGetPackageRootKey] = PackageRoot,
+    [SourcePathMatching.ProjectDirKey] = ProjectDir,
+    [SourcePathMatching.RepositoryRootKey] = RepositoryRoot
   };
 
   public static Task TrailingLineBreak_Should_NotCount()
@@ -126,8 +125,8 @@ internal static class FileLengthAnalyzerTests
   {
     Dictionary<string, string> roots = new()
     {
-      [SourceFileOwnership.ProjectDirKey] = "/ci/obj/goldens/repo/src/app/",
-      [SourceFileOwnership.RepositoryRootKey] = "/ci/obj/goldens/repo/"
+      [SourcePathMatching.ProjectDirKey] = "/ci/obj/goldens/repo/src/app/",
+      [SourcePathMatching.RepositoryRootKey] = "/ci/obj/goldens/repo/"
     };
 
     ImmutableArray<Diagnostic> owned = await AnalyzeAsync("/ci/obj/goldens/repo/src/app/widget.cs", SourceOfLines(800), roots);
@@ -210,34 +209,16 @@ internal static class FileLengthAnalyzerTests
     ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync("/opt/vendor/widget.cs", SourceOfLines(800), RootConfig());
     Expect.Equal(0, diagnostics.Length, "A file outside ProjectDir and RepositoryRoot is not owned.");
 
-    Dictionary<string, string> projectOnly = new() { [SourceFileOwnership.ProjectDirKey] = ProjectDir };
+    Dictionary<string, string> projectOnly = new() { [SourcePathMatching.ProjectDirKey] = ProjectDir };
     ImmutableArray<Diagnostic> outsideProject = await AnalyzeAsync("/opt/vendor/widget.cs", SourceOfLines(800), projectOnly);
     Expect.Equal(1, outsideProject.Length, "With only ProjectDir known, the outside-roots rule is off.");
 
     ImmutableArray<Diagnostic> linked = await AnalyzeAsync(RepositoryRoot + "source/shared/widget.cs", SourceOfLines(800), projectOnly);
     Expect.Equal(1, linked.Length, "A linked repo file outside ProjectDir still warns when RepositoryRoot is unset.");
 
-    Dictionary<string, string> repositoryOnly = new() { [SourceFileOwnership.RepositoryRootKey] = RepositoryRoot };
+    Dictionary<string, string> repositoryOnly = new() { [SourcePathMatching.RepositoryRootKey] = RepositoryRoot };
     ImmutableArray<Diagnostic> outsideRepository = await AnalyzeAsync("/opt/vendor/widget.cs", SourceOfLines(800), repositoryOnly);
     Expect.Equal(1, outsideRepository.Length, "With only RepositoryRoot known, the outside-roots rule is off.");
-  }
-
-  public static async Task ExcludePathsGlob_Should_SkipMatches()
-  {
-    Dictionary<string, string> config = RootConfig();
-    config[FileLengthAnalyzer.ExcludePathsOptionKey] = "tools/dev-cli/legacy/*.cs; **/vendored/**";
-
-    ImmutableArray<Diagnostic> legacy = await AnalyzeAsync(ProjectDir + "legacy/widget.cs", SourceOfLines(800), config);
-    Expect.Equal(0, legacy.Length, "A relative glob matches the path suffix.");
-
-    ImmutableArray<Diagnostic> vendored = await AnalyzeAsync(RepositoryRoot + "source/vendored/deep/widget.cs", SourceOfLines(800), config);
-    Expect.Equal(0, vendored.Length, "A ** glob spans directories.");
-
-    ImmutableArray<Diagnostic> nested = await AnalyzeAsync(ProjectDir + "legacy/nested/widget.cs", SourceOfLines(800), config);
-    Expect.Equal(1, nested.Length, "A single * does not cross a directory.");
-
-    ImmutableArray<Diagnostic> other = await AnalyzeAsync(ProjectDir + "endpoints/widget.cs", SourceOfLines(800), config);
-    Expect.Equal(1, other.Length, "A file no glob matches still warns.");
   }
 
   public static async Task MaxLinesWithRoots_Should_OverrideDefault()
@@ -253,15 +234,10 @@ internal static class FileLengthAnalyzerTests
     Expect.Contains("700", over[0].GetMessage(), "Message names the configured limit.");
   }
 
-  public static Task GlobAndNormalizeHelpers_Should_Match()
+  public static Task Normalize_Should_CollapseSegments()
   {
-    Expect.Equal("/a/c/d.cs", SourceFileOwnership.Normalize("/a/b/../c/./d.cs"), "Dot segments collapse.");
-    Expect.Equal("C:/repo/x.cs", SourceFileOwnership.Normalize("C:\\repo\\x.cs"), "Backslashes become slashes.");
-    Expect.True(SourceFileOwnership.MatchesAnyGlob("/repo/a/b.cs", "/repo/**/*.cs"), "A leading / anchors at the root.");
-    Expect.True(!SourceFileOwnership.MatchesAnyGlob("/other/repo/a/b.cs", "/repo/**/*.cs"), "An anchored glob does not match a suffix.");
-    Expect.True(SourceFileOwnership.MatchesAnyGlob("/repo/a/b1.cs", "a/b?.cs"), "? matches one character.");
-    Expect.True(!SourceFileOwnership.MatchesAnyGlob("/repo/xa/b1.cs", "a/b?.cs"), "A glob matches at a segment boundary.");
-    Expect.True(!SourceFileOwnership.MatchesAnyGlob("/repo/a/b.cs", " ; , "), "An empty list matches nothing.");
+    Expect.Equal("/a/c/d.cs", SourcePathMatching.Normalize("/a/b/../c/./d.cs"), "Dot segments collapse.");
+    Expect.Equal("C:/repo/x.cs", SourcePathMatching.Normalize("C:\\repo\\x.cs"), "Backslashes become slashes.");
     return Task.CompletedTask;
   }
 

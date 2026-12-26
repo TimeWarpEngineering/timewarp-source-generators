@@ -11,7 +11,6 @@
 // SourceFileOwnership also skips obj/ and goldens/ path segments when the file lacks a generated header.
 // Only files the consuming repository owns are reported (task 040): SourceFileOwnership skips a tree
 // under the NuGet package root, or outside both ProjectDir and RepositoryRoot when both keys are visible.
-// `dotnet_diagnostic.TWA0038.exclude_paths` (glob list) skips what that heuristic misses.
 // Line count matches `wc -l`: a trailing line break does not open a counted line. The diagnostic
 // anchors on the first token (as TWA0004 does) so a leading `#pragma warning disable` can suppress it.
 // Id stays TWA0038 so an Architecture.Analyzers .editorconfig key still applies.
@@ -31,9 +30,6 @@ public class FileLengthAnalyzer : DiagnosticAnalyzer
 
   /// <summary>.editorconfig key that overrides <see cref="DefaultMaximumLines"/> for a tree.</summary>
   public const string MaximumLinesOptionKey = "dotnet_diagnostic.TWA0038.max_lines";
-
-  /// <summary>.editorconfig key holding a <c>;</c>- or <c>,</c>-separated glob list of paths to skip.</summary>
-  public const string ExcludePathsOptionKey = "dotnet_diagnostic.TWA0038.exclude_paths";
 
   private static readonly DiagnosticDescriptor Rule =
     new
@@ -73,11 +69,8 @@ public class FileLengthAnalyzer : DiagnosticAnalyzer
     AnalyzerConfigOptionsProvider provider = context.Options.AnalyzerConfigOptionsProvider;
     AnalyzerConfigOptions options = provider.GetOptions(context.Tree);
 
-    SourceFileOwnership.Roots roots = SourceFileOwnership.ReadRoots(options, provider.GlobalOptions);
+    SourcePathMatching.Roots roots = SourcePathMatching.ReadRoots(options, provider.GlobalOptions);
     if (!SourceFileOwnership.IsOwned(filePath, roots)) return;
-
-    options.TryGetValue(ExcludePathsOptionKey, out string? excludePaths);
-    if (SourceFileOwnership.MatchesAnyGlob(filePath, excludePaths)) return;
 
     int maximumLines = MaximumLines(options);
     int lineCount = CountLines(context.Tree.GetText(context.CancellationToken));

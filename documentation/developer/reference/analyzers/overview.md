@@ -18,14 +18,12 @@ All rules are enabled by default. Follow a rule ID for examples, exceptions and 
 Use `.editorconfig` to set severities and supported rule options.
 
 ```ini
-# Opt out
+# Disable TW0001 for legacy files
+[Legacy*.cs]
 dotnet_diagnostic.TW0001.severity = none
-
-# Configure an exception (one file name pattern)
-dotnet_diagnostic.TW0001.excluded_files = Legacy*.cs
 ```
 
-The compiler ends an `.editorconfig` value at the first `;` or `#`. Separate list entries with `,` where a key accepts it (`exclude_paths`, `allowed_prefixes`, `exempt_methods`).
+The compiler ends an `.editorconfig` value at the first `;` or `#`. Separate list entries with `,` where a key accepts it (`allowed_prefixes`, `exempt_methods`).
 
 ## Suppression Methods
 

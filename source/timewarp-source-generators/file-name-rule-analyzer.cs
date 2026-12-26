@@ -6,9 +6,7 @@
 // An incremental generator that only reports, one pass per syntax tree.
 // Skips: build and toolchain output (SourcePathMatching.IsNamingRuleOutput: obj, bin and
 // artifacts/generated below the owning ProjectDir or RepositoryRoot, or the whole path when no
-// root is known, plus TemporaryGeneratedFile_ temps), DefaultExceptions, and the ';'-separated
-// dotnet_diagnostic.TW0001.excluded_files basenames, matched by SourcePathMatching where "*" is
-// the only wildcard.
+// root is known, plus TemporaryGeneratedFile_ temps), generated suffixes and Razor code-behind.
 // SelectMany re-enumerates every tree on each compilation change, but the driver compares its
 // outputs by position: an edited or appended tree reruns AnalyzeFileNaming for that tree only, and
 // removing or inserting a tree reruns the trees after it (no more than a cold run, about 5 us a
@@ -39,26 +37,6 @@ public class FileNameRuleAnalyzer : IIncrementalGenerator
   private static readonly Regex KebabCasePattern = new(
     @"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:\.[a-z][a-z0-9]*(?:-[a-z0-9]+)*)*\.cs$",
     RegexOptions.Compiled);
-
-  // Default exception patterns
-  private static readonly string[] DefaultExceptions =
-  [
-    "*.g.cs",
-    "*.Generated.cs",
-    "*.generated.cs",
-    "*.designer.cs",
-    "*.Designer.cs",
-    "*.razor.cs",  // Razor component code-behind files must match their .razor file names
-    "Directory.Build.props",
-    "Directory.Build.targets",
-    "Directory.Packages.props",
-    "*AssemblyInfo.cs",
-    "*.AssemblyInfo.cs",
-    "*.AssemblyAttributes.cs",
-    "*.GlobalUsings.g.cs",
-    "AnalyzerReleases.Shipped.md",
-    "AnalyzerReleases.Unshipped.md"
-  ];
 
   public void Initialize(IncrementalGeneratorInitializationContext context)
   {
@@ -91,7 +69,7 @@ public class FileNameRuleAnalyzer : IIncrementalGenerator
 
     // Skip build intermediates and toolchain output (gRPC stubs, SDK attributes, etc.).
     // Those basenames are not authored product paths and must not block TW0001 enablement.
-    SourceFileOwnership.Roots roots = SourceFileOwnership.ReadRoots(options, configOptions.GlobalOptions);
+    SourcePathMatching.Roots roots = SourcePathMatching.ReadRoots(options, configOptions.GlobalOptions);
     if (SourcePathMatching.IsNamingRuleOutput(filePath, roots))
       return;
 
@@ -101,17 +79,13 @@ public class FileNameRuleAnalyzer : IIncrementalGenerator
     if (!fileName.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))
       return;
 
-    // Get configured exceptions
-    string[] exceptions = GetConfiguredExceptions(options);
-
-    // Check if file matches any exception pattern
-    if (SourcePathMatching.MatchesAnyFileName(fileName, exceptions))
+    if (SourcePathMatching.IsDefaultException(fileName, skipRazor: true))
       return;
 
     // Check if file name follows kebab-case pattern
     if (!KebabCasePattern.IsMatch(fileName))
     {
-      if (SourceFileOwnership.IsExternal(SourceFileOwnership.Normalize(filePath), roots)) return;
+      if (SourceFileOwnership.IsExternal(SourcePathMatching.Normalize(filePath), roots)) return;
 
       var location = Location.Create(
         tree,
@@ -121,20 +95,5 @@ public class FileNameRuleAnalyzer : IIncrementalGenerator
       var diagnostic = Diagnostic.Create(Rule, location, fileName);
       context.ReportDiagnostic(diagnostic);
     }
-  }
-
-  private static string[] GetConfiguredExceptions(AnalyzerConfigOptions options)
-  {
-    // Try to get configured exceptions from .editorconfig; ';' is the only separator.
-    if (options.TryGetValue(
-      "dotnet_diagnostic.TW0001.excluded_files",
-      out string? configuredExceptions) && !string.IsNullOrEmpty(configuredExceptions))
-    {
-      // Merge defaults with configured exceptions
-      return [.. DefaultExceptions, .. SourcePathMatching.SplitExcludedFiles(configuredExceptions)];
-    }
-
-    // Return default exceptions if not configured
-    return DefaultExceptions;
   }
 }
