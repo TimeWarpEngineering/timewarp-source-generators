@@ -28,6 +28,8 @@ An `override` whose overridden method is virtual and not abstract, whose return 
 - A return type other than `void`, `Task`, or `ValueTask` (`string`, `bool`, `Task<T>`, `ValueTask<T>`)
 - A member declared on `System.Object`
 - Property, indexer, and event overrides
+- Overrides of `Microsoft.AspNetCore.Components.NavigationManager.NavigateToCore` and `SetNavigationLockState`, whose base implementations can throw
+- Overrides of `System.IO.TextWriter.Write`, `WriteLine`, `WriteAsync`, `WriteLineAsync`, and `Flush`. Calling the base writer can duplicate output. `FlushAsync` stays checked.
 - Generated code
 
 ## Opt out

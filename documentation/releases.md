@@ -8,6 +8,8 @@ TWA0004, TWA0023, TWA0055, TW0001 and TW0007 now skip source files under the NuG
 
 The package now emits an internal `TimeWarp.SourceGenerators.TypeStemIdentifierAttribute` for fields, properties and parameters (task 070). TWA0023 still matches the attribute by simple name, so existing copies keep working. You can delete your copy when convenient and import `TimeWarp.SourceGenerators` to use the generated attribute.
 
+TWA0055 now exempts `NavigateToCore` and `SetNavigationLockState` on `NavigationManager` and `Write`, `WriteLine`, `WriteAsync`, `WriteLineAsync` and `Flush` on `TextWriter` (task 073). You can delete matching `exempt_methods` entries and `[OmitsBaseCall]` attributes. Keep any opt-out for `TextWriter.FlushAsync` because TWA0055 still checks it.
+
 ## 1.0.0-beta.23
 
 TWA0055 (task 055-003):
