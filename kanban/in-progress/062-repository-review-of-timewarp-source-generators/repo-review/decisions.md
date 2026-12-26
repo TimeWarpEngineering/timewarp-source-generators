@@ -20,26 +20,26 @@ He accepted the suggested answer to each question on 2026-12-26.
 
 | Recommendation | Decision | Date |
 |---|---|---|
-| T1 | Filed as task 063. | 2026-12-26 |
-| T2 | Filed as task 064. | 2026-12-26 |
-| T3 | Filed as task 065. | 2026-12-26 |
+| T1 | Filed as task 063 | 2026-12-26 |
+| T2 | Filed as task 064 | 2026-12-26 |
+| T3 | Filed as task 065 | 2026-12-26 |
 | T4 | Filed as TimeWarpEngineering/timewarp-architecture#706. It also covers T29 of the repository review in TimeWarpEngineering/timewarp-architecture#663. | 2026-12-26 |
-| T5 | Filed as task 066. | 2026-12-26 |
-| T6 | Filed as task 067. | 2026-12-26 |
-| T7 | Filed as task 068. | 2026-12-26 |
-| T8 | Filed as task 069. | 2026-12-26 |
-| T9 | Filed as task 070. | 2026-12-26 |
-| T10 | Filed as task 071. | 2026-12-26 |
-| T11 | Filed as task 072. | 2026-12-26 |
-| T12 | Filed as task 073. | 2026-12-26 |
-| T13 | Filed as task 074. | 2026-12-26 |
-| T14 | Filed as task 075. | 2026-12-26 |
-| T15 | Filed as task 076. | 2026-12-26 |
-| T16 | Filed as task 077. | 2026-12-26 |
-| T17 | Filed as task 078. | 2026-12-26 |
-| T18 | Filed as task 079. | 2026-12-26 |
-| T19 | Filed as task 080. | 2026-12-26 |
-| T20 | Filed as TimeWarpEngineering/timewarp-ganda#942. | 2026-12-26 |
-| T21 | Filed as task 081. | 2026-12-26 |
+| T5 | Filed as task 066 | 2026-12-26 |
+| T6 | Filed as task 067 | 2026-12-26 |
+| T7 | Filed as task 068 | 2026-12-26 |
+| T8 | Filed as task 069 | 2026-12-26 |
+| T9 | Filed as task 070 | 2026-12-26 |
+| T10 | Filed as task 071 | 2026-12-26 |
+| T11 | Filed as task 072 | 2026-12-26 |
+| T12 | Filed as task 073 | 2026-12-26 |
+| T13 | Filed as task 074 | 2026-12-26 |
+| T14 | Filed as task 075 | 2026-12-26 |
+| T15 | Filed as task 076 | 2026-12-26 |
+| T16 | Filed as task 077 | 2026-12-26 |
+| T17 | Filed as task 078 | 2026-12-26 |
+| T18 | Filed as task 079 | 2026-12-26 |
+| T19 | Filed as task 080 | 2026-12-26 |
+| T20 | Filed as TimeWarpEngineering/timewarp-ganda#942 | 2026-12-26 |
+| T21 | Filed as task 081 | 2026-12-26 |
 
 The dependencies follow the review, with more added for tasks that edit the same files. Tasks 080 and 081 wait for a release, and task 081 is the edit list for the update wave after it.
