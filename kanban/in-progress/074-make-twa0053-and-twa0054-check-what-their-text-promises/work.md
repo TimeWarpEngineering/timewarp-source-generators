@@ -11,6 +11,7 @@ Make TWA0053 and TWA0054 check what their text promises. Make the rules, their t
 - M1. Correct both rows in the analyzer index.
 - M2. Explain the stricter TWA0053 and unchanged TWA0054 in the beta.24 notes.
 - M3. Restore the remedy in the diagnostic and reference, and test it.
+- Resolve the release notes conflict so that both sides keep their intent, run the build and the tests, and commit.
 
 ## Session
 
@@ -45,6 +46,16 @@ TWA0053 allows comments up to the first code token in a Purpose, Design or Open 
 - `tests/timewarp-source-generators-analyzer-tests/context-region-tests.cs` has no `#if !JARIBU_MULTI` guard. CI runs the console suite. The temporary runner `dotnet run --file /tmp/context074-XdR5sq.cs -- tests/*analyzer-tests/bin/Release/net11.0/*analyzer-tests.dll` passed all six cases, including the new remedy assertion.
 - Smoke a trailing comment inside a type wrapped in Design. Expect TWA0053 to explain how to handle history and restatements.
 - `ganda repo audit --fix` passed 45 checks with zero failures and two warnings for build code style and unmatched paths.
+
+#### PR 93 conflict resolution
+
+Moved the task 074 paragraph before task 070 so task 073 can still follow it on master. The release text is unchanged.
+
+- `./bin/dev build` passed with zero warnings and errors.
+- `tests/timewarp-source-generators-analyzer-tests/context-region-tests.cs` has no standalone guard. As a supplement to CI, `dotnet run --file /tmp/context074-XdR5sq.cs -- tests/*analyzer-tests/bin/Release/net11.0/*analyzer-tests.dll` passed all six cases.
+- `ganda repo audit --fix` passed 45 checks with zero failures and two warnings for build code style and unmatched paths.
+- Smoke with `git merge-tree --write-tree HEAD origin/master` and inspect the resulting beta.24 section.
+- Expect a clean preview with both the TWA0053/TWA0054 changes and the TWA0055 exemptions listed once.
 
 ### Review
 
