@@ -2,6 +2,8 @@
 
 - Implementation by Codex under ganda task work 075 on 2026-12-27.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T18:46:16Z
+- Review round 1 by the review oracle (Claude Opus 5.6, effort 2, roster general) on 2026-12-27: no bugs, two open suggestions (M1 release note, M2 test coverage). Disposition is pending a fix pass.
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 78296200-9df2-45eb-83c5-102c5be7a21b, max-turns 120, artifacts verdict.json — 2026-12-26T18:48:43Z
 
 ## Goal (implementer restatement)
 
@@ -15,6 +17,10 @@
 - State the test on the reference page too.
 - Check that each place still looks as described before changing it.
 - Change only what this card names. Stop before a release.
+
+## Review
+
+- Round 1: Blocked — open M1, M2
 
 ## Notes
 
