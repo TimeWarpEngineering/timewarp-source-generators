@@ -10,7 +10,7 @@
 // of those four kinds. We skip comments within directives so a suppression can carry its reason.
 // Generated trees are skipped by GeneratedCodeAnalysisFlags.None.
 // SourceFileOwnership skips files the consuming repo does not own, the same test as TWA0038.
-// dotnet_diagnostic.TWA0053.allowed_prefixes is a ';' or ',' list of prefixes of the text after
+// dotnet_diagnostic.TWA0053.allowed_prefixes is a comma-separated list of prefixes of the text after
 // "//". Absent, the only prefix is the auto-generated header marker. A set value replaces it.
 // A region name is read once per directive from its structured trivia (ContextRegion), so
 // "# region Design" counts. Any enclosing context region shelters a comment, even one that also
@@ -160,6 +160,6 @@ public sealed class CommentRegionAnalyzer : DiagnosticAnalyzer
       return [DefaultAllowedPrefix];
     }
 
-    return value.Split([';', ','], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+    return value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
   }
 }
