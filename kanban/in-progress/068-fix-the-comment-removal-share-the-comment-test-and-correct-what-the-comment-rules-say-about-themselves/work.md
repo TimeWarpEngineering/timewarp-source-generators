@@ -2,6 +2,7 @@
 
 - Implementation by Codex in the task 068 claim, 2026-12-26.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T17:02:44Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 228b02d8-ad98-4f24-a6c4-903dcc3352f7, max-turns 80, artifacts verdict.json — 2026-12-26T17:04:37Z
 
 ## Goal (implementer restatement)
 
@@ -12,6 +13,10 @@ Fix the comment removal, share the comment test, and correct what the comment ru
 - RR-regions-06 — Link `context-region.cs` into F. Delete the copy, the parity case and both notes.
 - RR-regions-07 — Keep the behavior, because the reason belongs beside the suppression. Say so in the Design region and on the reference page, and add one `#pragma … // reason` line to the existing directives test.
 - Check that each place still looks as described before changing it. Change only what this card names. Stop before a release.
+
+## Review
+
+- Round 1: Blocked — open M1
 
 ## Notes
 
@@ -31,3 +36,7 @@ Removing a trailing `///` comment now keeps the two declarations on separate lin
 - `comment-region-analyzer-tests.cs` passed, including the reason after a pragma.
 - `context-region-tests.cs` passed with the redundant parity case removed.
 - `ganda repo audit --fix` passed with 45 checks passed and zero failures. Advisory warnings cover build code-style enforcement and two unmatched paths in .editorconfig and a prior review.
+
+### Review disposition
+
+- Round 1 (effort 1, roster `general`, reviewer Claude Opus 5.6) at 0bca40c: one open nit (M1, a stale sentence in the code fix's Design region) and one `wontfix` nit (M2, constructed trigger). Not final: M1 goes to a fix pass. The restatement matches the task; no misread. See `review/round-1/`.
