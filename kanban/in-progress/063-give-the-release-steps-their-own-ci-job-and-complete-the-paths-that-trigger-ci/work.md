@@ -1,6 +1,7 @@
 ## Session
 
 Implementing task 063 in its claimed worktree. Confirmed the single job, push paths and pull request build paths still match the review.
+- Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T16:47:49Z
 
 ## Goal (implementer restatement)
 
