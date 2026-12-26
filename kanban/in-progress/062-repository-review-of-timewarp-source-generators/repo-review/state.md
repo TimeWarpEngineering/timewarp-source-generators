@@ -54,7 +54,7 @@
 - Verified RR-basecall-02 round 1: Uphold grok-4.7 challenge/round-1/grok-4.7.md#rr-basecall-02
 - Verified RR-basecall-01 round 1: Uphold grok-4.7 challenge/round-1/grok-4.7.md#rr-basecall-01
 - Phase: challenge
-- Status: parked
+- Status: active
 - Next action: challenge round 2 still needs one verdict each on the round-1 corrected claims for RR-filerules-03, RR-filerules-04, RR-typestem-03, and RR-packaging-07 (challenge/round-1/grok-4.7.md) and on miss RR-x-02. Unblocks when a challenger other than grok-4.7 (wrote those Revises and raised RR-x-02; reviewer-grok is that same model) and other than claude-opus-5-6 (raised the four revised findings) writes `challenge/round-2/<challenger>.md`. Then phase `disposition`.
 - Snapshot: 55e110f47 (see scope.md, Local change identity)
 - Updated: 2026-12-23 by grok-4.7 / reviewer-grok
