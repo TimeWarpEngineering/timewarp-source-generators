@@ -46,6 +46,7 @@ Delete checks that cannot fire in TWA0023 and TWA0055, and test comma lists
 
 - Round 1: Blocked — open M1, M2
 - Round 2: Blocked — open M3
+- Round 3: Done
 ## Notes
 
 Verified the cited guards and splits against the claimed source. Added the setter, event and indexer cases before deleting the guards. Each case expects diagnostics on the named locals inside the accessors. The partial-constructor set, definition lookup, indexer parameter check and implicit field and property checks remain.
@@ -78,3 +79,9 @@ TWA0023 drops unreachable checks and documents why query range variables and tup
 - M3 — Checked the Design comment against all three split calls. TWA0038 accepts both separators, TWA0053 accepts only commas, and a comma remains literal in an excluded_files basename.
 - `./bin/dev build` passed with zero warnings and errors. Only a comment changed. M3 named no test file and this pass touched none.
 - `ganda repo audit --fix` passed 45 checks with zero failures and two warnings (`build-code-style` and `written-paths`).
+
+### Review disposition
+
+- Outcome: clean, after 3 rounds at effort 1 (roster: general).
+- Final counts: 0 open, 3 fixed (M1 suggestion, M2 nit, M3 nit), 0 wontfix.
+- Record: `review/review-framework.md` and `review/round-3/merged.md`.
