@@ -16,7 +16,7 @@ Steven decided on 2026-12-26:
 
 ## Checklist
 
-- [ ] **RR-packaging-02:** Evidence gap: A and F do not pass the shipped rules (232 TWA0023, 100 TWA0053, 1 TWA0054) and nothing says whether they should. **In this task: step 1, every rule except TWA0023, TWA0053 and TWA0054.**
+- [x] **RR-packaging-02:** Evidence gap: A and F do not pass the shipped rules (232 TWA0023, 100 TWA0053, 1 TWA0054) and nothing says whether they should. **In this task: step 1, every rule except TWA0023, TWA0053 and TWA0054.**
   - Where: `Directory.Build.props:47-56`; `.editorconfig:292-296`; A and F.
   - Fix: load the published DLL over the two source projects, with TWA0023, TWA0053 and TWA0054 off, and record the decision in the `[ganda.audit]` note.
 
