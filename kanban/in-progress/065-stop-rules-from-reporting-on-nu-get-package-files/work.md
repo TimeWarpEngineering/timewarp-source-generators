@@ -36,7 +36,9 @@ Build and test results cover both the initial implementation and the round 1 fix
 ### Review
 
 - Round 1, effort 1 (`general`): 0 bugs, 2 suggestions (M1, M2) and 1 nit (M3), all open. The code change is correct; the open items are two reference pages that still state the old behavior, a missing release note, and an unused test column. No disposition yet: fix pass requested. See `review/round-1/`.
+- Round 2, effort 1 (`general`): M1, M2 and M3 are fixed, with no new findings. Final counts: 0 open, 3 fixed (2 suggestions, 1 nit), 0 wontfix. Disposition: `clean`. See `review/review-framework.md` and `review/round-2/`.
 
 ## Review
 
 - Round 1: Blocked — open M1, M2, M3
+- Round 2: Done
