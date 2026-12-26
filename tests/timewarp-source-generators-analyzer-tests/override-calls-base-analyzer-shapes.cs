@@ -293,7 +293,7 @@ internal static class OverrideCallsBaseAnalyzerShapes
         }
       }
       """), ["Save"], "BaseWidget"),
-    new("editorconfig exemption", WithBase(
+    new("comma-separated editorconfig exemptions", WithBase(
       """
       public class Widget : BaseWidget
       {
@@ -304,11 +304,12 @@ internal static class OverrideCallsBaseAnalyzerShapes
         public override void Close()
         {
         }
+
+        public override System.Threading.Tasks.Task SaveAsync() => System.Threading.Tasks.Task.CompletedTask;
       }
-      """), ["Close"], "BaseWidget", Config: new Dictionary<string, string>
-      {
-        [OverrideCallsBaseAnalyzer.ExemptMethodsOptionKey] = "global::Sample.BaseWidget.Save"
-      }),
+      """), ["Close"], "BaseWidget", Config: AnalyzerTestDriver.ParseEditorConfigOption(
+        OverrideCallsBaseAnalyzer.ExemptMethodsOptionKey,
+        "global::Sample.BaseWidget.Save, Sample.BaseWidget.SaveAsync ; Sample.BaseWidget.Close")),
     new("generic base type",
       """
       namespace Sample;
@@ -344,10 +345,8 @@ internal static class OverrideCallsBaseAnalyzerShapes
         {
         }
       }
-      """, [], "", Config: new Dictionary<string, string>
-      {
-        [OverrideCallsBaseAnalyzer.ExemptMethodsOptionKey] = "Sample.Box.Reset"
-      }),
+      """, [], "", Config: AnalyzerTestDriver.ParseEditorConfigOption(
+        OverrideCallsBaseAnalyzer.ExemptMethodsOptionKey, "Sample.Box.Reset")),
     new("nested base exemption",
       """
       namespace Sample;
@@ -368,10 +367,8 @@ internal static class OverrideCallsBaseAnalyzerShapes
         {
         }
       }
-      """, [], "", Config: new Dictionary<string, string>
-      {
-        [OverrideCallsBaseAnalyzer.ExemptMethodsOptionKey] = "Sample.Outer.Inner.Save"
-      }),
+      """, [], "", Config: AnalyzerTestDriver.ParseEditorConfigOption(
+        OverrideCallsBaseAnalyzer.ExemptMethodsOptionKey, "Sample.Outer.Inner.Save")),
     new("base in a referenced assembly",
       """
       namespace Sample;

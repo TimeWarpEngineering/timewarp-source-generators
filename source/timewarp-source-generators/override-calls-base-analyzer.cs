@@ -64,6 +64,7 @@ public sealed class OverrideCallsBaseAnalyzer : DiagnosticAnalyzer
   private static void AnalyzeMethod(SyntaxNodeAnalysisContext context)
   {
     MethodDeclarationSyntax syntax = (MethodDeclarationSyntax)context.Node;
+    if (!syntax.Modifiers.Any(SyntaxKind.OverrideKeyword)) return;
     if (syntax.Body is null && syntax.ExpressionBody is null) return;
     if (context.SemanticModel.GetDeclaredSymbol(syntax, context.CancellationToken) is not IMethodSymbol method) return;
 
@@ -77,8 +78,6 @@ public sealed class OverrideCallsBaseAnalyzer : DiagnosticAnalyzer
     Location location,
     SyntaxNodeAnalysisContext context)
   {
-    if (method.MethodKind != MethodKind.Ordinary) return;
-    if (!method.IsOverride) return;
     if (method.OverriddenMethod is not IMethodSymbol overridden) return;
     if (overridden.IsAbstract) return;
     if (!OverrideCallsBaseShape.IsTrackedReturn(method.ReturnType)) return;
@@ -119,7 +118,7 @@ public sealed class OverrideCallsBaseAnalyzer : DiagnosticAnalyzer
     }
 
     string key = ExemptionKey(overridden);
-    foreach (string entry in raw.Split([';', ','], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+    foreach (string entry in raw.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
     {
       string normalized = entry.StartsWith("global::", StringComparison.Ordinal)
         ? entry["global::".Length..]

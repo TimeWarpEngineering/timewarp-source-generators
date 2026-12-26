@@ -21,6 +21,13 @@ internal static class AnalyzerTestDriver
   /// <summary>Roslyn's id for "analyzer threw an exception".</summary>
   public const string AnalyzerFailureId = "AD0001";
 
+  public static Dictionary<string, string> ParseEditorConfigOption(string key, string value)
+  {
+    AnalyzerConfig config = AnalyzerConfig.Parse($"[*.cs]\n{key} = {value}", "/src/.editorconfig");
+    AnalyzerConfigSet set = AnalyzerConfigSet.Create(ImmutableArray.Create(config));
+    return new(set.GetOptionsForSourcePath("/src/widget.cs").AnalyzerOptions, AnalyzerConfigOptions.KeyComparer);
+  }
+
   public static Task<ImmutableArray<Diagnostic>> AnalyzeAsync(
     DiagnosticAnalyzer analyzer,
     string source,
