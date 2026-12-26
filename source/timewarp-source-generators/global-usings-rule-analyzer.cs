@@ -20,7 +20,7 @@
 // Each non-global using re-reads the options, roots and exclusions. That is deliberate: task 055-008
 // measured that work at a few microseconds per using and under 1 ms per full analysis of real
 // TimeWarp source (spikes/analyzer-hot-paths/findings.md), so a per-tree hoist was not worth a
-// registration change. Re-measure with that spike before hoisting.
+// registration change. Re-measure before hoisting.
 #endregion
 
 namespace TimeWarp.SourceGenerators;

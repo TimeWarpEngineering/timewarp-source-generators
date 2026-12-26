@@ -63,7 +63,7 @@
 // measured a per-method cache (spikes/analyzer-hot-paths/findings.md): real TimeWarp methods average
 // about two checked parameters and GetMembers(name) misses cheaply, so the cache would save under
 // 1 ms per full analysis. It only pays on types with dozens of same-name interface members, and it
-// would need per-compilation state. Re-measure with that spike before caching.
+// would need per-compilation state. Re-measure before caching.
 //
 // The skip set (types whose name says nothing about the role) lives in TypeStemSkipSet.
 //
