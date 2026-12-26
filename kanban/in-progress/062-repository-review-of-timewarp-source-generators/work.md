@@ -14,3 +14,7 @@ Review state: [repo-review/state.md](repo-review/state.md). Findings: [repo-revi
 - 2026-12-23 synthesis: claude-opus-5-6 / c0a85873-f8d4-4e90-a8b4-6c87e03f60a2
 - 2026-12-23 challenge round 1: grok-4.7 / reviewer-grok-r1
 - 2026-12-23 challenge round 2 parked: grok-4.7 / reviewer-grok (same model as the round-1 Revises and RR-x-02)
+
+## Review running
+
+twe-002
