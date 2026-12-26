@@ -1,0 +1,6 @@
+<Project>
+  <!-- The package defines its content directory after Directory.Build.props. -->
+  <ItemGroup Condition="'$(NuruDevCliContentDirectory)' != ''">
+    <Compile Include="$(NuruDevCliContentDirectory)build/build-command.cs" />
+  </ItemGroup>
+</Project>

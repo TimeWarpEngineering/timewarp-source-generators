@@ -6,13 +6,13 @@ DevCli beta.31 has a shared Release `build` command, and Nuru joins the caller's
 
 ## Checklist
 
-- [ ] **RR-delivery-03:** `dev build --clean` cleans Debug, then builds Release.
+- [x] **RR-delivery-03:** `dev build --clean` cleans Debug, then builds Release.
   - Where: `tools/dev-cli/endpoints/build-command.cs:17-18,62-73`, against `:78-79`.
   - Fix: DevCli beta.31 has a shared Release `build` command without a clean option (timewarp-nuru task 645). Use it and delete the local command. `dev clean` followed by `dev build` does the same job.
-- [ ] **RR-delivery-05:** Trace-context code is copied into twelve repositories and writes a private .NET field.
+- [x] **RR-delivery-05:** Trace-context code is copied into twelve repositories and writes a private .NET field.
   - Where: `tools/dev-cli/endpoints/incoming-trace-context.cs:47-53`.
   - Fix: Nuru joins the caller's trace by itself since 4.0.0-beta.31 (timewarp-nuru task 644). Update the package, then delete this file and the call to it in `dev.cs`.
-- [ ] **RR-delivery-08:** Documentation drift: telemetry.md lists the wrong routes and repeats the entry point's Design region.
+- [x] **RR-delivery-08:** Documentation drift: telemetry.md lists the wrong routes and repeats the entry point's Design region.
   - Where: `tools/dev-cli/telemetry.md:3-7`; `tools/dev-cli/dev.cs:12-15,28-35`.
   - Fix: say "every route" without listing them, drop the `dotnet test` sentence, and keep the variable table only in `telemetry.md`. Terminal's copy has the same list, so the text is better kept once, in Nuru's telemetry page.
   - Note: Drift: `telemetry.md` changes
