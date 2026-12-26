@@ -85,6 +85,7 @@ public sealed class OverrideCallsBaseAnalyzer : DiagnosticAnalyzer
     if (HasReasonedOptOut(method.GetAttributes())) return;
     if (IsExempt(overridden, context)) return;
     if (CallsBase(body, overridden, method.IsAsync, context)) return;
+    if (SourceFileOwnership.IsExternal(context.Node.SyntaxTree, context.Options)) return;
 
     string baseType = overridden.ContainingType.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat);
     context.ReportDiagnostic(Diagnostic.Create(Rule, location, method.Name, baseType));

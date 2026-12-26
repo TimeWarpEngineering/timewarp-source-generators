@@ -23,6 +23,7 @@ An `override` whose overridden method is virtual and not abstract, whose return 
 
 ## Not reported
 
+- Files under the NuGet package root, plus files whose absolute paths fall outside both the project directory and `$(RepositoryRoot)` when both roots are known
 - An override of an abstract method
 - A return type other than `void`, `Task`, or `ValueTask` (`string`, `bool`, `Task<T>`, `ValueTask<T>`)
 - A member declared on `System.Object`

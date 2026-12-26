@@ -8,8 +8,7 @@
 // artifacts/generated below the owning ProjectDir or RepositoryRoot, or the whole path when no
 // root is known, plus TemporaryGeneratedFile_ temps), DefaultExceptions, and the ';'-separated
 // dotnet_diagnostic.TW0001.excluded_files basenames, matched by SourcePathMatching where "*" is
-// the only wildcard. There is no package-ownership gate: package content is reported like an
-// owned file (scope matrix in task 055-004).
+// the only wildcard.
 // SelectMany re-enumerates every tree on each compilation change, but the driver compares its
 // outputs by position: an edited or appended tree reruns AnalyzeFileNaming for that tree only, and
 // removing or inserting a tree reruns the trees after it (no more than a cold run, about 5 us a
@@ -111,6 +110,8 @@ public class FileNameRuleAnalyzer : IIncrementalGenerator
     // Check if file name follows kebab-case pattern
     if (!KebabCasePattern.IsMatch(fileName))
     {
+      if (SourceFileOwnership.IsExternal(SourceFileOwnership.Normalize(filePath), roots)) return;
+
       var location = Location.Create(
         tree,
         TextSpan.FromBounds(0, 0)
