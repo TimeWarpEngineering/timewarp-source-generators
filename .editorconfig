@@ -278,13 +278,20 @@ dotnet_code_quality.null_check_validation_methods = NotNull
 # CA1308: Normalize strings to uppercase
 dotnet_diagnostic.ca1308.severity = none
 
+[source/**/*.cs]
+# Task 080 will enable these rules after the source cleanup.
+dotnet_diagnostic.TWA0023.severity = none
+dotnet_diagnostic.TWA0053.severity = none
+dotnet_diagnostic.TWA0054.severity = none
+
 # ═══════════════════════════════════════════════════════════════════════════════
 # ganda repo audit (https://github.com/TimeWarpEngineering/timewarp-ganda)
 # ═══════════════════════════════════════════════════════════════════════════════
 [ganda.audit]
-# This repo is the TimeWarp.SourceGenerators package. A root PackageReference
-# would consume the published package from the project that produces it.
-# TW0007 is implemented and tested here (task 028). Task 030.
+# A root PackageReference would make TimeWarp.SourceGenerators depend on itself.
+# Both source projects load the published analyzer DLL directly (task 079).
+# Enforce all shipped rules including TW0007 except TWA0023, TWA0053 and
+# TWA0054, deferred to task 080.
 global-usings-analyzer.severity = off
 
 # kebab-path-names prune (additive, basename match):
