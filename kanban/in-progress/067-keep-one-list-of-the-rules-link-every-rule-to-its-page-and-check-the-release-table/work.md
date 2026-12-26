@@ -76,10 +76,13 @@ All eight diagnostics now link to their reference pages. The analyzer overview l
 
 ### Review
 
-- Round 1 (effort 3, roster `general`, reviewed 87571a35): 2 open suggestions (M1, M2), 0 bugs, 0 nits. Disposition is pending a fix pass.
+- Round 1 (effort 3, roster `general`, reviewed 87571a35): 2 open suggestions (M1, M2), 0 bugs, 0 nits. Sent to a fix pass.
 - M1: the TW0007 page lost the `#:include` guidance. M2: the TWA0053 page lost the `///` and `allowed_prefixes` guidance.
+- Round 2 (effort 1, roster `general`, reviewed 15ba8004): M1 and M2 are fixed in 11fbbd9f, no new findings. Final counts: 2 suggestions fixed, 0 open, 0 wontfix.
+- Disposition: clean. The round files are under `review/round-1/` and `review/round-2/`.
 - The restatement matches the task. No misread.
 
 ## Review
 
 - Round 1: Blocked — open M1, M2
+- Round 2: Done
