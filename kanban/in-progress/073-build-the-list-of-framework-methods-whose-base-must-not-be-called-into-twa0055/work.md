@@ -2,6 +2,7 @@
 
 Task 073 implementation in the claimed worktree.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T18:11:18Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session ba53e78f-42fb-4f20-82e2-581c3b07daa7, max-turns 80, artifacts verdict.json — 2026-12-26T18:12:56Z
 
 ## Goal (implementer restatement)
 
@@ -13,6 +14,10 @@ Task 073 implementation in the claimed worktree.
   - Note: The fix inserts the call (`source/timewarp-source-generators-code-fixes/override-calls-base-code-fix-provider.cs:98-101`) and its compile check cannot see a base that throws or prints twice
 - Check that each place still looks as described before changing it. The review read snapshot 55e110f47.
 - Change only what this card names. Stop before a release.
+
+## Review
+
+- Round 1: Blocked — open M1
 
 ## Notes
 
@@ -28,3 +33,9 @@ TWA0055 now skips NavigateToCore and SetNavigationLockState on NavigationManager
 - `tests/timewarp-source-generators-analyzer-tests/override-calls-base-analyzer-chain-shapes.cs` has no `#if !JARIBU_MULTI` guard. CI runs it through the console. Local smoke with `dotnet tests/timewarp-source-generators-analyzer-tests/bin/Release/net11.0/timewarp-source-generators-analyzer-tests.dll` passed all 170 cases.
 - Expect no diagnostic for any of the seven framework methods. Expect TWA0055 for TextWriter.FlushAsync and Sample.TextWriter.Flush without a base call.
 - `ganda repo audit --fix` passed 45 checks with zero failures and advisory warnings for build-code-style and written-paths.
+
+### Review
+
+- Round 1, effort 1, roster general. Reviewed 9a41b5773c2e07386c5cba15f865fdd1b6ba17d4. The restated goal matches the task.
+- Counts: 0 bugs, 1 suggestion open (M1, the 1.0.0-beta.24 release notes do not mention the built-in list), 0 nits.
+- Disposition: pending a fix pass for M1. Round files are under `review/round-1/`.
