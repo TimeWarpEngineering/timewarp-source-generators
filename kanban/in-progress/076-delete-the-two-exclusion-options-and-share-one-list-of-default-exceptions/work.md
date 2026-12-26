@@ -18,7 +18,7 @@ Delete the two exclusion options, and share one list of default exceptions.
 ## Review
 
 - Round 1: Blocked — open M1, M2
-
+- Round 2: Done
 ## Notes
 
 The reviewed options were still present. The smoke console now disables TW0001 only for PascalCaseTest.cs and records that one approved suppression. All three root keys move together so reading NuGetPackageRoot requires no reverse dependency. Historical release notes and measurements describe earlier versions.
@@ -34,6 +34,9 @@ TW0001, TW0007 and TWA0038 now rely on file-specific EditorConfig severity setti
 - Round 1 (effort 2, roster general) reviewed f4bb241. It found no code defects and no misread of the task. This pass addresses both documentation suggestions.
 - M1: Updated the TWA0038 guide to use `[tools/dev-cli/vendored/**.cs]` so the section covers direct and nested files.
 - M2: Added the migration steps and TW0007 Razor change to the 1.0.0-beta.24 release notes and recorded the fourth consumer above.
+- Round 2 (effort 1, roster general) reviewed the fix delta f4bb241..1c7d993. M1 and M2 are fixed and there are no new findings.
+- Final counts: 2 suggestions fixed, 0 open, 0 wontfix. Disposition: clean. The review files are in `review/`: `review-framework.md`, `round-1/` and `round-2/`.
+- Follow-up: the task 076 row in to-do task 081 lists only ganda, architecture and jaribu. Add timewarp-dev-tools-app (6 sections) before that task starts.
 
 ### How to validate
 
