@@ -34,6 +34,10 @@ Not reported:
 
 ## Move a reported using
 
+If a runfile pulls in a file with `#:include`, keep the included file’s usings in place. The included file has no `#!` line of its own, so TW0007 still reports its usings. The runfile cannot see the project’s `global-usings.cs`. Add the included file’s name to `dotnet_diagnostic.TW0007.excluded_files` or set `dotnet_diagnostic.TW0007.severity = none` in an `.editorconfig` section for that file.
+
+For ordinary project files, follow these steps.
+
 1. Add `global using System.Text;` to `global-usings.cs` (or the configured file), substituting the namespace from the diagnostic.
 2. Delete `using System.Text;` from the original file, even if it appears after a file-scoped namespace declaration.
 

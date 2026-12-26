@@ -66,6 +66,13 @@ All eight diagnostics now link to their reference pages. The analyzer overview l
   - `type-stem-identifier-parameter-analyzer-tests.cs` — CI only, no standalone runfile.
 - `ganda repo audit --fix` passed 45 checks with zero failures. Advisory warnings cover build-code-style and written-paths (_Imports.cs and an archived task 055-009 review).
 
+### Round 1 fixes
+
+- Smoke — Compare the TW0007 and TWA0053 guidance with `IsShebangRunfile` and `HasAllowedPrefix`.
+- Expect — M1 explains why included files keep their usings and how to exclude them. M2 limits prefixes to ordinary line comments and explains the effect of disabling TWA0053 for files with XML documentation. Both match the source.
+- `./bin/dev build` passed with zero warnings and zero errors. No test files changed or were named in the findings.
+- `ganda repo audit --fix` passed 44 checks with zero failures and three advisories (build-code-style, kanban-landed for task 068, written-paths).
+
 ### Review
 
 - Round 1 (effort 3, roster `general`, reviewed 87571a35): 2 open suggestions (M1, M2), 0 bugs, 0 nits. Disposition is pending a fix pass.
