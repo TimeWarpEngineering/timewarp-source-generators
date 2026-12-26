@@ -1,0 +1,29 @@
+## Session
+
+Task 073 implementation in the claimed worktree.
+
+## Goal (implementer restatement)
+
+- Build the list of framework methods whose base must not be called into TWA0055
+- TWA0055 may carry a short built-in list of framework methods whose base must not be called. Only methods that two repositories already exempt go on it.
+- **RR-basecall-02:** Framework bases that must not be called are re-listed per consumer, and the fix inserts the call.
+  - Where: `source/timewarp-source-generators/override-calls-base-analyzer.cs:112-130` (exemptions come only from configuration); `source/timewarp-source-generators-code-fixes/override-calls-base-code-fix-provider.cs:98-101` (the insertion).
+  - Fix: add a built-in exempt set, limited to methods that at least two repositories already exempt, checked in `IsExempt` beside the configured list. `source/timewarp-source-generators/type-stem-skip-set.cs` is the precedent in this package. Consumers can then delete ganda's line, state's line, two of architecture's ten entries and nuru's 16 attributes (`FlushAsync` needs its own decision, because only nuru exempts it).
+  - Note: The fix inserts the call (`source/timewarp-source-generators-code-fixes/override-calls-base-code-fix-provider.cs:98-101`) and its compile check cannot see a base that throws or prints twice
+- Check that each place still looks as described before changing it. The review read snapshot 55e110f47.
+- Change only what this card names. Stop before a release.
+
+## Notes
+
+Confirmed the configuration-only check and the insertion path before editing. Task 062, RR-basecall-02 records the two NavigationManager exemptions in architecture and state and the five TextWriter exemptions in ganda and nuru. Only nuru exempts FlushAsync. The code fix requires a TWA0055 diagnostic, so the analyzer owns the list.
+
+## Results
+
+TWA0055 now skips NavigateToCore and SetNavigationLockState on NavigationManager and Write, WriteLine, WriteAsync, WriteLineAsync and Flush on TextWriter. This prevents the fix from suggesting calls that can throw or duplicate output. Configured exemptions still apply. The analyzer reference and shape tests cover the built-in list and the FlushAsync boundary.
+
+### How to validate
+
+- Smoke with `./bin/dev build`. Passed with zero warnings and errors.
+- `tests/timewarp-source-generators-analyzer-tests/override-calls-base-analyzer-chain-shapes.cs` has no `#if !JARIBU_MULTI` guard. CI runs it through the console. Local smoke with `dotnet tests/timewarp-source-generators-analyzer-tests/bin/Release/net11.0/timewarp-source-generators-analyzer-tests.dll` passed all 170 cases.
+- Expect no diagnostic for any of the seven framework methods. Expect TWA0055 for TextWriter.FlushAsync and Sample.TextWriter.Flush without a base call.
+- `ganda repo audit --fix` passed 45 checks with zero failures and advisory warnings for build-code-style and written-paths.

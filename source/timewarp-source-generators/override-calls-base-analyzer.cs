@@ -20,6 +20,9 @@
 // Opt-out: [OmitsBaseCall(reason)] matched by the exact simple name OmitsBaseCallAttribute;
 // a name that only ends with it does not match. The generator in this assembly emits that
 // type. A null, empty, or whitespace reason still reports.
+// NavigationManager bases can throw and TextWriter bases can dispatch back to Write.
+// Built-ins cover only methods already exempted by two repositories. The configured
+// list extends them. Both match the immediate overridden method.
 // dotnet_diagnostic.TWA0055.exempt_methods lists Namespace.Type.Method. Generic types use
 // the name without arity. A global:: prefix is ignored.
 #endregion
@@ -112,6 +115,19 @@ public sealed class OverrideCallsBaseAnalyzer : DiagnosticAnalyzer
 
   private static bool IsExempt(IMethodSymbol overridden, SyntaxNodeAnalysisContext context)
   {
+    INamedTypeSymbol type = overridden.ContainingType;
+    if (type.ContainingType is null && type.MetadataName switch
+    {
+      "NavigationManager" => overridden.Name is "NavigateToCore" or "SetNavigationLockState"
+        && type.ContainingNamespace.ToDisplayString() == "Microsoft.AspNetCore.Components",
+      "TextWriter" => overridden.Name is "Write" or "WriteLine" or "WriteAsync" or "WriteLineAsync" or "Flush"
+        && type.ContainingNamespace.ToDisplayString() == "System.IO",
+      _ => false
+    })
+    {
+      return true;
+    }
+
     AnalyzerConfigOptions options = context.Options.AnalyzerConfigOptionsProvider.GetOptions(context.Node.SyntaxTree);
     if (!options.TryGetValue(ExemptMethodsOptionKey, out string? raw) || string.IsNullOrWhiteSpace(raw))
     {

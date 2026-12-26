@@ -1,5 +1,5 @@
 #region Purpose
-// TWA0055 shape rows for ConfigureAwait chains, opt-out attribute names, and System.Object overrides.
+// TWA0055 shape rows for ConfigureAwait chains, opt-out attribute names, and framework overrides.
 #endregion
 
 #region Design
@@ -182,6 +182,21 @@ internal static class OverrideCallsBaseAnalyzerChainShapes
         public override string ToString() => "widget";
       }
       """, [], ""),
+    new("NavigationManager.NavigateToCore", NavigationOverride("NavigateToCore(string uri, NavigationOptions options)"), [], ""),
+    new("NavigationManager.SetNavigationLockState", NavigationOverride("SetNavigationLockState(bool value)"), [], ""),
+    new("TextWriter.Write", WriterOverride("void Write(char value) { }"), [], ""),
+    new("TextWriter.WriteLine", WriterOverride("void WriteLine(string value) { }"), [], ""),
+    new("TextWriter.WriteAsync", WriterOverride("Task WriteAsync(char value) => Task.CompletedTask;"), [], ""),
+    new("TextWriter.WriteLineAsync", WriterOverride("Task WriteLineAsync(string value) => Task.CompletedTask;"), [], ""),
+    new("TextWriter.Flush", WriterOverride("void Flush() { }"), [], ""),
+    new("TextWriter.FlushAsync stays checked", WriterOverride("Task FlushAsync() => Task.CompletedTask;"),
+      ["FlushAsync"], "TextWriter"),
+    new("unrelated TextWriter stays checked",
+      """
+      namespace Sample;
+      public class TextWriter { public virtual void Flush() { } }
+      public class Writer : TextWriter { public override void Flush() { } }
+      """, ["Flush"], "TextWriter"),
     new("System.Object override chain",
       """
       namespace Sample;
@@ -201,6 +216,29 @@ internal static class OverrideCallsBaseAnalyzerChainShapes
       }
       """, [], "")
   ];
+
+  private static string NavigationOverride(string signature) =>
+    $$"""
+    namespace Microsoft.AspNetCore.Components;
+    public struct NavigationOptions { }
+    public abstract class NavigationManager
+    {
+      protected virtual void {{signature}} => throw new System.NotImplementedException();
+    }
+    public class Manager : NavigationManager
+    {
+      protected override void {{signature}} { }
+    }
+    """;
+
+  private static string WriterOverride(string member) =>
+    $$"""
+    using System.Threading.Tasks;
+    public abstract class Writer : System.IO.TextWriter
+    {
+      public override {{member}}
+    }
+    """;
 
   private static string Derived(string members) =>
     OverrideCallsBaseAnalyzerShapes.WithBase(
