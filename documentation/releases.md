@@ -4,6 +4,8 @@
 
 TWA0004, TWA0023, TWA0055, TW0001 and TW0007 now skip source files under the NuGet package root (task 065). You can remove exclusions added solely for those files. When both the project directory and `$(RepositoryRoot)` are known, these rules also skip files whose absolute paths fall outside both roots. Each rule keeps its existing list of output folders to skip.
 
+The package now emits an internal `TimeWarp.SourceGenerators.TypeStemIdentifierAttribute` for fields, properties and parameters (task 070). TWA0023 still matches the attribute by simple name, so existing copies keep working. You can delete your copy when convenient and import `TimeWarp.SourceGenerators` to use the generated attribute.
+
 ## 1.0.0-beta.23
 
 TWA0055 (task 055-003):

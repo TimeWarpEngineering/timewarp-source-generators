@@ -23,7 +23,7 @@ Technical documentation for developers using or contributing to the project.
 - **TWA0054** - Task number or dating phrase inside those regions
 - **TWA0055** - Override of a virtual void, Task, or ValueTask calls its base method
 
-This package generates no source except the `OmitsBaseCall` marker attribute. TW0001 runs as an incremental generator that only reports diagnostics. TW0007, TWA0004, TWA0023, TWA0038, TWA0053, TWA0054, and TWA0055 are diagnostic analyzers. XML documentation stays in the C# file.
+The package generates `TypeStemIdentifierAttribute` for [TWA0023](developer/reference/analyzers/type-stem-identifier-analyzer.md) and `OmitsBaseCallAttribute` for [TWA0055](developer/reference/analyzers/override-calls-base-analyzer.md). TW0001 runs as an incremental generator that only reports diagnostics. TW0007, TWA0004, TWA0023, TWA0038, TWA0053, TWA0054, and TWA0055 are diagnostic analyzers. XML documentation stays in the C# file.
 
 **TW0001** and **TW0007** use the **TW** prefix. **TWA0004**, **TWA0023**, and **TWA0038** keep the Architecture ids so existing `.editorconfig` keys still apply. **TWA0053** and **TWA0054** are comment-region rules in this package. **TWA0055** is the base-call rule. Every other **TWA\*** id stays in TimeWarp.Architecture.Analyzers.
 

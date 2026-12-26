@@ -15,9 +15,11 @@ Checked the generator, analyzer, fixture and both docs against the review descri
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T17:16:45Z
 - Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session c991deb2-7f50-4f00-918a-869629c31fe1, max-turns 80, artifacts verdict.json — 2026-12-26T17:18:23Z
 
+- Fix pass 2 addressed M1 in four overview pages and M2 in the unreleased beta.24 notes.
+
 ## Results
 
-The renamed `OptOutAttributeGenerator` emits internal, embedded markers for TWA0023 and TWA0055. Consumers can use `[TypeStemIdentifier("reason")]` on fields, properties and parameters by importing `TimeWarp.SourceGenerators`. Existing consumer attributes still work through exact simple-name matching. The README and TWA0023 reference explain both options.
+The renamed `OptOutAttributeGenerator` emits internal, embedded markers for TWA0023 and TWA0055. Consumers can use `[TypeStemIdentifier("reason")]` on fields, properties and parameters by importing `TimeWarp.SourceGenerators`. Existing consumer attributes still work through exact simple-name matching. The README, reference pages and beta.24 notes explain how to switch from a local copy to the generated attribute.
 
 ### How to validate
 
@@ -27,6 +29,12 @@ The renamed `OptOutAttributeGenerator` emits internal, embedded markers for TWA0
 - `type-stem-identifier-test-fixture.cs` passed through its analyzer cases. Expect existing simple-name exemptions to keep working.
 - `program.cs` passed. Expect all registered cases to run with no missing tests.
 - `ganda repo audit --fix` passed with 45 checks passed, zero failures and two advisory warnings (`build-code-style` and `written-paths` in unchanged files).
+
+#### Documentation fix pass
+
+- `./bin/dev build` passed with zero warnings and errors. No test files changed or were named in the findings.
+- Smoke checked both analyzer links on each of the four overview pages with Python and compared both reference pages with the generator. Expect both links to resolve, both markers to be listed and the generator and hint names to match. All checks passed. Release notes from beta.23 back were unchanged.
+- `ganda repo audit --fix` passed with 44 checks passed, zero failures and three advisories (build code style, task 069 in another walk and written paths).
 
 ### Review
 

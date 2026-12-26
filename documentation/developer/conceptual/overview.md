@@ -12,7 +12,7 @@ Understanding why we keep all analyzer rules in "unshipped" status and the benef
 ## Core Concepts
 
 ### Analyzers
-This package generates no source except the `OmitsBaseCall` marker attribute. TW0001 runs as an incremental generator that only reports diagnostics, and the other rules are diagnostic analyzers. XML documentation stays in the C# file.
+The package generates `TypeStemIdentifierAttribute` for [TWA0023](../reference/analyzers/type-stem-identifier-analyzer.md) and `OmitsBaseCallAttribute` for [TWA0055](../reference/analyzers/override-calls-base-analyzer.md). TW0001 runs as an incremental generator that only reports diagnostics, and the other rules are diagnostic analyzers. XML documentation stays in the C# file.
 
 ### On by default
 Rules report without an `.editorconfig` entry. A repo opts out with `dotnet_diagnostic.<id>.severity = none`.
