@@ -10,8 +10,11 @@
 // keeps that indent and takes the spaces before the code. A trailing comment takes the spaces
 // in front of it and keeps the line break. A comment with code on both sides keeps one space:
 // the spaces in front go only when a space follows, and with a space on neither side the comment
-// becomes one space. A documentation comment that already ends in a line break loses only its
-// indent, so the next member keeps its own. The spans do not overlap.
+// becomes one space. The spans do not overlap.
+// A standalone /// block takes its indent and its own line break. After code, the fix replaces
+// the block with its line break and removes the spaces before it. Roslyn puts the block in the
+// next token's leading trivia, so the fix looks for those spaces in the previous token's
+// trailing trivia.
 // Lines are classified by FullSpan: a /** */ comment's Span starts after "/**", so Span would
 // read "/**" as code and leave a blank line.
 // TWA0054 has no fix.
