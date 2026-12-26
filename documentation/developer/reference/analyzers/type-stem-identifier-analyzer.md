@@ -32,15 +32,19 @@ A partial pair reports once. A partial method, constructor or property reports o
 
 The analyzer skips files under the NuGet package root. When it knows both the project directory and `$(RepositoryRoot)`, it also skips files whose absolute paths fall outside both roots.
 
-Primitives and untyped boxes (`string`, `List<T>`, `Task`, and the rest of that skip set), arrays, discards, method and type names, overrides, explicit interface implementations, setter `value`, explicit extension receivers (the `this` parameter of a classic extension method and the receiver of an `extension(...)` block), enum members, and compiler-generated names.
+TWA0023 skips every type declared in `System.Collections` or any of its child namespaces. This includes `SortedSet<T>`, `KeyValuePair<TKey, TValue>`, comparers and enumerators. A collection declared in your own namespace still follows the naming rule.
+
+Other exemptions match the namespace and simple type name at any generic arity. They include `System.Linq.IQueryable`, `System.Linq.IGrouping`, `System.Linq.ILookup`, `System.Linq.IOrderedEnumerable`, `System.Lazy`, tasks, spans, memory and tuples.
+
+The analyzer also skips primitives, arrays, discards, method and type names, overrides, explicit interface implementations, setter `value`, explicit extension receivers (the `this` parameter of a classic extension method and the receiver of an `extension(...)` block), enum members, and compiler-generated names.
 
 Query range variables are outside the rule because they are rare. Tuple element names are also excluded because a tuple element cannot carry the opt-out attribute.
 
-Value-like types whose names do not name the role are also skipped, matched by metadata name: `System.Guid`, `System.DateTime`, `System.DateTimeOffset`, `System.DateOnly`, `System.TimeOnly`, `System.TimeSpan`, and `System.Text.Json.JsonElement`. `OneOf<...>` and `OneOfBase<...>` in the `OneOf` namespace are skipped at any arity. `Nullable<T>` is unwrapped first, so `Guid?` is the same skip. A property of one of these types is skipped. A property of any other named type still reports. A typed id such as `TenantId` is not in the skip set.
+Value-like types whose names do not name the role include `System.Guid`, `System.DateTime`, `System.DateTimeOffset`, `System.DateOnly`, `System.TimeOnly`, `System.TimeSpan`, and `System.Text.Json.JsonElement`. `OneOf<...>` and `OneOfBase<...>` in the `OneOf` namespace are skipped at any arity. `Nullable<T>` is unwrapped first, so `Guid?` is the same skip. A property of one of these types is skipped. A property of any other named type still reports. A typed id such as `TenantId` is not in the skip set.
 
 Members whose names an interface fixes are skipped: a public property, and the parameters of a public method, that implicitly implement an interface member of the containing type (`IRequestHandler.Handle`, `IEntityTypeConfiguration<T>.Configure`). CA1725 fails a parameter renamed away from the interface's name. The interface's own declaration is still checked, so a name we own is fixed there and the implementations follow. A member that implements no interface member still reports.
 
-`Microsoft.AspNetCore.Components.EventCallback` and `EventCallback<T>` are skipped by metadata name, beside `Action` and `Func`. `@bind-Value` requires a parameter named `ValueChanged`.
+`Microsoft.AspNetCore.Components.EventCallback` and `EventCallback<T>` are skipped alongside `Action` and `Func`. `@bind-Value` requires a parameter named `ValueChanged`.
 
 ```csharp
 [TypeStemIdentifier("global collision with System.Terminal")]

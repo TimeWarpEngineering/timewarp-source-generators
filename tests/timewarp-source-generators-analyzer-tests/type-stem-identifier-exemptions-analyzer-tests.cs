@@ -17,6 +17,8 @@ internal static class TypeStemIdentifierExemptionsAnalyzerTests
     ("foreach mismatch warns", ForeachMismatch_Should_Report),
     ("discard is clean", Discard_Should_BeClean),
     ("array is skipped", Array_Should_BeClean),
+    ("collections and LINQ containers are skipped", Collections_Should_BeClean),
+    ("collection namespace boundaries are exact", CollectionLookalikes_Should_Report),
     ("override and explicit interface members stay", OverrideAndExplicit_Should_ReportOnlyFreeNames),
     ("duplicate snippet throws", DuplicateSnippet_Should_Throw),
     ("same span twice throws", SameSpanTwice_Should_Throw),
@@ -340,6 +342,70 @@ internal static class TypeStemIdentifierExemptionsAnalyzerTests
       { }
     }
     """);
+
+  public static Task Collections_Should_BeClean() => Clean(
+    """
+    #region Purpose
+    // Cover the namespace root, descendants and wrappers of different arities.
+    #endregion
+    using System;
+    using System.Collections;
+    using System.Collections.Generic;
+    using System.Linq;
+
+    // The fixture omits the assembly that defines SortedSet.
+    namespace System.Collections.Generic
+    {
+      public class SortedSet<T> { }
+    }
+
+    namespace System.Collections.Custom.Deep
+    {
+      public class Bucket { }
+    }
+
+    public class Sample
+    {
+      public void Use(
+        ArrayList items,
+        SortedSet<int> ids,
+        KeyValuePair<int, string> entry,
+        IEqualityComparer<string> comparer,
+        IEnumerator<int> cursor,
+        System.Collections.Custom.Deep.Bucket data,
+        IGrouping<int, string> group,
+        ILookup<int, string> index,
+        IOrderedEnumerable<int> sequence,
+        Lazy<int> count,
+        Lazy<int, string> result)
+      { }
+    }
+    """);
+
+  public static Task CollectionLookalikes_Should_Report() => Flag(
+    """
+    #region Purpose
+    // Similar namespaces and derived collections keep their own role names.
+    #endregion
+    namespace System.CollectionsExtra
+    {
+      public class Bucket { }
+    }
+
+    namespace App
+    {
+      public class Customers : System.Collections.Generic.List<int> { }
+      public class Lazy<T> { }
+    }
+
+    public class Sample
+    {
+      public void Use(System.CollectionsExtra.Bucket data, App.Customers items, App.Lazy<int> count) { }
+    }
+    """,
+    ("Bucket data", "data", "Bucket"),
+    ("Customers items", "items", "Customers"),
+    ("Lazy<int> count", "count", "Lazy"));
 
   public static Task TypedIdStruct_Should_Report() => Flag(
     """
