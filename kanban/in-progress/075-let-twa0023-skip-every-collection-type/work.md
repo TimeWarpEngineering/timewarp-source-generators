@@ -6,6 +6,7 @@
 - Review round 1 by the review oracle (Claude Opus 5.6, effort 2, roster general) on 2026-12-27: no bugs, two open suggestions (M1 release note, M2 test coverage). Disposition is pending a fix pass.
 - Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 78296200-9df2-45eb-83c5-102c5be7a21b, max-turns 120, artifacts verdict.json — 2026-12-26T18:48:43Z
 - Implement oracle: implement-fix-2 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-26T18:51:51Z
+- Review round 2 by the review oracle (Claude Opus 5.6, effort 1, roster general) on 2026-12-27: M1 and M2 fixed, no new findings.
 
 ## Goal (implementer restatement)
 
@@ -25,7 +26,7 @@
 ## Review
 
 - Round 1: Blocked — open M1, M2
-
+- Round 2: Done
 ## Notes
 
 Confirmed the explicit collection list, three arity loops, repeated Design list and vague reference wording in the claimed tree. The broad namespace decision includes comparers and enumerators. This precedes the rename fix in task 054.
@@ -33,6 +34,12 @@ Confirmed the explicit collection list, three arity loops, repeated Design list 
 ## Results
 
 TWA0023 now skips every type declared in `System.Collections` and its descendants, including comparers and enumerators. It matches other exemptions by namespace and simple name at any arity, including the newly exempt LINQ grouping, lookup and ordered sequence interfaces and `System.Lazy`. The reference and regression tests cover the boundary with application types.
+
+### Review disposition
+
+- Outcome: clean. Two rounds, roster general (effort 2, then effort 1).
+- Final counts: 0 open, 2 fixed (M1 and M2, both suggestions), 0 wontfix.
+- Trail: `review/review-framework.md`, `review/round-1/merged.md` and `review/round-2/merged.md`.
 
 ### How to validate
 
