@@ -12,6 +12,7 @@
 ## Session
 
 Checked the generator, analyzer, fixture and both docs against the review description. The analyzer already matches the exact simple name and checks the reason. Keep its behavior and retain the older namespace stub for analyzer-only tests.
+- Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T17:16:45Z
 
 ## Results
 
