@@ -43,7 +43,7 @@ Delete build settings that do nothing, and reference Roslyn only where it is use
 ## Review
 
 - Round 1: Blocked — open M1
-
+- Round 2: Done
 ## Spec corrections
 
 - RR-packaging-11 originally says “Fix: add `And '$(CommitHash)' != 'unknown'` to the condition.” Keep the existing nonempty hash check. TimeWarp.Build.Tasks 2.0.1-beta.5 already leaves the hash empty when Git fails, so a build outside a checkout needs no exception.
@@ -61,6 +61,8 @@ Scoped private Roslyn references to the analyzer and code-fix projects while kee
 ### Review
 
 Removed the redundant hash exception identified in round 1 (M1). A nonempty hash still requires exactly one CommitDate.
+
+Disposition after round 2: clean. Two rounds, general reviewer. Final counts: 0 open, 1 fixed (M1, suggestion), 0 wontfix. The round 2 scope was the M1 fix and the merge of 8bdf03f19. Findings are in `review/round-1/` and `review/round-2/`.
 
 ### How to validate
 
