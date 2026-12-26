@@ -11,6 +11,7 @@ public static class Program
     (string Name, Func<Task> Body)[] cases =
     [
       ..CiModeDetectorTests.Cases,
+      ..PushFilterTests.Cases,
       ..ReleaseOutcomeTests.Cases,
       ..TrustedPublishingProbeTests.Cases
     ];

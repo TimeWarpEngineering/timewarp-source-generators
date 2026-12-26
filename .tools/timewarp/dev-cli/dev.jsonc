@@ -13,7 +13,8 @@
   "pullRequestBuild": {
     "buildPaths": [
       "readme.md",
-      "assets/**"
+      "assets/logo.png",
+      ".github/scripts/**"
     ]
   }
 }
