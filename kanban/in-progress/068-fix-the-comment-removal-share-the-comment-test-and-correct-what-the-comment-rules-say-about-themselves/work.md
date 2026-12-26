@@ -2,6 +2,8 @@
 
 - Implementation by Codex in the task 068 claim, 2026-12-26.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T17:02:44Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 228b02d8-ad98-4f24-a6c4-903dcc3352f7, max-turns 80, artifacts verdict.json — 2026-12-26T17:04:37Z
+- Implement oracle: implement-fix-2 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-26T17:06:39Z
 
 ## Goal (implementer restatement)
 
@@ -12,6 +14,11 @@ Fix the comment removal, share the comment test, and correct what the comment ru
 - RR-regions-06 — Link `context-region.cs` into F. Delete the copy, the parity case and both notes.
 - RR-regions-07 — Keep the behavior, because the reason belongs beside the suppression. Say so in the Design region and on the reference page, and add one `#pragma … // reason` line to the existing directives test.
 - Check that each place still looks as described before changing it. Change only what this card names. Stop before a release.
+- M1 — Explain how removing a standalone `///` block differs from removing one after code, including where Roslyn stores the preceding spaces.
+
+## Review
+
+- Round 1 requested changes. Fix pass 2 addressed M1.
 
 ## Notes
 
@@ -19,15 +26,20 @@ Confirmed the four findings against the claimed sources. The first regression ru
 
 ## Results
 
-Removing a trailing `///` comment now keeps the two declarations on separate lines and preserves LF or CRLF. The code fix and analyzer compile the same comment predicate. The reference explains why suppression reasons can stay on directive lines and describes TWA0054's own grammar. The dating matcher is unchanged.
+Removing a trailing `///` comment now keeps the two declarations on separate lines and preserves LF or CRLF. The code fix and analyzer compile the same comment predicate. The reference explains why suppression reasons can stay on directive lines and describes TWA0054's own grammar. The code fix's Design section explains why Roslyn stores the preceding spaces on the previous token. The dating matcher is unchanged.
 
 ### How to validate
 
 - Smoke — Run `./bin/dev build` and then `tests/timewarp-source-generators-analyzer-tests/bin/Release/net11.0/timewarp-source-generators-analyzer-tests`.
 - Expect — The trailing documentation comment leaves the original line ending without trailing spaces. The pragma reason produces no diagnostic.
-- `./bin/dev build` passed with zero warnings and zero errors after correcting the removed parity case registration.
-- The analyzer executable passed all 165 cases. The three files below have no `#if !JARIBU_MULTI` guard and run through the console project locally and in CI.
+- `./bin/dev build` passed with zero warnings and zero errors after correcting the removed parity case registration and again on fix pass 2.
+- The analyzer executable passed all 165 cases on both passes. The three files below have no `#if !JARIBU_MULTI` guard and run through the console project locally and in CI.
 - `comment-region-code-fix-tests.cs` passed, including LF and CRLF after the whitespace fix.
 - `comment-region-analyzer-tests.cs` passed, including the reason after a pragma.
 - `context-region-tests.cs` passed with the redundant parity case removed.
-- `ganda repo audit --fix` passed with 45 checks passed and zero failures. Advisory warnings cover build code-style enforcement and two unmatched paths in .editorconfig and a prior review.
+- `ganda repo audit --fix` passed 45 checks initially and 44 on fix pass 2, with zero failures. The fix pass reported three warnings covering build style, another active task and unmatched paths.
+
+### Review disposition
+
+- Round 1 at 0bca40c, M1 fixed in pass 2. The Design section now distinguishes standalone and trailing `///` blocks and explains where the fix finds the preceding spaces. No runtime behavior changed.
+- M2 remains `wontfix` as recorded in [round 1](review/round-1/merged.md). A trailing `/** */` or a `///` at EOF without a line break can leave a preceding space. Both cases predate this task.
