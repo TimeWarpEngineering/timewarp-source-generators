@@ -36,3 +36,9 @@ Re-read the cited lines for the 43 open findings. No area status changed. Miss R
 ## Challenge round 2 and disposition
 
 No area status changed. The four round 2 findings and RR-x-02 were re-read by gpt-6.3-astra. Disposition re-read the lines it lists; nothing was built or run.
+
+## Recommendations
+
+No area status changed. Missing boundaries: none; all six were reviewed. Coverage stays partial because the recorded test, build and
+audit results were never rerun, and because areas marked `sampled` were read only in part. For the recommendations, four recent tasks in
+timewarp-nuru and timewarp-ganda and one proposal in timewarp-architecture were read. Nothing was built or run.

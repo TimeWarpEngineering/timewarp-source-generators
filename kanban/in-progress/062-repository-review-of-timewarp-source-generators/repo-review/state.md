@@ -9,10 +9,10 @@
 - Challenge replies this run: 4
 - Challenge calls this run: 4 of 192
 - Verified RR-x-02 round 1: Uphold gpt-6.3-astra challenge/round-1/rr-x-02.md
-- Decisions: open, do not wait: Q1 to Q9 in disposition.md (RR-x-01, RR-basecall-02, RR-regions-01, RR-regions-02, RR-typestem-01, RR-filerules-01, RR-filerules-03, RR-packaging-02, RR-typestem-05 with RR-packaging-07). Effect: only the tasks for these findings wait on an answer; no finding does
+- Decisions: open, do not wait: Q1 to Q9 in recommendations.md. Effect: Q1 holds part of T3; Q2 to Q9 hold T12 to T20 in part or in full; T21 follows a release. T1, T2 and T4 to T11 wait for no answer
 - Verification: complete
 - Coverage: partial (see coverage.md)
-- Delivery: incomplete
+- Delivery: partial
 - Correction not confirmed: 0
 - Not double-checked: 0
 - Verified RR-x-01 round 1: Uphold grok-4.7 challenge/round-1/grok-4.7.md#rr-x-01
@@ -62,11 +62,11 @@
 - Verified RR-basecall-03 round 1: Uphold grok-4.7 challenge/round-1/grok-4.7.md#rr-basecall-03
 - Verified RR-basecall-02 round 1: Uphold grok-4.7 challenge/round-1/grok-4.7.md#rr-basecall-02
 - Verified RR-basecall-01 round 1: Uphold grok-4.7 challenge/round-1/grok-4.7.md#rr-basecall-01
-- Phase: recommendations
+- Phase: complete
 - Status: active
-- Next action: write recommendations.md and proposed-architecture.md from disposition.md (40 Accept, 4 Revise), with owner questions Q1 to Q9 under "## Questions for the owner", then fill the Task column in findings.md
+- Next action: none. The owner answers Q1 to Q9 in recommendations.md and picks which of T1 to T21 to file
 - Snapshot: 55e110f47 (see scope.md, Local change identity)
-- Updated: 2026-12-26 by claude-opus-5-6 / 434a0a40-e330-4ade-979d-05b6ba9f9895
+- Updated: 2026-12-26 by claude-opus-5-6 / e2406cb9-4a55-42d9-911d-f853a259402b
 
 ## Budgets
 | Budget | Limit | Used |
@@ -90,6 +90,7 @@
 - 2026-12-23 challenge round 1 done, grok-4.7 / reviewer-grok-r1 -> challenge/round-1/grok-4.7.md
 - 2026-12-26 challenge of RR-x-02 and round 2 done, gpt-6.3-astra / reviewer-codex (checkpoint added by claude-opus-5-6 / 434a0a40-e330-4ade-979d-05b6ba9f9895 after checking the files) -> challenge/round-1/rr-x-02.md, challenge/round-2/
 - 2026-12-26 disposition done, claude-opus-5-6 / 434a0a40-e330-4ade-979d-05b6ba9f9895 -> disposition.md
+- 2026-12-26 recommendations done, claude-opus-5-6 / e2406cb9-4a55-42d9-911d-f853a259402b -> recommendations.md, proposed-architecture.md, Task column in findings.md
 
 ## Failures
 - 2026-12-23 challenge round 2: grok-4.7 / reviewer-grok cannot verdict RR-filerules-03, RR-filerules-04, RR-typestem-03, RR-packaging-07 (revised by grok-4.7 / reviewer-grok-r1) or RR-x-02 (raised by that session). No round-2 file written. Needs a model other than grok-4.7 and claude-opus-5-6.

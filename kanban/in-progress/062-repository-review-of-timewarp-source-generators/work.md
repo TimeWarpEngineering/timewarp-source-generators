@@ -1,6 +1,7 @@
 # Work: 062 repository review
 
 Review state: [repo-review/state.md](repo-review/state.md). Findings: [repo-review/findings.md](repo-review/findings.md).
+Recommendations and owner questions: [repo-review/recommendations.md](repo-review/recommendations.md).
 
 ## Session
 
@@ -15,6 +16,7 @@ Review state: [repo-review/state.md](repo-review/state.md). Findings: [repo-revi
 - 2026-12-23 challenge round 1: grok-4.7 / reviewer-grok-r1
 - 2026-12-23 challenge round 2 parked: grok-4.7 / reviewer-grok (same model as the round-1 Revises and RR-x-02)
 - 2026-12-26 disposition: claude-opus-5-6 / 434a0a40-e330-4ade-979d-05b6ba9f9895
+- 2026-12-26 recommendations: claude-opus-5-6 / e2406cb9-4a55-42d9-911d-f853a259402b
 
 ## Review running
 
