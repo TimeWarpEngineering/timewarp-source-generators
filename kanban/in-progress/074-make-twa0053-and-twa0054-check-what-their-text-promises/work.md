@@ -25,6 +25,7 @@ Make TWA0053 and TWA0054 check what their text promises. Make the rules, their t
 
 - Round 1: Blocked — open M1, M2, M3
 - Round 2: Done
+- Round 3: Done
 ## Notes
 
 Confirmed the depth-only check, pinned test, matcher grammar and reference wording. The readme now summarizes TWA0054 on line 19. The resolved question is in the analyzer's Open Questions region.
@@ -62,3 +63,8 @@ Moved the task 074 paragraph before task 070 so task 073 can still follow it on 
 
 - Round 1 (effort 1, roster general) on 1436dee: 3 open suggestions (M1, M2, M3), no bugs. Fix pass addressed M1 in the index, M2 in the beta.24 notes and M3 in the warning, reference and regression assertion. The findings are in `review/round-1/`.
 - Round 2 (effort 1, roster general) on af68d7a: M1, M2 and M3 are fixed. No new findings. Final counts: 0 open, 3 fixed (all suggestions), 0 wontfix. Disposition: clean. The result is in `review/round-2/`.
+- Round 3 (effort 1, roster general) on 0d98657, the PR 93 conflict fix: M1, M2 and M3 stay fixed. One new nit, M4: the branch did not merge origin/master as the resume note asks. Final counts: 0 open, 3 fixed (all suggestions), 1 wontfix (nit). Disposition: accepted-exceptions. M4 is accepted by the reviewer because moving the paragraph removes the `documentation/releases.md` conflict, a trial merge of 0d98657 with master 6942fc4 is clean, and pull request CI builds the merged result. The result is in `review/round-3/`.
+
+## Learnings
+
+- Misread of the resume note (round 3). `task.md` says to merge origin/master into this branch and then run the build and the tests. The restatement kept only "resolve the release notes conflict", and the implementer moved a paragraph without merging. The recorded build and tests therefore ran without task 073's code.
