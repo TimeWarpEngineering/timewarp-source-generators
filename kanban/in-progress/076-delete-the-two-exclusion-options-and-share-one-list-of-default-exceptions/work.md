@@ -2,6 +2,7 @@
 
 - Implementation by Codex, task 076, 2026-12-27.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T18:47:07Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 316bd076-1264-49dc-b702-ea0777f804ba, max-turns 120, artifacts verdict.json — 2026-12-26T18:48:58Z
 
 ## Goal (implementer restatement)
 
@@ -13,6 +14,10 @@ Delete the two exclusion options, and share one list of default exceptions.
 - RR-filerules-05 — Move `Roots`, `ReadRoots`, `ReadDirectory`, `Normalize` and the two project-root keys into `SourcePathMatching`. Keep only the three ownership rules in `SourceFileOwnership` and correct the two descriptions.
 - Check each place against the review snapshot, change only what this card names and stop before a release.
 
+## Review
+
+- Round 1: Blocked — open M1, M2
+
 ## Notes
 
 The reviewed options were still present. The smoke console now disables TW0001 only for PascalCaseTest.cs and records that one approved suppression. All three root keys move together so reading NuGetPackageRoot requires no reverse dependency. Historical release notes and measurements describe earlier versions.
@@ -22,6 +27,12 @@ The 26 sections in three consumer repositories must migrate to scoped severity s
 ## Results
 
 TW0001, TW0007 and TWA0038 now rely on file-specific EditorConfig severity settings for custom exclusions. The naming rules share case-insensitive suffix checks. TW0007 checks Razor code-behind usings while TW0001 still allows component names. SourcePathMatching now reads and normalizes roots, leaving ownership decisions in SourceFileOwnership.
+
+### Review
+
+- Round 1 (effort 2, roster general) reviewed f4bb241. It found no code defects and no misread of the task. Two suggestions are open, so there is no disposition yet.
+- M1: the TWA0038 guide's `[tools/dev-cli/vendored/**/*.cs]` section skips files directly inside `vendored/`.
+- M2: the 1.0.0-beta.24 release notes do not mention the deleted options or the new TW0007 Razor check.
 
 ### How to validate
 
