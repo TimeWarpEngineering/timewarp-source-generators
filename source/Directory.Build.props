@@ -8,12 +8,13 @@
     <Authors>Steven T. Cramer</Authors>
     <Product>TimeWarp.SourceGenerators</Product>
     <PackageId>TimeWarp.SourceGenerators</PackageId>
+    <Description>Roslyn analyzers and code fixes for C# file naming, global usings, and coding conventions.</Description>
     <RepositoryUrl>https://github.com/TimeWarpEngineering/timewarp-source-generators</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageLicenseExpression>Unlicense</PackageLicenseExpression>
     <PackageIcon>logo.png</PackageIcon>
     <PackageReadmeFile>readme.md</PackageReadmeFile>
-    <PackageProjectUrl>https://timewarpengineering.github.io/timewarp-source-generators/</PackageProjectUrl>
+    <PackageProjectUrl>$(RepositoryUrl)</PackageProjectUrl>
     <PackageTags>TimeWarp; Analyzers</PackageTags>
     <PackageReleaseNotes>For detailed release notes and changelog, please visit: https://github.com/TimeWarpEngineering/timewarp-source-generators/releases</PackageReleaseNotes>
     <ContentTargetFolders>contentFiles</ContentTargetFolders>

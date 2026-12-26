@@ -6,7 +6,7 @@
 [![nuget](https://img.shields.io/nuget/dt/TimeWarp.SourceGenerators?logo=nuget)](https://www.nuget.org/packages/TimeWarp.SourceGenerators/)
 [![Issues Open](https://img.shields.io/github/issues/TimeWarpEngineering/timewarp-source-generators.svg?logo=github)](https://github.com/TimeWarpEngineering/timewarp-source-generators/issues)
 [![Forks](https://img.shields.io/github/forks/TimeWarpEngineering/timewarp-source-generators)](https://github.com/TimeWarpEngineering/timewarp-source-generators)
-[![License](https://img.shields.io/github/license/TimeWarpEngineering/timewarp-source-generators.svg?style=flat-square&logo=github)](https://github.com/TimeWarpEngineering/timewarp-source-generators/issues)
+[![License](https://img.shields.io/github/license/TimeWarpEngineering/timewarp-source-generators.svg?style=flat-square&logo=github)](https://unlicense.org)
 [![Twitter](https://img.shields.io/twitter/url?style=social&url=https%3A%2F%2Fgithub.com%2FTimeWarpEngineering%2Ftimewarp-source-generators)](https://twitter.com/intent/tweet?url=https://github.com/TimeWarpEngineering/timewarp-source-generators)
 
 [![Twitter](https://img.shields.io/twitter/follow/StevenTCramer.svg)](https://twitter.com/intent/follow?screen_name=StevenTCramer)
@@ -141,7 +141,7 @@ You can see the latest NuGet packages from the official [TimeWarp NuGet page](ht
 
 ## Requirements
 
-The analyzer assembly targets `net11.0`, not `netstandard2.0`. It loads in a compiler that runs on .NET 11: `dotnet build` with the .NET 11 SDK, and editors that host that compiler. It does not load in Visual Studio, whose compiler runs on .NET Framework.
+Use the .NET SDK 11.0.101 or later (Roslyn 5.12) with `dotnet build` or an editor that hosts the SDK compiler. The analyzer assembly targets `net11.0` and does not load in Visual Studio, whose compiler runs on .NET Framework.
 
 ## Releases
 
