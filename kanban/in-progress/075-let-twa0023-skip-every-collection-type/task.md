@@ -17,7 +17,7 @@ Steven decided on 2026-12-26:
 
 ## Checklist
 
-- [ ] **RR-typestem-01:** The skip set names some collection types and misses their neighbours, about 600 names carry the container.
+- [x] **RR-typestem-01:** The skip set names some collection types and misses their neighbours, about 600 names carry the container.
   - Where: `source/timewarp-source-generators/type-stem-skip-set.cs:18-27,48-57,93-159`; `documentation/developer/reference/analyzers/type-stem-identifier-analyzer.md:33`.
   - Fix: Skip every type declared in `System.Collections` or a namespace below it. This replaces 21 of the listed names. - Compare the rest by namespace and name, without arity, as `OneOf` already is. This removes the three arity loops. Add `IGrouping`, `ILookup`, `IOrderedEnumerable` and `Lazy`. - The namespace test also frees comparers and enumerators, such as `IEqualityComparer<string> comparer`. If that is unwanted, name them as exceptions. - The Design region repeats the whole list. Let it state the test and leave the names to the code. The reference page says only "the rest of that skip set"; it can then state the test too.
   - Note: `SortedSet` is missing beside `HashSet` for no stated reason. The count of 600 names was not recounted
