@@ -1,16 +1,17 @@
 # Repository review state
 
+- Verified RR-typestem-03 round 2: Revise gpt-6.3-astra challenge/round-2/rr-typestem-03.md
 - Verified RR-filerules-04 round 2: Uphold gpt-6.3-astra challenge/round-2/rr-filerules-04.md
 - Verified RR-filerules-03 round 2: Uphold gpt-6.3-astra challenge/round-2/rr-filerules-03.md
 - Verified RR-packaging-07 round 2: Revise gpt-6.3-astra challenge/round-2/rr-packaging-07.md
-- Challenge replies this run: 3
+- Challenge replies this run: 4
 - Challenge calls this run: 4 of 192
 - Verified RR-x-02 round 1: Uphold gpt-6.3-astra challenge/round-1/rr-x-02.md
 - Decisions: unknown
-- Verification: awaiting RR-basecall-01, RR-basecall-02, RR-basecall-03, RR-basecall-04, RR-filerules-01, RR-filerules-02, RR-filerules-03, RR-filerules-04, RR-filerules-05, RR-filerules-06, RR-regions-01, RR-regions-02, RR-regions-04, RR-regions-05, RR-regions-06, RR-regions-07, RR-regions-09, RR-typestem-01, RR-typestem-02, RR-typestem-03, RR-typestem-04, RR-typestem-05, RR-typestem-06, RR-packaging-01, RR-packaging-02, RR-packaging-03, RR-packaging-05, RR-packaging-06, RR-packaging-07, RR-packaging-08, RR-packaging-09, RR-packaging-10, RR-packaging-11, RR-packaging-12, RR-delivery-01, RR-delivery-02, RR-delivery-03, RR-delivery-04, RR-delivery-05, RR-delivery-06, RR-delivery-07, RR-delivery-08, RR-x-01, RR-x-02 (not double-checked: 0, correction not confirmed: 1)
+- Verification: awaiting RR-basecall-01, RR-basecall-02, RR-basecall-03, RR-basecall-04, RR-filerules-01, RR-filerules-02, RR-filerules-03, RR-filerules-04, RR-filerules-05, RR-filerules-06, RR-regions-01, RR-regions-02, RR-regions-04, RR-regions-05, RR-regions-06, RR-regions-07, RR-regions-09, RR-typestem-01, RR-typestem-02, RR-typestem-03, RR-typestem-04, RR-typestem-05, RR-typestem-06, RR-packaging-01, RR-packaging-02, RR-packaging-03, RR-packaging-05, RR-packaging-06, RR-packaging-07, RR-packaging-08, RR-packaging-09, RR-packaging-10, RR-packaging-11, RR-packaging-12, RR-delivery-01, RR-delivery-02, RR-delivery-03, RR-delivery-04, RR-delivery-05, RR-delivery-06, RR-delivery-07, RR-delivery-08, RR-x-01, RR-x-02
 - Coverage: partial (see coverage.md)
 - Delivery: incomplete
-- Correction not confirmed: 1 RR-typestem-03
+- Correction not confirmed: 0
 - Not double-checked: 0
 - Verified RR-x-01 round 1: Uphold grok-4.7 challenge/round-1/grok-4.7.md#rr-x-01
 - Verified RR-delivery-08 round 1: Uphold grok-4.7 challenge/round-1/grok-4.7.md#rr-delivery-08
