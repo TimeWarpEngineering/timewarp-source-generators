@@ -34,8 +34,13 @@ TWA0055 now skips NavigateToCore and SetNavigationLockState on NavigationManager
 - Expect no diagnostic for any of the seven framework methods. Expect TWA0055 for TextWriter.FlushAsync and Sample.TextWriter.Flush without a base call.
 - `ganda repo audit --fix` passed 45 checks with zero failures and advisory warnings for build-code-style and written-paths.
 
+- Fix pass M1 changed only documentation. `./bin/dev build` passed with zero warnings and errors. No test files changed or were named in the finding.
+- Smoke by reading task 073 in `documentation/releases.md` under 1.0.0-beta.24. Expect all seven exemptions, both ways to remove local overrides and guidance to keep the FlushAsync opt-out.
+- Fix pass `ganda repo audit --fix` passed with 44 checks passed, zero failures and three advisories covering build-code-style, kanban-landed for active task 074 and written-paths.
+
 ### Review
 
 - Round 1, effort 1, roster general. Reviewed 9a41b5773c2e07386c5cba15f865fdd1b6ba17d4. The restated goal matches the task.
 - Counts: 0 bugs, 1 suggestion open (M1, the 1.0.0-beta.24 release notes do not mention the built-in list), 0 nits.
 - Disposition: pending a fix pass for M1. Round files are under `review/round-1/`.
+- Fix pass addressed M1 in the beta.24 release notes.
