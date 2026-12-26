@@ -86,9 +86,3 @@ All eight diagnostics now link to their reference pages. The analyzer overview l
 
 - Round 1: Blocked — open M1, M2
 - Round 2: Done
-
-## Parked
-
-2026-12-26 at merge: gh pr merge failed: GraphQL: Pull Request has merge conflicts (mergePullRequest)
-
-No failing command output.

@@ -53,3 +53,11 @@ The list of rules is repeated by hand in several documents, no rule links to its
 Steven approved filing this on 2026-12-26. It is recommendation T6 of the repository review in task 062. The evidence is in `repo-review/boundaries/` there, and the final wording in `repo-review/disposition.md`.
 
 Short names from the review: C is `tests/timewarp-source-generators-test-console/`.
+
+## Resume note
+
+2026-12-26
+
+```text
+Pull request #84 has merge conflicts with master, because other tasks of the same set merged first. Merge origin/master into this branch, resolve the conflicts so that both sides keep their intent (new or deleted rules on master must be in the one list of rules and in the release table), run the build and the tests, and commit. Do not rebase.
+```
