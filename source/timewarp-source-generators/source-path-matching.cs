@@ -1,21 +1,13 @@
 #region Purpose
-// Path mechanics shared by TW0001, TW0007 and SourceFileOwnership: a literal-safe basename
-// wildcard for excluded_files, and an output-segment test bounded below a known source root.
+// Reads and normalizes source roots and matches output paths and default file suffixes.
 #endregion
 
 #region Design
 // Mechanics, not ownership policy. Each caller keeps its own segment list, case rule and roots use:
 // TW0001 and TW0007 skip obj, bin and artifacts/generated (case-insensitive, NamingRuleOutputSegments);
 // SourceFileOwnership skips obj and goldens (ordinal). Neither list is widened to the other.
-// Basename patterns (excluded_files): "*" matches any run of characters and is the only wildcard.
-// Every other character is literal, so "legacy(*.cs" and "Widget[1]*.cs" mean what they say.
-// Comparison is case-insensitive, and a pattern without "*" is an exact basename. No regex: the
-// two-pointer match keeps one backtrack point, so it is bounded by name length times pattern
-// length and cannot throw on a pattern.
-// The excluded_files list separator is ";" only. TWA0038 exclude_paths splits on both ";"
-// and ",". TWA0053 allowed_prefixes splits only on ",". The excluded_files option has never
-// split on commas, so a comma stays a literal character in a basename (policy B6 from the
-// 055 review, not an oversight).
+// TW0001 exempts Razor code-behind because its name follows the component. TW0007 checks its usings.
+// Normalize collapses "." and ".." lexically without file IO.
 // Output segments: the path is cut below the deepest known root (ProjectDir or RepositoryRoot)
 // that contains it, so a folder named bin, obj or goldens above the checkout does not count.
 // A path under no known root (absent keys, a file outside both roots, a relative path) is tested
@@ -24,7 +16,7 @@
 
 namespace TimeWarp.SourceGenerators;
 
-/// <summary>Basename wildcard and root-bounded output-segment checks shared by the file rules.</summary>
+/// <summary>Default suffix and root-bounded output-segment checks shared by the file rules.</summary>
 internal static class SourcePathMatching
 {
   /// <summary>Output folders TW0001 and TW0007 skip, matched case-insensitively below the root.</summary>
@@ -35,11 +27,11 @@ internal static class SourcePathMatching
   /// <summary>
   /// The TW0001 and TW0007 skip: an output segment below the owning root, or a toolchain temp file.
   /// </summary>
-  public static bool IsNamingRuleOutput(string? path, SourceFileOwnership.Roots roots)
+  public static bool IsNamingRuleOutput(string? path, Roots roots)
   {
     if (string.IsNullOrEmpty(path)) return false;
 
-    string normalized = SourceFileOwnership.Normalize(path!);
+    string normalized = Normalize(path!);
     if (HasOutputSegment(normalized, roots, NamingRuleOutputSegments, StringComparison.OrdinalIgnoreCase))
       return true;
 
@@ -47,13 +39,13 @@ internal static class SourcePathMatching
   }
 
   /// <summary>True when one of <paramref name="segments"/> occurs below the path's owning root.</summary>
-  /// <param name="normalized">A path already passed through <see cref="SourceFileOwnership.Normalize"/>.</param>
+  /// <param name="normalized">A path already passed through <see cref="Normalize"/>.</param>
   /// <param name="roots">Known roots; a null root is not consulted.</param>
   /// <param name="segments">Segments written as "/name/" (a multi-level segment is "/a/b/").</param>
   /// <param name="comparison">The caller's case rule.</param>
   public static bool HasOutputSegment(
     string normalized,
-    SourceFileOwnership.Roots roots,
+    Roots roots,
     IReadOnlyList<string> segments,
     StringComparison comparison)
   {
@@ -70,7 +62,7 @@ internal static class SourcePathMatching
   /// The part of the path below the deepest known root that contains it, or the whole path when
   /// no known root contains it.
   /// </summary>
-  public static string BelowOwningRoot(string normalized, SourceFileOwnership.Roots roots)
+  public static string BelowOwningRoot(string normalized, Roots roots)
   {
     string? owning = null;
     foreach (string? root in new[] { roots.ProjectDir, roots.RepositoryRoot })
@@ -86,70 +78,75 @@ internal static class SourcePathMatching
   public static bool IsUnder(string normalized, string directory) =>
     normalized.StartsWith(directory, StringComparison.OrdinalIgnoreCase);
 
-  /// <summary>Splits an excluded_files value on ";" only, trimming entries and dropping empty ones.</summary>
-  public static string[] SplitExcludedFiles(string? list)
+  private const string RazorSuffix = ".razor.cs";
+  private static readonly string[] DefaultSuffixes =
+  [
+    ".g.cs", ".generated.cs", ".designer.cs", RazorSuffix, "AssemblyInfo.cs", ".AssemblyAttributes.cs"
+  ];
+
+  public static bool IsDefaultException(string fileName, bool skipRazor)
   {
-    if (string.IsNullOrWhiteSpace(list)) return [];
-
-    return
-    [
-      .. list!
-        .Split([';'], StringSplitOptions.RemoveEmptyEntries)
-        .Select(static entry => entry.Trim())
-        .Where(static entry => entry.Length > 0)
-    ];
-  }
-
-  /// <summary>True when the basename matches any pattern.</summary>
-  public static bool MatchesAnyFileName(string? fileName, IEnumerable<string> patterns)
-  {
-    if (string.IsNullOrEmpty(fileName)) return false;
-
-    foreach (string pattern in patterns)
+    foreach (string suffix in DefaultSuffixes)
     {
-      if (MatchesFileName(fileName!, pattern)) return true;
+      if (!skipRazor && suffix == RazorSuffix) continue;
+      if (fileName.EndsWith(suffix, StringComparison.OrdinalIgnoreCase)) return true;
     }
 
     return false;
   }
 
-  /// <summary>
-  /// Case-insensitive basename match where "*" matches any run of characters and every other
-  /// character is literal.
-  /// </summary>
-  public static bool MatchesFileName(string fileName, string pattern)
+  /// <summary>Global option holding the NuGet global packages folder.</summary>
+  public const string NuGetPackageRootKey = "build_property.NuGetPackageRoot";
+
+  /// <summary>Global option holding the consuming project's directory.</summary>
+  public const string ProjectDirKey = "build_property.ProjectDir";
+
+  /// <summary>Global option holding the consuming repository root (TimeWarp convention).</summary>
+  public const string RepositoryRootKey = "build_property.RepositoryRoot";
+
+  /// <summary>Roots read from the options; each is null when its key is absent or empty.</summary>
+  internal sealed record Roots(string? NuGetPackageRoot, string? ProjectDir, string? RepositoryRoot);
+
+  /// <summary>Reads the roots from the tree options, then the global options.</summary>
+  public static Roots ReadRoots(AnalyzerConfigOptions treeOptions, AnalyzerConfigOptions globalOptions) =>
+    new
+    (
+      ReadDirectory(treeOptions, globalOptions, NuGetPackageRootKey),
+      ReadDirectory(treeOptions, globalOptions, ProjectDirKey),
+      ReadDirectory(treeOptions, globalOptions, RepositoryRootKey)
+    );
+
+  /// <summary>Forward slashes, with "." and ".." segments collapsed lexically.</summary>
+  internal static string Normalize(string path)
   {
-    int name = 0;
-    int glob = 0;
-    int starGlob = -1;
-    int starName = 0;
-
-    while (name < fileName.Length)
+    string slashed = path.Replace('\\', '/');
+    bool rooted = slashed.StartsWith("/", StringComparison.Ordinal);
+    List<string> segments = [];
+    foreach (string segment in slashed.Split('/'))
     {
-      if (glob < pattern.Length && pattern[glob] == '*')
+      if (segment.Length == 0 || segment == ".") continue;
+      if (segment == ".." && segments.Count > 0 && segments[segments.Count - 1] != "..")
       {
-        starGlob = glob++;
-        starName = name;
+        segments.RemoveAt(segments.Count - 1);
         continue;
       }
 
-      if (glob < pattern.Length && SameCharacter(pattern[glob], fileName[name]))
-      {
-        glob++;
-        name++;
-        continue;
-      }
-
-      if (starGlob < 0) return false;
-
-      glob = starGlob + 1;
-      name = ++starName;
+      segments.Add(segment);
     }
 
-    while (glob < pattern.Length && pattern[glob] == '*') glob++;
-    return glob == pattern.Length;
+    string joined = string.Join("/", segments);
+    return rooted ? "/" + joined : joined;
   }
 
-  private static bool SameCharacter(char left, char right) =>
-    left == right || char.ToUpperInvariant(left) == char.ToUpperInvariant(right);
+  private static string? ReadDirectory(AnalyzerConfigOptions treeOptions, AnalyzerConfigOptions globalOptions, string key)
+  {
+    if (!treeOptions.TryGetValue(key, out string? value) || string.IsNullOrWhiteSpace(value))
+      globalOptions.TryGetValue(key, out value);
+
+    if (string.IsNullOrWhiteSpace(value)) return null;
+
+    string normalized = Normalize(value!.Trim());
+    if (normalized.Length == 0) return null;
+    return normalized.EndsWith("/", StringComparison.Ordinal) ? normalized : normalized + "/";
+  }
 }

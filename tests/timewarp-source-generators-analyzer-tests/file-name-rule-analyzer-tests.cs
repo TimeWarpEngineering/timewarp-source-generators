@@ -16,9 +16,7 @@ internal static class FileNameRuleAnalyzerTests
   public static readonly (string Name, Func<Task> Body)[] Cases =
   [
     ("TW0001 reports a PascalCase basename", PascalCaseBasename_Should_ReportTw0001),
-    ("TW0001 skips kebab and multi-dot kebab names", KebabNames_Should_NotReport),
-    ("TW0001 excluded_files skips only the listed file", ExcludedFile_Should_NotReport),
-    ("TW0001 excluded_files reads the tree options", TreeScopedExclusion_Should_ApplyToItsPathOnly)
+    ("TW0001 skips kebab and multi-dot kebab names", KebabNames_Should_NotReport)
   ];
 
   private const string Source =
@@ -56,42 +54,11 @@ internal static class FileNameRuleAnalyzerTests
     return Task.CompletedTask;
   }
 
-  public static Task ExcludedFile_Should_NotReport()
-  {
-    Dictionary<string, string> options = new()
-    {
-      ["dotnet_diagnostic.TW0001.excluded_files"] = "PascalCase.cs; Legacy*.cs"
-    };
-
-    ImmutableArray<Diagnostic> diagnostics = Run(
-      ["/repo/src/PascalCase.cs", "/repo/src/LegacyWidget.cs", "/repo/src/OtherWidget.cs"],
-      TestAnalyzerConfig.Shared(options));
-
-    ExpectFiles(diagnostics, ["/repo/src/OtherWidget.cs"], "Listed names are skipped; an unlisted PascalCase file still reports.");
-    return Task.CompletedTask;
-  }
-
-  public static Task TreeScopedExclusion_Should_ApplyToItsPathOnly()
-  {
-    TestAnalyzerConfig config = TestAnalyzerConfig.Scoped(
-      global: null,
-      trees: new(StringComparer.Ordinal)
-      {
-        ["/repo/legacy/PascalCase.cs"] = new() { ["DOTNET_DIAGNOSTIC.tw0001.EXCLUDED_FILES"] = "PascalCase.cs" }
-      });
-
-    ImmutableArray<Diagnostic> diagnostics = Run(["/repo/legacy/PascalCase.cs", "/repo/src/PascalCase.cs"], config);
-
-    ExpectFiles(diagnostics, ["/repo/src/PascalCase.cs"], "The exclusion on one tree does not reach another tree.");
-    return Task.CompletedTask;
-  }
-
-  private static ImmutableArray<Diagnostic> Run(string[] paths, TestAnalyzerConfig? config = null)
+  private static ImmutableArray<Diagnostic> Run(string[] paths)
   {
     GeneratorDriverRunResult result = AnalyzerTestDriver.RunGenerators(
       new FileNameRuleAnalyzer(),
-      [.. paths.Select(path => (path, Source))],
-      config);
+      [.. paths.Select(path => (path, Source))]);
     GeneratorRunResult run = result.Results.Single();
     Expect.Equal(0, run.GeneratedSources.Length, "TW0001 emits diagnostics only.");
     return run.Diagnostics;

@@ -4,6 +4,8 @@ See the [analyzer reference](./developer/reference/analyzers/overview.md) for cu
 
 ## 1.0.0-beta.24
 
+**Breaking change (task 076).** We removed `excluded_files` from TW0001 and TW0007 and `exclude_paths` from TWA0038. The analyzers silently ignore existing entries. To keep an exclusion, set the rule’s severity to `none` in an `.editorconfig` section matching the affected files, for example `dotnet_diagnostic.TW0007.severity = none`. Each new suppression counts toward the audit, so raise the repository’s suppression baseline accordingly. TW0007 now checks using directives in `*.razor.cs` files.
+
 TWA0004, TWA0023, TWA0055, TW0001 and TW0007 now skip source files under the NuGet package root (task 065). You can remove exclusions added solely for those files. When both the project directory and `$(RepositoryRoot)` are known, these rules also skip files whose absolute paths fall outside both roots. Each rule keeps its existing list of output folders to skip.
 
 TWA0053 now allows comments in a Purpose, Design or Open Questions region only before its first code token (task 074). Wrapping a type in a Design region no longer hides comments inside the type. To turn off TWA0053 for a folder, set `dotnet_diagnostic.TWA0053.severity = none` in the matching `.editorconfig` section. TWA0054 matching is unchanged. Bare references such as `task 055` remain allowed.

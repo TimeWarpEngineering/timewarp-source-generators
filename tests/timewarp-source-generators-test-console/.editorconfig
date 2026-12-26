@@ -6,8 +6,9 @@ root = true
 
 # TW0001 is on by default at Info; error makes a false positive fail the smoke build.
 dotnet_diagnostic.TW0001.severity = error
-# excluded_files takes one name: the compiler ends a value at the first ';' or '#'.
-dotnet_diagnostic.TW0001.excluded_files = PascalCaseTest.cs
 # TW0007 is on by default; error makes a false positive fail the smoke build.
 dotnet_diagnostic.TW0007.severity = error
 dotnet_diagnostic.TW0007.filename = global-usings.cs
+
+[PascalCaseTest.cs]
+dotnet_diagnostic.TW0001.severity = none

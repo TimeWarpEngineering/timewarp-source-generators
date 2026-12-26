@@ -13,6 +13,9 @@
     "tests/timewarp-source-generators-analyzer-tests/timewarp-source-generators-analyzer-tests.csproj": {
       "RS0030": 1
     },
+    "tests/timewarp-source-generators-test-console/.editorconfig": {
+      "TW0001": 1
+    },
     "tests/timewarp-source-generators-test-console/timewarp-source-generators-test-console.csproj": {
       "RS0030": 1
     },

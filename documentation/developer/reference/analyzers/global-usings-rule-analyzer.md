@@ -29,12 +29,11 @@ Not reported:
 - generated files, `TemporaryGeneratedFile_*` files, and files in an `obj/`, `bin/`, or `artifacts/generated/` folder below the project directory or `$(RepositoryRoot)`. An ancestor folder above the checkout with one of those names does not count. When neither root contains the file, the whole path is checked.
 - the configured global-usings file itself (default `global-usings.cs`)
 - files under the NuGet package root, plus files whose absolute paths fall outside both the project directory and `$(RepositoryRoot)` when both roots are known
-- files listed in `dotnet_diagnostic.TW0007.excluded_files`
 - a file whose text starts with `#!` (a runfile; its usings stay in the file)
 
 ## Move a reported using
 
-If a runfile pulls in a file with `#:include`, keep the included file’s usings in place. The included file has no `#!` line of its own, so TW0007 still reports its usings. The runfile cannot see the project’s `global-usings.cs`. Add the included file’s name to `dotnet_diagnostic.TW0007.excluded_files` or set `dotnet_diagnostic.TW0007.severity = none` in an `.editorconfig` section for that file.
+If a runfile pulls in a file with `#:include`, keep the included file’s usings in place. The included file has no `#!` line of its own, so TW0007 still reports its usings. The runfile cannot see the project’s `global-usings.cs`. Set `dotnet_diagnostic.TW0007.severity = none` in an `.editorconfig` section for that file.
 
 For ordinary project files, follow these steps.
 
@@ -64,12 +63,11 @@ dotnet_diagnostic.TW0007.filename = GlobalUsings.cs
 ### Exceptions
 
 ```ini
-dotnet_diagnostic.TW0007.excluded_files = *.KeepUsings.cs
+[*.KeepUsings.cs]
+dotnet_diagnostic.TW0007.severity = none
 ```
 
-Each entry is a file name. The analyzer splits the value on `;`, and a comma is part of the name. In an `.editorconfig` file the compiler ends the value at the first `;` or `#`, so only one entry reaches the analyzer. For several files, turn the rule off in a section such as `[{Program,legacy-usings}.cs]` with `dotnet_diagnostic.TW0007.severity = none`. `*` is the only wildcard, every other character is literal, and matching ignores case.
-
-Default exceptions include generated and designer patterns (`*.g.cs`, `*.Generated.cs`, `*.designer.cs`, `*.razor.cs`, assembly-info / GlobalUsings.g.cs).
+TW0007 skips `*.g.cs`, `*.generated.cs`, `*.designer.cs`, `*AssemblyInfo.cs` and `*.AssemblyAttributes.cs` regardless of case, even with `generated_code = false`. TW0007 checks usings in Razor code-behind files (`*.razor.cs`).
 
 ## Implementation Details
 

@@ -67,28 +67,21 @@ dotnet_diagnostic.TW0001.severity = suggestion
 
 ### Exception Patterns
 
-Exclude one file name pattern from the rule:
-
-```ini
-dotnet_diagnostic.TW0001.excluded_files = Legacy*.cs
-```
-
-Each entry is a file name, not a path. `*` matches any run of characters and is the only wildcard. Every other character is literal, so `legacy(*.cs` and `Widget[1]*.cs` match names that contain `(` and `[1]`. Matching ignores case, and an entry without `*` is an exact file name.
-
-The analyzer splits the value on `;`, and a comma is part of a name. In an `.editorconfig` file, though, the compiler reads `;` and `#` as the start of a comment, so the value ends there. `excluded_files = Program.cs;Startup.cs` reaches the analyzer as `Program.cs`, and `Startup.cs` is still reported. To exclude several files, turn the rule off in a section that names them:
+Disable TW0001 for selected names in an `.editorconfig` section.
 
 ```ini
 [{Program,Startup}.cs]
 dotnet_diagnostic.TW0001.severity = none
 
-[*.Designer.cs]
+[Legacy*.cs]
 dotnet_diagnostic.TW0001.severity = none
 ```
 
 A section without `/` matches that file name in every folder.
 
-The rule checks only `.cs` files. Default exceptions, applied before `excluded_files`:
-- Generated files (`*.g.cs`, `*.Generated.cs`, `*.generated.cs`, `*.designer.cs`, `*.Designer.cs`, `*.GlobalUsings.g.cs`)
+The rule checks only `.cs` files. The default exceptions ignore case.
+
+- Generated files (`*.g.cs`, `*.generated.cs`, `*.designer.cs`)
 - Razor component code-behind files (`*.razor.cs`) - must match their `.razor` file names
 - Assembly metadata (`*AssemblyInfo.cs`, `*.AssemblyAttributes.cs`)
 

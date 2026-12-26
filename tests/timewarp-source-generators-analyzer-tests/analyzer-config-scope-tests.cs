@@ -4,7 +4,7 @@
 
 #region Design
 // TWA0038 reads max_lines from the tree options only, and its ownership roots tree-first with a
-// global fallback (SourceFileOwnership.ReadRoots), so it shows both scopes. Each case runs two or
+// global fallback (SourcePathMatching.ReadRoots), so it shows both scopes. Each case runs two or
 // more trees in one compilation and checks which file reports, not only how many.
 // Files are 600 lines against the default 500-line limit.
 #endregion
@@ -41,13 +41,13 @@ internal static class AnalyzerConfigScopeTests
     TestAnalyzerConfig config = TestAnalyzerConfig.Scoped(
       global: new()
       {
-        [SourceFileOwnership.ProjectDirKey] = "/repo/app/",
-        [SourceFileOwnership.RepositoryRootKey] = "/repo/"
+        [SourcePathMatching.ProjectDirKey] = "/repo/app/",
+        [SourcePathMatching.RepositoryRootKey] = "/repo/"
       },
       trees: new(StringComparer.Ordinal)
       {
         // Tree value wins for RepositoryRoot; ProjectDir still falls back to the global value.
-        ["/vendor/owned/big.cs"] = new() { [SourceFileOwnership.RepositoryRootKey] = "/vendor/" }
+        ["/vendor/owned/big.cs"] = new() { [SourcePathMatching.RepositoryRootKey] = "/vendor/" }
       });
 
     ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(config, "/vendor/owned/big.cs", "/vendor/other/big.cs", "/repo/app/big.cs");
@@ -62,15 +62,6 @@ internal static class AnalyzerConfigScopeTests
     TestAnalyzerConfig none = TestAnalyzerConfig.Scoped(global: null, trees: null);
     ImmutableArray<Diagnostic> bare = await AnalyzeAsync(none, "/vendor/other/big.cs");
     ExpectPaths(bare, ["/vendor/other/big.cs"], "With no options anywhere the outside-roots rule is off.");
-
-    TestAnalyzerConfig treeWithoutRoots = TestAnalyzerConfig.Scoped(
-      global: null,
-      trees: new(StringComparer.Ordinal)
-      {
-        ["/vendor/other/big.cs"] = new() { [FileLengthAnalyzer.ExcludePathsOptionKey] = "nothing/**" }
-      });
-    ImmutableArray<Diagnostic> unrelated = await AnalyzeAsync(treeWithoutRoots, "/vendor/other/big.cs");
-    ExpectPaths(unrelated, ["/vendor/other/big.cs"], "Tree options without root keys fall back to an empty global map.");
   }
 
   public static async Task OptionKeys_Should_BeCaseInsensitive()
