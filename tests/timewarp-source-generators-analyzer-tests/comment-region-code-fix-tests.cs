@@ -18,6 +18,7 @@ internal static class CommentRegionCodeFixTests
     ("code fix removes one comment", CodeFix_Should_RemoveOneComment),
     ("full-line comment leaves no blank line", FullLineComment_Should_LeaveNoBlankLine),
     ("trailing comment leaves no trailing space", TrailingComment_Should_LeaveNoTrailingSpace),
+    ("trailing doc comment keeps the line break", TrailingDocComment_Should_KeepLineBreak),
     ("block comment line leaves no blank line", BlockCommentLine_Should_LeaveNoBlankLine),
     ("block comment before code keeps the indent", LeadingBlockComment_Should_KeepTheIndent),
     ("doc comment leaves the member indent", DocComment_Should_LeaveMemberIndent),
@@ -93,6 +94,16 @@ internal static class CommentRegionCodeFixTests
       """;
 
     await ExpectRemovedAsync(source, expected, "A trailing comment leaves no trailing space.");
+  }
+
+  public static async Task TrailingDocComment_Should_KeepLineBreak()
+  {
+    foreach (string lineBreak in new[] { "\n", "\r\n" })
+    {
+      string source = $"public class A; /// <summary>Remove me.</summary>{lineBreak}public class B;";
+      string expected = $"public class A;{lineBreak}public class B;";
+      await ExpectRemovedAsync(source, expected, "Removing a trailing doc comment keeps the declarations on separate lines.");
+    }
   }
 
   public static async Task BlockCommentLine_Should_LeaveNoBlankLine()

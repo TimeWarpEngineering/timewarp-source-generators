@@ -1,9 +1,8 @@
 #region Purpose
-// Matches since, until, from, before, as of, and a bare task id in comment text.
+// Matches since, until, from, before, as of, and a parenthesized date or task id in comment text.
 #endregion
 
 #region Design
-// The phrases are ganda task 752's source-comments Design region (that task had not merged).
 // One forward pass, case-insensitive, first match wins, non-overlapping. A keyword needs a
 // following id or YYYY-MM-DD. A parenthesized id or date is the same tokens between parentheses.
 // An id is three or more digits, or that plus a hyphen and three more digits.
@@ -21,7 +20,7 @@ namespace TimeWarp.SourceGenerators;
 /// <summary>One dating or task-number span inside a comment.</summary>
 internal readonly record struct CommentDateMatch(int Start, int Length);
 
-/// <summary>Finds dating and task-number spans with the same phrases as ganda source-comments.</summary>
+/// <summary>Finds dating and task-number spans for TWA0054.</summary>
 internal static class CommentDating
 {
   /// <summary>Appends non-overlapping matches in <paramref name="text"/>.</summary>

@@ -138,7 +138,7 @@ internal static class CommentRegionAnalyzerTests
       """
       #!/usr/bin/env dotnet
       #:package TimeWarp.Nuru@1.0.0
-      #pragma warning restore CS1591
+      #pragma warning restore CS1591 // Require documentation again after the generated declarations.
       #if false
       // hidden
       #endif

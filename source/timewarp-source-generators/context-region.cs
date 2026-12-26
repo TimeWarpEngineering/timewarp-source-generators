@@ -6,9 +6,6 @@
 // The name is the directive's preprocessing message, read from the structured trivia. C# allows
 // whitespace between '#' and 'region', so a text search for "#region" misses "# region Purpose".
 // The name is exact and case-sensitive: "#region purpose" is not a context region.
-// The code-fix assembly keeps its own comment predicate: it cannot reference this assembly
-// (this assembly builds after it), and this assembly must not reference Workspaces (RS1038).
-// A test asserts both predicates agree on every trivia kind a parsed file produces.
 #endregion
 
 namespace TimeWarp.SourceGenerators;

@@ -7,15 +7,16 @@
 // dotnet_diagnostic.TWA0054.severity to none, including a folder section, to opt out.
 // TWA0053 reports line, block, and XML doc trivia outside the three regions. Directives
 // (#pragma, #region, #if, #:package) and a shebang are not comments, so they are not trivia
-// of those four kinds. Generated trees are skipped by GeneratedCodeAnalysisFlags.None.
+// of those four kinds. We skip comments within directives so a suppression can carry its reason.
+// Generated trees are skipped by GeneratedCodeAnalysisFlags.None.
 // SourceFileOwnership skips files the consuming repo does not own, the same test as TWA0038.
 // dotnet_diagnostic.TWA0053.allowed_prefixes is a ';' or ',' list of prefixes of the text after
 // "//". Absent, the only prefix is the auto-generated header marker. A set value replaces it.
 // A region name is read once per directive from its structured trivia (ContextRegion), so
 // "# region Design" counts. Any enclosing context region shelters a comment, even one that also
 // holds declarations, and a nested non-context region keeps the outer context.
-// TWA0054 reads comment text inside the three regions only. Phrases live in CommentDating and
-// match ganda source-comments. A comment outside a region is TWA0053 and is not dated again.
+// TWA0054 reads comment text inside the three regions only. CommentDating defines its grammar.
+// A comment outside a region is TWA0053 and is not dated again.
 #endregion
 
 #region Open Questions
