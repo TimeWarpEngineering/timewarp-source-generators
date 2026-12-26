@@ -1,5 +1,5 @@
 #region Purpose
-// TWA0023 parameter dispatch: explicit receivers, lambdas, local functions, and partial pairs,
+// TWA0023 parameter dispatch: framework wrappers, explicit receivers, lambdas, local functions, and partial pairs,
 // each pinned by exact count and span, in one file and split across files.
 #endregion
 
@@ -16,6 +16,7 @@ internal static class TypeStemIdentifierParameterAnalyzerTests
 
   public static readonly (string Name, Func<Task> Body)[] Cases =
   [
+    ("tasks, spans, memory, tuples and queries are skipped", FrameworkWrappers_Should_BeClean),
     ("setter value is skipped", SetterValue_Should_BeSkipped),
     ("event accessor values are skipped", EventValues_Should_BeSkipped),
     ("indexer and its parameter are skipped", Indexer_Should_BeSkipped),
@@ -32,6 +33,40 @@ internal static class TypeStemIdentifierParameterAnalyzerTests
     ("partial pairs across files warn once", PartialPairsAcrossFiles_Should_ReportOnce),
     ("single and split inputs agree", SingleAndSplitInputs_Should_Agree),
   ];
+
+  public static Task FrameworkWrappers_Should_BeClean() => Clean(
+    """
+    #region Purpose
+    // Role names stay valid across generic arities and nested tuple representations.
+    #endregion
+    using System;
+    using System.Linq;
+    using System.Threading.Tasks;
+
+    // The fixture omits the assembly that defines IQueryable.
+    namespace System.Linq
+    {
+      public interface IQueryable<T> { }
+    }
+
+    public class Sample
+    {
+      public void Use(
+        Task completion,
+        Task<int> count,
+        ValueTask flush,
+        ValueTask<int> bytesRead,
+        Span<byte> destination,
+        ReadOnlySpan<byte> source,
+        Memory<byte> buffer,
+        ReadOnlyMemory<byte> payload,
+        Tuple<int, int> range,
+        ValueTuple<int, int> position,
+        (int, int, int, int, int, int, int, int, int) matrix,
+        IQueryable<int> ids)
+      { }
+    }
+    """);
 
   public static Task SetterValue_Should_BeSkipped() => Flag(
     """

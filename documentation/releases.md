@@ -8,6 +8,8 @@ See the [analyzer reference](./developer/reference/analyzers/overview.md) for cu
 
 TWA0004, TWA0023, TWA0055, TW0001 and TW0007 now skip source files under the NuGet package root (task 065). You can remove exclusions added solely for those files. When both the project directory and `$(RepositoryRoot)` are known, these rules also skip files whose absolute paths fall outside both roots. Each rule keeps its existing list of output folders to skip.
 
+TWA0023 now skips every type declared in `System.Collections` or its child namespaces, including comparers and enumerators (task 075). It also skips `IGrouping`, `ILookup`, `IOrderedEnumerable` and `Lazy`. You can remove `[TypeStemIdentifier]` attributes and TWA0023 pragmas used solely for these types.
+
 TWA0053 now allows comments in a Purpose, Design or Open Questions region only before its first code token (task 074). Wrapping a type in a Design region no longer hides comments inside the type. To turn off TWA0053 for a folder, set `dotnet_diagnostic.TWA0053.severity = none` in the matching `.editorconfig` section. TWA0054 matching is unchanged. Bare references such as `task 055` remain allowed.
 
 The package now emits an internal `TimeWarp.SourceGenerators.TypeStemIdentifierAttribute` for fields, properties and parameters (task 070). TWA0023 still matches the attribute by simple name, so existing copies keep working. You can delete your copy when convenient and import `TimeWarp.SourceGenerators` to use the generated attribute.
