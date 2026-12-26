@@ -16,6 +16,7 @@ Checked the generator, analyzer, fixture and both docs against the review descri
 - Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session c991deb2-7f50-4f00-918a-869629c31fe1, max-turns 80, artifacts verdict.json — 2026-12-26T17:18:23Z
 
 - Fix pass 2 addressed M1 in four overview pages and M2 in the unreleased beta.24 notes.
+- Implement oracle: implement-fix-2 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-26T17:20:26Z
 
 ## Results
 
