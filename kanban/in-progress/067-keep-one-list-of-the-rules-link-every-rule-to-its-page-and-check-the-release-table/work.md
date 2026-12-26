@@ -32,6 +32,7 @@ The list of rules is repeated by hand in several documents, no rule links to its
 - Implement oracle: implement-fix-2 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-26T17:06:43Z
 
 - 2026-12-27, resumed PR #84 and resolved eight conflicts with origin/master at 44c5f8a. Both opt-out attributes and the directive-line comment exception are documented. The set of rule IDs stayed the same.
+- Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T18:01:18Z
 
 ## Results
 
