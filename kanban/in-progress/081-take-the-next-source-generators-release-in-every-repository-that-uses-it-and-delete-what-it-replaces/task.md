@@ -26,11 +26,11 @@ Steven decided on 2026-12-26:
 
 ## Checklist
 
-- [ ] **RR-x-01:** Five of eight rules report on NuGet package source files; this blocked the Flexbox and Mediator refreshes.
-- [ ] **RR-typestem-02:** Ten repositories declare the opt-out attribute themselves, 16 copies, though the package emits the TWA0055 one.
-- [ ] **RR-basecall-02:** Framework bases that must not be called are re-listed per consumer, and the fix inserts the call.
-- [ ] **RR-filerules-01:** `excluded_files` repeats what a `severity = none` section does, and escapes the suppression audit.
-- [ ] **RR-regions-01:** One Design region around a whole file turns TWA0053 off; terminal does it in 104 files.
+- [x] **RR-x-01:** Five of eight rules report on NuGet package source files; this blocked the Flexbox and Mediator refreshes.
+- [x] **RR-typestem-02:** Ten repositories declare the opt-out attribute themselves, 16 copies, though the package emits the TWA0055 one.
+- [x] **RR-basecall-02:** Framework bases that must not be called are re-listed per consumer, and the fix inserts the call.
+- [x] **RR-filerules-01:** `excluded_files` repeats what a `severity = none` section does, and escapes the suppression audit.
+- [x] **RR-regions-01:** One Design region around a whole file turns TWA0053 off; terminal does it in 104 files.
 
 ## Notes from the review
 
