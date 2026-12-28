@@ -88,7 +88,7 @@ internal sealed class TestCommand : ICommand<Unit>
       if (!options.Coverage)
       {
         CommandResult command = DotNet.Run()
-          .WithProject(testProjectPath)
+          .WithTarget(RunTarget.Project(testProjectPath))
           .WithConfiguration("Release")
           .WithNoBuild()
           .WithWorkingDirectory(repoRoot)
