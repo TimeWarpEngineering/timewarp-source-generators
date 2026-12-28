@@ -23,7 +23,7 @@ Steven decided on 2026-12-26:
 
 ## Checklist
 
-- [ ] **RR-packaging-02:** Evidence gap: A and F do not pass the shipped rules (232 TWA0023, 100 TWA0053, 1 TWA0054) and nothing says whether they should. **In this task: steps 2 and 3.**
+- [x] **RR-packaging-02:** Evidence gap: A and F do not pass the shipped rules (232 TWA0023, 100 TWA0053, 1 TWA0054) and nothing says whether they should. **In this task: steps 2 and 3.**
   - Where: `Directory.Build.props:47-56`; `.editorconfig:292-296`; A and F.
   - Fix: clean the reported comments and names, then turn on TWA0053, TWA0054 and TWA0023. Count the reports again first.
 
