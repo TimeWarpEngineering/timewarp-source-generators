@@ -66,8 +66,12 @@ Updated Amuru and Amuru.Tools to 3.0.0-beta.20, Terminal to 2.0.0-beta.11, and N
 
 ### Review
 
-- Round 1, effort 1, reviewer general, on 8b45ebb: 2 open findings (M1 bug, M2 nit). No disposition yet. A fix pass is requested. Record is under `review/round-1/`.
+- Round 1, effort 1, reviewer general, on 8b45ebb: 2 open findings (M1 bug, M2 nit). A fix pass was requested. Record is under `review/round-1/`.
+- Round 2, effort 1, reviewer general, on 033ae99: M1 and M2 fixed, no new findings. Record is under `review/round-2/`.
+- Final counts: bug 0 open, 1 fixed; nit 0 open, 1 fixed; no wontfix.
+- Disposition: clean.
 
 ## Review
 
 - Round 1: Blocked — open M1, M2
+- Round 2: Done
