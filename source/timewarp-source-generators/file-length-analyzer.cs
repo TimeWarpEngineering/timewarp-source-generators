@@ -18,20 +18,16 @@
 
 namespace TimeWarp.SourceGenerators;
 
-/// <summary>Roslyn analyzer for TWA0038: a source file is longer than the line limit.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public class FileLengthAnalyzer : DiagnosticAnalyzer
 {
-  /// <summary>Diagnostic identifier TWA0038.</summary>
   public const string DiagnosticId = "TWA0038";
 
-  /// <summary>Line limit when .editorconfig does not set <see cref="MaximumLinesOptionKey"/>.</summary>
   public const int DefaultMaximumLines = 500;
 
-  /// <summary>.editorconfig key that overrides <see cref="DefaultMaximumLines"/> for a tree.</summary>
   public const string MaximumLinesOptionKey = "dotnet_diagnostic.TWA0038.max_lines";
 
-  private static readonly DiagnosticDescriptor Rule =
+  private static readonly DiagnosticDescriptor RuleDiagnosticDescriptor =
     new
     (
       DiagnosticId,
@@ -44,10 +40,8 @@ public class FileLengthAnalyzer : DiagnosticAnalyzer
       helpLinkUri: "https://github.com/TimeWarpEngineering/timewarp-source-generators/blob/master/documentation/developer/reference/analyzers/file-length-analyzer.md"
     );
 
-  /// <summary>Diagnostics this analyzer reports.</summary>
-  public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(Rule);
+  public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(RuleDiagnosticDescriptor);
 
-  /// <summary>Registers the syntax-tree action that reports TWA0038.</summary>
   public override void Initialize(AnalysisContext context)
   {
     context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
@@ -55,38 +49,37 @@ public class FileLengthAnalyzer : DiagnosticAnalyzer
     context.RegisterSyntaxTreeAction(AnalyzeTree);
   }
 
-  /// <summary>Line count as `wc -l` reports it: a trailing line break does not add a line.</summary>
-  internal static int CountLines(SourceText text)
+  internal static int CountLines(SourceText sourceText)
   {
-    int count = text.Lines.Count;
-    if (count > 0 && text.Lines[count - 1].Span.IsEmpty) count--;
+    int count = sourceText.Lines.Count;
+    if (count > 0 && sourceText.Lines[count - 1].Span.IsEmpty) count--;
     return count;
   }
 
-  private static void AnalyzeTree(SyntaxTreeAnalysisContext context)
+  private static void AnalyzeTree(SyntaxTreeAnalysisContext syntaxTreeAnalysisContext)
   {
-    string filePath = context.Tree.FilePath;
-    AnalyzerConfigOptionsProvider provider = context.Options.AnalyzerConfigOptionsProvider;
-    AnalyzerConfigOptions options = provider.GetOptions(context.Tree);
+    string filePath = syntaxTreeAnalysisContext.Tree.FilePath;
+    AnalyzerConfigOptionsProvider analyzerConfigOptionsProvider = syntaxTreeAnalysisContext.Options.AnalyzerConfigOptionsProvider;
+    AnalyzerConfigOptions analyzerConfigOptions = analyzerConfigOptionsProvider.GetOptions(syntaxTreeAnalysisContext.Tree);
 
-    SourcePathMatching.Roots roots = SourcePathMatching.ReadRoots(options, provider.GlobalOptions);
+    SourcePathMatching.Roots roots = SourcePathMatching.ReadRoots(analyzerConfigOptions, analyzerConfigOptionsProvider.GlobalOptions);
     if (!SourceFileOwnership.IsOwned(filePath, roots)) return;
 
-    int maximumLines = MaximumLines(options);
-    int lineCount = CountLines(context.Tree.GetText(context.CancellationToken));
+    int maximumLines = MaximumLines(analyzerConfigOptions);
+    int lineCount = CountLines(syntaxTreeAnalysisContext.Tree.GetText(syntaxTreeAnalysisContext.CancellationToken));
     if (lineCount <= maximumLines) return;
 
-    SyntaxToken firstToken = context.Tree.GetRoot(context.CancellationToken).GetFirstToken();
-    Location location = firstToken.RawKind == 0
-      ? Location.Create(context.Tree, new TextSpan(0, 0))
-      : firstToken.GetLocation();
+    SyntaxToken firstSyntaxToken = syntaxTreeAnalysisContext.Tree.GetRoot(syntaxTreeAnalysisContext.CancellationToken).GetFirstToken();
+    Location location = firstSyntaxToken.RawKind == 0
+      ? Location.Create(syntaxTreeAnalysisContext.Tree, new TextSpan(0, 0))
+      : firstSyntaxToken.GetLocation();
 
     string fileName = Path.GetFileName(filePath);
-    context.ReportDiagnostic(Diagnostic.Create(Rule, location, fileName, lineCount, maximumLines));
+    syntaxTreeAnalysisContext.ReportDiagnostic(Diagnostic.Create(RuleDiagnosticDescriptor, location, fileName, lineCount, maximumLines));
   }
 
-  private static int MaximumLines(AnalyzerConfigOptions options) =>
-    options.TryGetValue(MaximumLinesOptionKey, out string? value)
+  private static int MaximumLines(AnalyzerConfigOptions analyzerConfigOptions) =>
+    analyzerConfigOptions.TryGetValue(MaximumLinesOptionKey, out string? value)
     && int.TryParse(value?.Trim(), out int parsed)
     && parsed > 0
       ? parsed

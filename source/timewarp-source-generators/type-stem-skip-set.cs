@@ -10,38 +10,36 @@
 
 namespace TimeWarp.SourceGenerators;
 
-/// <summary>Types TWA0023 does not check: primitives, value-like types, OneOf and untyped boxes.</summary>
 internal static class TypeStemSkipSet
 {
-  /// <summary>True when the identifier of a value of this type is not checked.</summary>
-  public static bool Contains(ITypeSymbol type)
+  public static bool Contains(ITypeSymbol typeSymbol)
   {
-    if (type.TypeKind is TypeKind.Error or TypeKind.TypeParameter or TypeKind.Pointer
+    if (typeSymbol.TypeKind is TypeKind.Error or TypeKind.TypeParameter or TypeKind.Pointer
         or TypeKind.FunctionPointer or TypeKind.Dynamic or TypeKind.Array)
     {
       return true;
     }
 
-    if (IsPrimitiveSpecialType(type.SpecialType)) return true;
+    if (IsPrimitiveSpecialType(typeSymbol.SpecialType)) return true;
 
-    if (type is not INamedTypeSymbol named) return false;
+    if (typeSymbol is not INamedTypeSymbol namedTypeSymbol) return false;
 
-    string namespaceName = named.ContainingNamespace.ToDisplayString();
+    string namespaceName = namedTypeSymbol.ContainingNamespace.ToDisplayString();
     if (namespaceName == "System.Collections" ||
         namespaceName.StartsWith("System.Collections.", StringComparison.Ordinal))
       return true;
 
     return namespaceName switch
     {
-      "System" => named.Name is
+      "System" => namedTypeSymbol.Name is
         "Guid" or "DateTime" or "DateTimeOffset" or "DateOnly" or "TimeOnly" or "TimeSpan" or
         "Span" or "ReadOnlySpan" or "Memory" or "ReadOnlyMemory" or "Lazy" or
         "Action" or "Func" or "ValueTuple" or "Tuple",
-      "System.Linq" => named.Name is "IQueryable" or "IGrouping" or "ILookup" or "IOrderedEnumerable",
-      "System.Threading.Tasks" => named.Name is "Task" or "ValueTask",
-      "System.Text.Json" => named.Name == "JsonElement",
-      "Microsoft.AspNetCore.Components" => named.Name == "EventCallback",
-      "OneOf" => named.Name is "OneOf" or "OneOfBase",
+      "System.Linq" => namedTypeSymbol.Name is "IQueryable" or "IGrouping" or "ILookup" or "IOrderedEnumerable",
+      "System.Threading.Tasks" => namedTypeSymbol.Name is "Task" or "ValueTask",
+      "System.Text.Json" => namedTypeSymbol.Name == "JsonElement",
+      "Microsoft.AspNetCore.Components" => namedTypeSymbol.Name == "EventCallback",
+      "OneOf" => namedTypeSymbol.Name is "OneOf" or "OneOfBase",
       _ => false
     };
   }

@@ -22,26 +22,20 @@
 
 namespace TimeWarp.SourceGenerators;
 
-/// <summary>Deletes the comment TWA0053 reported and the whitespace that belongs to it. A comment between two tokens leaves one space.</summary>
 [ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(CommentRegionCodeFixProvider))]
 [Shared]
 public sealed class CommentRegionCodeFixProvider : CodeFixProvider
 {
-  /// <summary>Diagnostic this provider fixes. Matches <c>CommentRegionAnalyzer.OutsideRegionDiagnosticId</c>.</summary>
   public const string FixableDiagnosticId = "TWA0053";
 
   private const string Title = "Remove comment";
 
-  /// <summary>Equivalence key BatchFixer uses to group remove-comment actions.</summary>
   internal const string EquivalenceKey = Title;
 
-  /// <summary>Diagnostics this provider fixes.</summary>
   public override ImmutableArray<string> FixableDiagnosticIds => [FixableDiagnosticId];
 
-  /// <summary>Fix-all for a document, a project, and a solution.</summary>
   public override FixAllProvider GetFixAllProvider() => WellKnownFixAllProviders.BatchFixer;
 
-  /// <summary>Registers one remove-comment action for each TWA0053 diagnostic.</summary>
   public override Task RegisterCodeFixesAsync(CodeFixContext context)
   {
     foreach (Diagnostic diagnostic in context.Diagnostics)
@@ -64,50 +58,50 @@ public sealed class CommentRegionCodeFixProvider : CodeFixProvider
     Diagnostic diagnostic,
     CancellationToken cancellationToken)
   {
-    SyntaxNode? root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
-    if (root is null) return document;
+    SyntaxNode? rootSyntaxNode = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
+    if (rootSyntaxNode is null) return document;
 
     int start = diagnostic.Location.SourceSpan.Start;
-    SyntaxTrivia trivia = root.FindTrivia(start);
-    if (trivia.SpanStart != start || !ContextRegion.IsComment(trivia)) return document;
+    SyntaxTrivia syntaxTrivia = rootSyntaxNode.FindTrivia(start);
+    if (syntaxTrivia.SpanStart != start || !ContextRegion.IsComment(syntaxTrivia)) return document;
 
-    (List<SyntaxTrivia> remove, SyntaxTrivia replacement) = TriviaToRemove(trivia);
-    SyntaxNode updated = root.ReplaceTrivia(
+    (List<SyntaxTrivia> remove, SyntaxTrivia replacementSyntaxTrivia) = TriviaToRemove(syntaxTrivia);
+    SyntaxNode updatedSyntaxNode = rootSyntaxNode.ReplaceTrivia(
       remove,
-      (original, _) => original == trivia ? replacement : default);
-    return document.WithSyntaxRoot(updated);
+      (originalSyntaxTrivia, _) => originalSyntaxTrivia == syntaxTrivia ? replacementSyntaxTrivia : default);
+    return document.WithSyntaxRoot(updatedSyntaxNode);
   }
 
-  private static (List<SyntaxTrivia> Trivia, SyntaxTrivia Replacement) TriviaToRemove(SyntaxTrivia comment)
+  private static (List<SyntaxTrivia> Trivia, SyntaxTrivia Replacement) TriviaToRemove(SyntaxTrivia commentSyntaxTrivia)
   {
     List<SyntaxTrivia> remove = [];
-    SyntaxToken token = comment.Token;
-    SyntaxTriviaList list = token.LeadingTrivia;
-    int index = list.IndexOf(comment);
+    SyntaxToken syntaxToken = commentSyntaxTrivia.Token;
+    SyntaxTriviaList syntaxTriviaList = syntaxToken.LeadingTrivia;
+    int index = syntaxTriviaList.IndexOf(commentSyntaxTrivia);
     if (index < 0)
     {
-      list = token.TrailingTrivia;
-      index = list.IndexOf(comment);
+      syntaxTriviaList = syntaxToken.TrailingTrivia;
+      index = syntaxTriviaList.IndexOf(commentSyntaxTrivia);
     }
 
     if (index < 0)
     {
-      remove.Add(comment);
+      remove.Add(commentSyntaxTrivia);
       return (remove, default);
     }
 
-    remove.Add(comment);
-    (bool codeBefore, bool codeAfter, bool commentBefore, bool commentAfter) = Classify(comment);
-    string text = comment.ToFullString();
+    remove.Add(commentSyntaxTrivia);
+    (bool codeBefore, bool codeAfter, bool commentBefore, bool commentAfter) = Classify(commentSyntaxTrivia);
+    string text = commentSyntaxTrivia.ToFullString();
     if (text.Length > 0 && text[^1] is '\n' or '\r')
     {
-      AddPrecedingWhitespace(list, index, remove);
+      AddPrecedingWhitespace(syntaxTriviaList, index, remove);
       if (!codeBefore) return (remove, default);
 
-      if (index == 0 && list == token.LeadingTrivia)
+      if (index == 0 && syntaxTriviaList == syntaxToken.LeadingTrivia)
       {
-        SyntaxTriviaList trailing = token.GetPreviousToken().TrailingTrivia;
-        AddPrecedingWhitespace(trailing, trailing.Count, remove);
+        SyntaxTriviaList trailingSyntaxTriviaList = syntaxToken.GetPreviousToken().TrailingTrivia;
+        AddPrecedingWhitespace(trailingSyntaxTriviaList, trailingSyntaxTriviaList.Count, remove);
       }
 
       string lineBreak = text.EndsWith("\r\n", StringComparison.Ordinal) ? "\r\n" : text[^1].ToString();
@@ -116,10 +110,10 @@ public sealed class CommentRegionCodeFixProvider : CodeFixProvider
 
     if (!codeBefore && !codeAfter)
     {
-      AddPrecedingWhitespace(list, index, remove);
+      AddPrecedingWhitespace(syntaxTriviaList, index, remove);
       if (!commentAfter)
       {
-        AddFollowingLineBreak(list, index, remove);
+        AddFollowingLineBreak(syntaxTriviaList, index, remove);
       }
 
       return (remove, default);
@@ -129,12 +123,12 @@ public sealed class CommentRegionCodeFixProvider : CodeFixProvider
     {
       if (commentBefore)
       {
-        AddPrecedingWhitespace(list, index, remove);
+        AddPrecedingWhitespace(syntaxTriviaList, index, remove);
       }
 
       if (!commentAfter)
       {
-        AddFollowingLineBreak(list, index, remove);
+        AddFollowingLineBreak(syntaxTriviaList, index, remove);
       }
 
       return (remove, default);
@@ -142,84 +136,84 @@ public sealed class CommentRegionCodeFixProvider : CodeFixProvider
 
     if (!codeAfter)
     {
-      AddPrecedingWhitespace(list, index, remove);
+      AddPrecedingWhitespace(syntaxTriviaList, index, remove);
       return (remove, default);
     }
 
-    if (HasSeparatorAfter(comment))
+    if (HasSeparatorAfter(commentSyntaxTrivia))
     {
-      AddPrecedingWhitespace(list, index, remove);
+      AddPrecedingWhitespace(syntaxTriviaList, index, remove);
       return (remove, default);
     }
 
-    return (remove, HasSeparatorBefore(comment) ? default : SyntaxFactory.Space);
+    return (remove, HasSeparatorBefore(commentSyntaxTrivia) ? default : SyntaxFactory.Space);
   }
 
-  private static void AddPrecedingWhitespace(SyntaxTriviaList list, int commentIndex, List<SyntaxTrivia> remove)
+  private static void AddPrecedingWhitespace(SyntaxTriviaList syntaxTriviaList, int commentIndex, List<SyntaxTrivia> remove)
   {
     for (int index = commentIndex - 1; index >= 0; index--)
     {
-      if (!list[index].IsKind(SyntaxKind.WhitespaceTrivia)) return;
+      if (!syntaxTriviaList[index].IsKind(SyntaxKind.WhitespaceTrivia)) return;
 
-      remove.Add(list[index]);
+      remove.Add(syntaxTriviaList[index]);
     }
   }
 
-  private static void AddFollowingLineBreak(SyntaxTriviaList list, int commentIndex, List<SyntaxTrivia> remove)
+  private static void AddFollowingLineBreak(SyntaxTriviaList syntaxTriviaList, int commentIndex, List<SyntaxTrivia> remove)
   {
     int index = commentIndex + 1;
-    while (index < list.Count && list[index].IsKind(SyntaxKind.WhitespaceTrivia))
+    while (index < syntaxTriviaList.Count && syntaxTriviaList[index].IsKind(SyntaxKind.WhitespaceTrivia))
     {
-      remove.Add(list[index]);
+      remove.Add(syntaxTriviaList[index]);
       index++;
     }
 
-    if (index < list.Count && list[index].IsKind(SyntaxKind.EndOfLineTrivia))
+    if (index < syntaxTriviaList.Count && syntaxTriviaList[index].IsKind(SyntaxKind.EndOfLineTrivia))
     {
-      remove.Add(list[index]);
+      remove.Add(syntaxTriviaList[index]);
     }
   }
 
-  private static (bool CodeBefore, bool CodeAfter, bool CommentBefore, bool CommentAfter) Classify(SyntaxTrivia comment)
+  private static (bool CodeBefore, bool CodeAfter, bool CommentBefore, bool CommentAfter) Classify(SyntaxTrivia commentSyntaxTrivia)
   {
-    if (comment.SyntaxTree is not SyntaxTree tree) return (true, false, false, false);
+    if (commentSyntaxTrivia.SyntaxTree is not SyntaxTree syntaxTree) return (true, false, false, false);
 
-    SourceText text = tree.GetText();
-    TextSpan commentSpan = comment.FullSpan;
-    TextLine startLine = text.Lines.GetLineFromPosition(commentSpan.Start);
-    int lastCharacter = commentSpan.End > commentSpan.Start ? commentSpan.End - 1 : commentSpan.Start;
-    TextLine endLine = text.Lines.GetLineFromPosition(lastCharacter);
-    SyntaxNode root = tree.GetRoot();
-    List<TextSpan> startSpans = CommentSpans(root, startLine);
-    List<TextSpan> endSpans = startLine.Start == endLine.Start ? startSpans : CommentSpans(root, endLine);
-    bool codeBefore = HasCode(text, startLine, startLine.Start, commentSpan.Start, startSpans);
-    bool codeAfter = HasCode(text, endLine, commentSpan.End, endLine.End, endSpans);
-    bool commentBefore = HasOtherComment(startSpans, comment, before: true);
-    bool commentAfter = HasOtherComment(endSpans, comment, before: false);
+    SourceText sourceText = syntaxTree.GetText();
+    TextSpan commentTextSpan = commentSyntaxTrivia.FullSpan;
+    TextLine startTextLine = sourceText.Lines.GetLineFromPosition(commentTextSpan.Start);
+    int lastCharacter = commentTextSpan.End > commentTextSpan.Start ? commentTextSpan.End - 1 : commentTextSpan.Start;
+    TextLine endTextLine = sourceText.Lines.GetLineFromPosition(lastCharacter);
+    SyntaxNode rootSyntaxNode = syntaxTree.GetRoot();
+    List<TextSpan> startSpans = CommentSpans(rootSyntaxNode, startTextLine);
+    List<TextSpan> endSpans = startTextLine.Start == endTextLine.Start ? startSpans : CommentSpans(rootSyntaxNode, endTextLine);
+    bool codeBefore = HasCode(sourceText, startTextLine, startTextLine.Start, commentTextSpan.Start, startSpans);
+    bool codeAfter = HasCode(sourceText, endTextLine, commentTextSpan.End, endTextLine.End, endSpans);
+    bool commentBefore = HasOtherComment(startSpans, commentSyntaxTrivia, before: true);
+    bool commentAfter = HasOtherComment(endSpans, commentSyntaxTrivia, before: false);
     return (codeBefore, codeAfter, commentBefore, commentAfter);
   }
 
-  private static List<TextSpan> CommentSpans(SyntaxNode root, TextLine line)
+  private static List<TextSpan> CommentSpans(SyntaxNode rootSyntaxNode, TextLine textLine)
   {
     List<TextSpan> spans = [];
-    TextSpan lineSpan = TextSpan.FromBounds(line.Start, line.End);
-    foreach (SyntaxTrivia trivia in root.DescendantTrivia(lineSpan))
+    TextSpan lineTextSpan = TextSpan.FromBounds(textLine.Start, textLine.End);
+    foreach (SyntaxTrivia syntaxTrivia in rootSyntaxNode.DescendantTrivia(lineTextSpan))
     {
-      if (!ContextRegion.IsComment(trivia)) continue;
+      if (!ContextRegion.IsComment(syntaxTrivia)) continue;
 
-      spans.Add(trivia.FullSpan);
+      spans.Add(syntaxTrivia.FullSpan);
     }
 
     return spans;
   }
 
-  private static bool HasCode(SourceText text, TextLine line, int from, int to, List<TextSpan> commentSpans)
+  private static bool HasCode(SourceText sourceText, TextLine textLine, int from, int to, List<TextSpan> commentSpans)
   {
-    if (from < line.Start) from = line.Start;
-    if (to > line.End) to = line.End;
+    if (from < textLine.Start) from = textLine.Start;
+    if (to > textLine.End) to = textLine.End;
     for (int position = from; position < to; position++)
     {
-      if (char.IsWhiteSpace(text[position])) continue;
+      if (char.IsWhiteSpace(sourceText[position])) continue;
       if (InsideComment(commentSpans, position)) continue;
 
       return true;
@@ -230,40 +224,40 @@ public sealed class CommentRegionCodeFixProvider : CodeFixProvider
 
   private static bool InsideComment(List<TextSpan> commentSpans, int position)
   {
-    foreach (TextSpan span in commentSpans)
+    foreach (TextSpan textSpan in commentSpans)
     {
-      if (span.Start <= position && position < span.End) return true;
+      if (textSpan.Start <= position && position < textSpan.End) return true;
     }
 
     return false;
   }
 
-  private static bool HasOtherComment(List<TextSpan> commentSpans, SyntaxTrivia comment, bool before)
+  private static bool HasOtherComment(List<TextSpan> commentSpans, SyntaxTrivia commentSyntaxTrivia, bool before)
   {
-    foreach (TextSpan span in commentSpans)
+    foreach (TextSpan textSpan in commentSpans)
     {
-      if (span == comment.FullSpan) continue;
-      if (before && span.End <= comment.FullSpan.Start) return true;
-      if (!before && span.Start >= comment.FullSpan.End) return true;
+      if (textSpan == commentSyntaxTrivia.FullSpan) continue;
+      if (before && textSpan.End <= commentSyntaxTrivia.FullSpan.Start) return true;
+      if (!before && textSpan.Start >= commentSyntaxTrivia.FullSpan.End) return true;
     }
 
     return false;
   }
 
-  private static bool HasSeparatorBefore(SyntaxTrivia comment) =>
-    IsSeparator(comment, comment.FullSpan.Start - 1);
+  private static bool HasSeparatorBefore(SyntaxTrivia commentSyntaxTrivia) =>
+    IsSeparator(commentSyntaxTrivia, commentSyntaxTrivia.FullSpan.Start - 1);
 
-  private static bool HasSeparatorAfter(SyntaxTrivia comment) =>
-    IsSeparator(comment, comment.FullSpan.End);
+  private static bool HasSeparatorAfter(SyntaxTrivia commentSyntaxTrivia) =>
+    IsSeparator(commentSyntaxTrivia, commentSyntaxTrivia.FullSpan.End);
 
-  private static bool IsSeparator(SyntaxTrivia comment, int position)
+  private static bool IsSeparator(SyntaxTrivia commentSyntaxTrivia, int position)
   {
-    if (comment.SyntaxTree is not SyntaxTree tree) return false;
+    if (commentSyntaxTrivia.SyntaxTree is not SyntaxTree syntaxTree) return false;
 
-    SourceText text = tree.GetText();
-    if (position < 0 || position >= text.Length) return false;
+    SourceText sourceText = syntaxTree.GetText();
+    if (position < 0 || position >= sourceText.Length) return false;
 
-    char character = text[position];
+    char character = sourceText[position];
     return character is not ('\n' or '\r') && char.IsWhiteSpace(character);
   }
 }

@@ -18,99 +18,89 @@
 
 namespace TimeWarp.SourceGenerators;
 
-/// <summary>The TWA0055 base-call shape shared by <c>OverrideCallsBaseAnalyzer</c> and its code fix.</summary>
 internal static class OverrideCallsBaseShape
 {
   private const string ConfigureAwaitName = "ConfigureAwait";
 
-  /// <summary>True for void, Task, and ValueTask, the return types TWA0055 tracks.</summary>
-  internal static bool IsTrackedReturn(ITypeSymbol type)
+  internal static bool IsTrackedReturn(ITypeSymbol typeSymbol)
   {
-    if (type.SpecialType == SpecialType.System_Void) return true;
-    return IsTaskType(type);
+    if (typeSymbol.SpecialType == SpecialType.System_Void) return true;
+    return IsTaskType(typeSymbol);
   }
 
-  /// <summary>True for the non-generic System.Threading.Tasks.Task and ValueTask.</summary>
-  internal static bool IsTaskType(ITypeSymbol type)
+  internal static bool IsTaskType(ITypeSymbol typeSymbol)
   {
-    if (type is not INamedTypeSymbol named || named.IsGenericType) return false;
+    if (typeSymbol is not INamedTypeSymbol namedTypeSymbol || namedTypeSymbol.IsGenericType) return false;
 
-    return named.Name is "Task" or "ValueTask"
-      && named.ContainingNamespace?.ToDisplayString() == "System.Threading.Tasks";
+    return namedTypeSymbol.Name is "Task" or "ValueTask"
+      && namedTypeSymbol.ContainingNamespace?.ToDisplayString() == "System.Threading.Tasks";
   }
 
-  /// <summary>Base invocations in the body, not descending into nested functions.</summary>
-  internal static IEnumerable<InvocationExpressionSyntax> BaseInvocations(SyntaxNode body) =>
-    body
+  internal static IEnumerable<InvocationExpressionSyntax> BaseInvocations(SyntaxNode bodySyntaxNode) =>
+    bodySyntaxNode
       .DescendantNodesAndSelf(DescendInto)
       .OfType<InvocationExpressionSyntax>()
-      .Where(static invocation => IsBaseAccess(invocation.Expression));
+      .Where(static invocationExpressionSyntax => IsBaseAccess(invocationExpressionSyntax.Expression));
 
-  /// <summary>True when the invocation binds to the overridden method's original definition.</summary>
   internal static bool CallsTarget(
-    InvocationExpressionSyntax invocation,
-    IMethodSymbol target,
+    InvocationExpressionSyntax invocationExpressionSyntax,
+    IMethodSymbol targetMethodSymbol,
     SemanticModel semanticModel,
     CancellationToken cancellationToken)
   {
-    SymbolInfo info = semanticModel.GetSymbolInfo(invocation, cancellationToken);
-    return info.Symbol is IMethodSymbol called
-      && SymbolEqualityComparer.Default.Equals(called.OriginalDefinition, target.OriginalDefinition);
+    SymbolInfo symbolInfo = semanticModel.GetSymbolInfo(invocationExpressionSyntax, cancellationToken);
+    return symbolInfo.Symbol is IMethodSymbol calledMethodSymbol
+      && SymbolEqualityComparer.Default.Equals(calledMethodSymbol.OriginalDefinition, targetMethodSymbol.OriginalDefinition);
   }
 
-  /// <summary>
-  /// The outermost expression whose value is discarded, when the base invocation's task is discarded.
-  /// That is the invocation, or the framework ConfigureAwait call on it, with any parentheses around it.
-  /// Returns null when the task is used.
-  /// </summary>
   internal static ExpressionSyntax? DiscardedExpression(
-    InvocationExpressionSyntax invocation,
+    InvocationExpressionSyntax invocationExpressionSyntax,
     bool asyncArrowDiscards,
     SemanticModel semanticModel,
     CancellationToken cancellationToken)
   {
-    ExpressionSyntax outer = OutermostParenthesized(invocation);
-    if (outer.Parent is MemberAccessExpressionSyntax access
-        && access.Expression == outer
-        && access.Name.Identifier.ValueText == ConfigureAwaitName
-        && access.Parent is InvocationExpressionSyntax chained
-        && chained.Expression == access
-        && IsFrameworkConfigureAwait(semanticModel.GetSymbolInfo(chained, cancellationToken).Symbol))
+    ExpressionSyntax outerExpressionSyntax = OutermostParenthesized(invocationExpressionSyntax);
+    if (outerExpressionSyntax.Parent is MemberAccessExpressionSyntax memberAccessExpressionSyntax
+        && memberAccessExpressionSyntax.Expression == outerExpressionSyntax
+        && memberAccessExpressionSyntax.Name.Identifier.ValueText == ConfigureAwaitName
+        && memberAccessExpressionSyntax.Parent is InvocationExpressionSyntax chainedInvocationExpressionSyntax
+        && chainedInvocationExpressionSyntax.Expression == memberAccessExpressionSyntax
+        && IsFrameworkConfigureAwait(semanticModel.GetSymbolInfo(chainedInvocationExpressionSyntax, cancellationToken).Symbol))
     {
-      outer = OutermostParenthesized(chained);
+      outerExpressionSyntax = OutermostParenthesized(chainedInvocationExpressionSyntax);
     }
 
-    if (outer.Parent is ExpressionStatementSyntax) return outer;
-    if (asyncArrowDiscards && outer.Parent is ArrowExpressionClauseSyntax) return outer;
+    if (outerExpressionSyntax.Parent is ExpressionStatementSyntax) return outerExpressionSyntax;
+    if (asyncArrowDiscards && outerExpressionSyntax.Parent is ArrowExpressionClauseSyntax) return outerExpressionSyntax;
     return null;
   }
 
   private static bool IsFrameworkConfigureAwait(ISymbol? symbol) =>
-    symbol is IMethodSymbol { Name: ConfigureAwaitName, IsExtensionMethod: false } method
-    && IsTaskType(method.ContainingType);
+    symbol is IMethodSymbol { Name: ConfigureAwaitName, IsExtensionMethod: false } methodSymbol
+    && IsTaskType(methodSymbol.ContainingType);
 
-  private static ExpressionSyntax OutermostParenthesized(ExpressionSyntax expression)
+  private static ExpressionSyntax OutermostParenthesized(ExpressionSyntax expressionSyntax)
   {
-    ExpressionSyntax current = expression;
-    while (current.Parent is ParenthesizedExpressionSyntax parenthesized)
+    ExpressionSyntax currentExpressionSyntax = expressionSyntax;
+    while (currentExpressionSyntax.Parent is ParenthesizedExpressionSyntax parenthesizedExpressionSyntax)
     {
-      current = parenthesized;
+      currentExpressionSyntax = parenthesizedExpressionSyntax;
     }
 
-    return current;
+    return currentExpressionSyntax;
   }
 
-  private static bool DescendInto(SyntaxNode node) =>
-    node is not AnonymousFunctionExpressionSyntax and not LocalFunctionStatementSyntax;
+  private static bool DescendInto(SyntaxNode syntaxNode) =>
+    syntaxNode is not AnonymousFunctionExpressionSyntax and not LocalFunctionStatementSyntax;
 
-  private static bool IsBaseAccess(ExpressionSyntax expression)
+  private static bool IsBaseAccess(ExpressionSyntax expressionSyntax)
   {
-    ExpressionSyntax current = expression;
-    while (current is ParenthesizedExpressionSyntax parenthesized)
+    ExpressionSyntax currentExpressionSyntax = expressionSyntax;
+    while (currentExpressionSyntax is ParenthesizedExpressionSyntax parenthesizedExpressionSyntax)
     {
-      current = parenthesized.Expression;
+      currentExpressionSyntax = parenthesizedExpressionSyntax.Expression;
     }
 
-    return current is MemberAccessExpressionSyntax { Expression: BaseExpressionSyntax };
+    return currentExpressionSyntax is MemberAccessExpressionSyntax { Expression: BaseExpressionSyntax };
   }
 }

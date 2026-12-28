@@ -29,19 +29,16 @@
 
 namespace TimeWarp.SourceGenerators;
 
-/// <summary>Roslyn analyzer for TWA0055: an override calls the virtual method it overrides.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class OverrideCallsBaseAnalyzer : DiagnosticAnalyzer
 {
-  /// <summary>Diagnostic identifier TWA0055.</summary>
   public const string DiagnosticId = "TWA0055";
 
-  /// <summary>.editorconfig key listing overridden methods that skip TWA0055, as <c>Namespace.Type.Method</c>.</summary>
   public const string ExemptMethodsOptionKey = "dotnet_diagnostic.TWA0055.exempt_methods";
 
   private const string OptOutAttributeName = "OmitsBaseCallAttribute";
 
-  private static readonly DiagnosticDescriptor Rule =
+  private static readonly DiagnosticDescriptor RuleDiagnosticDescriptor =
     new
     (
       DiagnosticId,
@@ -54,10 +51,8 @@ public sealed class OverrideCallsBaseAnalyzer : DiagnosticAnalyzer
       helpLinkUri: "https://github.com/TimeWarpEngineering/timewarp-source-generators/blob/master/documentation/developer/reference/analyzers/override-calls-base-analyzer.md"
     );
 
-  /// <summary>Diagnostics this analyzer reports.</summary>
-  public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(Rule);
+  public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(RuleDiagnosticDescriptor);
 
-  /// <summary>Registers the syntax actions that report TWA0055.</summary>
   public override void Initialize(AnalysisContext context)
   {
     context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
@@ -65,33 +60,33 @@ public sealed class OverrideCallsBaseAnalyzer : DiagnosticAnalyzer
     context.RegisterSyntaxNodeAction(AnalyzeMethod, SyntaxKind.MethodDeclaration);
   }
 
-  private static void AnalyzeMethod(SyntaxNodeAnalysisContext context)
+  private static void AnalyzeMethod(SyntaxNodeAnalysisContext syntaxNodeAnalysisContext)
   {
-    MethodDeclarationSyntax syntax = (MethodDeclarationSyntax)context.Node;
-    if (!syntax.Modifiers.Any(SyntaxKind.OverrideKeyword)) return;
-    if (syntax.Body is null && syntax.ExpressionBody is null) return;
-    if (context.SemanticModel.GetDeclaredSymbol(syntax, context.CancellationToken) is not IMethodSymbol method) return;
+    MethodDeclarationSyntax methodDeclarationSyntax = (MethodDeclarationSyntax)syntaxNodeAnalysisContext.Node;
+    if (!methodDeclarationSyntax.Modifiers.Any(SyntaxKind.OverrideKeyword)) return;
+    if (methodDeclarationSyntax.Body is null && methodDeclarationSyntax.ExpressionBody is null) return;
+    if (syntaxNodeAnalysisContext.SemanticModel.GetDeclaredSymbol(methodDeclarationSyntax, syntaxNodeAnalysisContext.CancellationToken) is not IMethodSymbol methodSymbol) return;
 
-    SyntaxNode body = syntax.Body is not null ? syntax.Body : syntax.ExpressionBody!;
-    AnalyzeOverride(method, body, syntax.Identifier.GetLocation(), context);
+    SyntaxNode bodySyntaxNode = methodDeclarationSyntax.Body is not null ? methodDeclarationSyntax.Body : methodDeclarationSyntax.ExpressionBody!;
+    AnalyzeOverride(methodSymbol, bodySyntaxNode, methodDeclarationSyntax.Identifier.GetLocation(), syntaxNodeAnalysisContext);
   }
 
   private static void AnalyzeOverride(
-    IMethodSymbol method,
-    SyntaxNode body,
+    IMethodSymbol methodSymbol,
+    SyntaxNode bodySyntaxNode,
     Location location,
-    SyntaxNodeAnalysisContext context)
+    SyntaxNodeAnalysisContext syntaxNodeAnalysisContext)
   {
-    if (method.OverriddenMethod is not IMethodSymbol overridden) return;
-    if (overridden.IsAbstract) return;
-    if (!OverrideCallsBaseShape.IsTrackedReturn(method.ReturnType)) return;
-    if (HasReasonedOptOut(method.GetAttributes())) return;
-    if (IsExempt(overridden, context)) return;
-    if (CallsBase(body, overridden, method.IsAsync, context)) return;
-    if (SourceFileOwnership.IsExternal(context.Node.SyntaxTree, context.Options)) return;
+    if (methodSymbol.OverriddenMethod is not IMethodSymbol overriddenMethodSymbol) return;
+    if (overriddenMethodSymbol.IsAbstract) return;
+    if (!OverrideCallsBaseShape.IsTrackedReturn(methodSymbol.ReturnType)) return;
+    if (HasReasonedOptOut(methodSymbol.GetAttributes())) return;
+    if (IsExempt(overriddenMethodSymbol, syntaxNodeAnalysisContext)) return;
+    if (CallsBase(bodySyntaxNode, overriddenMethodSymbol, methodSymbol.IsAsync, syntaxNodeAnalysisContext)) return;
+    if (SourceFileOwnership.IsExternal(syntaxNodeAnalysisContext.Node.SyntaxTree, syntaxNodeAnalysisContext.Options)) return;
 
-    string baseType = overridden.ContainingType.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat);
-    context.ReportDiagnostic(Diagnostic.Create(Rule, location, method.Name, baseType));
+    string baseType = overriddenMethodSymbol.ContainingType.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat);
+    syntaxNodeAnalysisContext.ReportDiagnostic(Diagnostic.Create(RuleDiagnosticDescriptor, location, methodSymbol.Name, baseType));
   }
 
   private static bool HasReasonedOptOut(ImmutableArray<AttributeData> attributes)
@@ -113,28 +108,28 @@ public sealed class OverrideCallsBaseAnalyzer : DiagnosticAnalyzer
     return false;
   }
 
-  private static bool IsExempt(IMethodSymbol overridden, SyntaxNodeAnalysisContext context)
+  private static bool IsExempt(IMethodSymbol overriddenMethodSymbol, SyntaxNodeAnalysisContext syntaxNodeAnalysisContext)
   {
-    INamedTypeSymbol type = overridden.ContainingType;
-    if (type.ContainingType is null && type.MetadataName switch
+    INamedTypeSymbol namedTypeSymbol = overriddenMethodSymbol.ContainingType;
+    if (namedTypeSymbol.ContainingType is null && namedTypeSymbol.MetadataName switch
     {
-      "NavigationManager" => overridden.Name is "NavigateToCore" or "SetNavigationLockState"
-        && type.ContainingNamespace.ToDisplayString() == "Microsoft.AspNetCore.Components",
-      "TextWriter" => overridden.Name is "Write" or "WriteLine" or "WriteAsync" or "WriteLineAsync" or "Flush"
-        && type.ContainingNamespace.ToDisplayString() == "System.IO",
+      "NavigationManager" => overriddenMethodSymbol.Name is "NavigateToCore" or "SetNavigationLockState"
+        && namedTypeSymbol.ContainingNamespace.ToDisplayString() == "Microsoft.AspNetCore.Components",
+      "TextWriter" => overriddenMethodSymbol.Name is "Write" or "WriteLine" or "WriteAsync" or "WriteLineAsync" or "Flush"
+        && namedTypeSymbol.ContainingNamespace.ToDisplayString() == "System.IO",
       _ => false
     })
     {
       return true;
     }
 
-    AnalyzerConfigOptions options = context.Options.AnalyzerConfigOptionsProvider.GetOptions(context.Node.SyntaxTree);
-    if (!options.TryGetValue(ExemptMethodsOptionKey, out string? raw) || string.IsNullOrWhiteSpace(raw))
+    AnalyzerConfigOptions analyzerConfigOptions = syntaxNodeAnalysisContext.Options.AnalyzerConfigOptionsProvider.GetOptions(syntaxNodeAnalysisContext.Node.SyntaxTree);
+    if (!analyzerConfigOptions.TryGetValue(ExemptMethodsOptionKey, out string? raw) || string.IsNullOrWhiteSpace(raw))
     {
       return false;
     }
 
-    string key = ExemptionKey(overridden);
+    string key = ExemptionKey(overriddenMethodSymbol);
     foreach (string entry in raw.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
     {
       string normalized = entry.StartsWith("global::", StringComparison.Ordinal)
@@ -146,39 +141,39 @@ public sealed class OverrideCallsBaseAnalyzer : DiagnosticAnalyzer
     return false;
   }
 
-  private static string ExemptionKey(IMethodSymbol method)
+  private static string ExemptionKey(IMethodSymbol methodSymbol)
   {
-    INamedTypeSymbol type = method.ContainingType.OriginalDefinition;
+    INamedTypeSymbol namedTypeSymbol = methodSymbol.ContainingType.OriginalDefinition;
     List<string> names = [];
-    for (INamedTypeSymbol? current = type; current is not null; current = current.ContainingType)
+    for (INamedTypeSymbol? currentNamedTypeSymbol = namedTypeSymbol; currentNamedTypeSymbol is not null; currentNamedTypeSymbol = currentNamedTypeSymbol.ContainingType)
     {
-      names.Insert(0, current.Name);
+      names.Insert(0, currentNamedTypeSymbol.Name);
     }
 
     string typeName = string.Join(".", names);
-    string fullType = type.ContainingNamespace is { IsGlobalNamespace: false } space
-      ? space.ToDisplayString() + "." + typeName
+    string fullType = namedTypeSymbol.ContainingNamespace is { IsGlobalNamespace: false } namespaceSymbol
+      ? namespaceSymbol.ToDisplayString() + "." + typeName
       : typeName;
-    return fullType + "." + method.Name;
+    return fullType + "." + methodSymbol.Name;
   }
 
   private static bool CallsBase(
-    SyntaxNode body,
-    IMethodSymbol overridden,
+    SyntaxNode bodySyntaxNode,
+    IMethodSymbol overriddenMethodSymbol,
     bool methodIsAsync,
-    SyntaxNodeAnalysisContext context)
+    SyntaxNodeAnalysisContext syntaxNodeAnalysisContext)
   {
-    bool bareCallDoesNotCount = overridden.ReturnType.SpecialType != SpecialType.System_Void;
+    bool bareCallDoesNotCount = overriddenMethodSymbol.ReturnType.SpecialType != SpecialType.System_Void;
     bool asyncArrowDiscards = bareCallDoesNotCount && methodIsAsync;
-    foreach (InvocationExpressionSyntax invocation in OverrideCallsBaseShape.BaseInvocations(body))
+    foreach (InvocationExpressionSyntax invocationExpressionSyntax in OverrideCallsBaseShape.BaseInvocations(bodySyntaxNode))
     {
-      if (!OverrideCallsBaseShape.CallsTarget(invocation, overridden, context.SemanticModel, context.CancellationToken)) continue;
+      if (!OverrideCallsBaseShape.CallsTarget(invocationExpressionSyntax, overriddenMethodSymbol, syntaxNodeAnalysisContext.SemanticModel, syntaxNodeAnalysisContext.CancellationToken)) continue;
       if (bareCallDoesNotCount
           && OverrideCallsBaseShape.DiscardedExpression(
-            invocation,
+            invocationExpressionSyntax,
             asyncArrowDiscards,
-            context.SemanticModel,
-            context.CancellationToken) is not null)
+            syntaxNodeAnalysisContext.SemanticModel,
+            syntaxNodeAnalysisContext.CancellationToken) is not null)
       {
         continue;
       }

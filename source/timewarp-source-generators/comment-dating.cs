@@ -11,19 +11,16 @@
 // After a keyword an overlong date is not a date either; the id prefix still matches.
 // A bare number, a one- or two-digit number, a version, and since_745 do not match: the keyword
 // must be a whole word and the id must be at least three digits. (YYYY-MM-DD, author) does not
-// match, because a comma precedes the closing parenthesis. A parenthesized size such as (256)
+// match, because a comma precedes the closing parenthesis. A size written as 256 in parentheses
 // still matches. String literals are not scanned; the caller passes comment trivia text.
 #endregion
 
 namespace TimeWarp.SourceGenerators;
 
-/// <summary>One dating or task-number span inside a comment.</summary>
 internal readonly record struct CommentDateMatch(int Start, int Length);
 
-/// <summary>Finds dating and task-number spans for TWA0054.</summary>
 internal static class CommentDating
 {
-  /// <summary>Appends non-overlapping matches in <paramref name="text"/>.</summary>
   public static void Collect(string text, List<CommentDateMatch> matches)
   {
     int index = 0;
