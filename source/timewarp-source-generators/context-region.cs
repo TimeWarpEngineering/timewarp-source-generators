@@ -10,29 +10,25 @@
 
 namespace TimeWarp.SourceGenerators;
 
-/// <summary>Region names and comment kinds shared by the Purpose and comment-region analyzers.</summary>
 internal static class ContextRegion
 {
-  /// <summary>Region that states what a file is for.</summary>
   public const string Purpose = "Purpose";
 
   private static readonly string[] Names = [Purpose, "Design", "Open Questions"];
 
-  /// <summary>The name after <c>#region</c>, trimmed; empty when the directive has none.</summary>
-  public static string Name(RegionDirectiveTriviaSyntax region)
+  public static string Name(RegionDirectiveTriviaSyntax regionDirectiveTriviaSyntax)
   {
-    foreach (SyntaxTrivia trivia in region.EndOfDirectiveToken.LeadingTrivia)
+    foreach (SyntaxTrivia syntaxTrivia in regionDirectiveTriviaSyntax.EndOfDirectiveToken.LeadingTrivia)
     {
-      if (trivia.IsKind(SyntaxKind.PreprocessingMessageTrivia)) return trivia.ToString().Trim();
+      if (syntaxTrivia.IsKind(SyntaxKind.PreprocessingMessageTrivia)) return syntaxTrivia.ToString().Trim();
     }
 
     return string.Empty;
   }
 
-  /// <summary>True when <paramref name="region"/> is Purpose, Design, or Open Questions.</summary>
-  public static bool IsContext(RegionDirectiveTriviaSyntax region)
+  public static bool IsContext(RegionDirectiveTriviaSyntax regionDirectiveTriviaSyntax)
   {
-    string name = Name(region);
+    string name = Name(regionDirectiveTriviaSyntax);
     foreach (string contextName in Names)
     {
       if (name == contextName) return true;
@@ -41,10 +37,9 @@ internal static class ContextRegion
     return false;
   }
 
-  /// <summary>True when <paramref name="trivia"/> is a line, block, or XML doc comment.</summary>
-  public static bool IsComment(SyntaxTrivia trivia) =>
-    trivia.IsKind(SyntaxKind.SingleLineCommentTrivia)
-    || trivia.IsKind(SyntaxKind.MultiLineCommentTrivia)
-    || trivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia)
-    || trivia.IsKind(SyntaxKind.MultiLineDocumentationCommentTrivia);
+  public static bool IsComment(SyntaxTrivia syntaxTrivia) =>
+    syntaxTrivia.IsKind(SyntaxKind.SingleLineCommentTrivia)
+    || syntaxTrivia.IsKind(SyntaxKind.MultiLineCommentTrivia)
+    || syntaxTrivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia)
+    || syntaxTrivia.IsKind(SyntaxKind.MultiLineDocumentationCommentTrivia);
 }

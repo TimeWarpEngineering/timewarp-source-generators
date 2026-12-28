@@ -13,7 +13,6 @@
 
 namespace TimeWarp.SourceGenerators;
 
-/// <summary>Emits both opt-out attributes into each compilation that references this analyzer.</summary>
 [Generator]
 public sealed class OptOutAttributeGenerator : IIncrementalGenerator
 {
@@ -47,13 +46,12 @@ public sealed class OptOutAttributeGenerator : IIncrementalGenerator
     }
     """;
 
-  /// <summary>Adds the opt-out attributes.</summary>
   public void Initialize(IncrementalGeneratorInitializationContext context)
   {
-    context.RegisterPostInitializationOutput(static output =>
+    context.RegisterPostInitializationOutput(static incrementalGeneratorPostInitializationContext =>
     {
-      output.AddEmbeddedAttributeDefinition();
-      output.AddSource(
+      incrementalGeneratorPostInitializationContext.AddEmbeddedAttributeDefinition();
+      incrementalGeneratorPostInitializationContext.AddSource(
         "OptOutAttributes.g.cs",
         SourceText.From(Source, Encoding.UTF8));
     });

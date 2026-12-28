@@ -76,16 +76,14 @@
 
 namespace TimeWarp.SourceGenerators;
 
-/// <summary>Roslyn analyzer for TWA0023: a named type that already names the role is the identifier.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class TypeStemIdentifierAnalyzer : DiagnosticAnalyzer
 {
-  /// <summary>Diagnostic identifier TWA0023.</summary>
   public const string DiagnosticId = "TWA0023";
 
   private const string OptOutAttributeName = "TypeStemIdentifierAttribute";
 
-  private static readonly DiagnosticDescriptor Rule =
+  private static readonly DiagnosticDescriptor RuleDiagnosticDescriptor =
     new
     (
       DiagnosticId,
@@ -98,10 +96,8 @@ public sealed class TypeStemIdentifierAnalyzer : DiagnosticAnalyzer
       helpLinkUri: "https://github.com/TimeWarpEngineering/timewarp-source-generators/blob/master/documentation/developer/reference/analyzers/type-stem-identifier-analyzer.md"
     );
 
-  /// <summary>Diagnostics this analyzer reports.</summary>
-  public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(Rule);
+  public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(RuleDiagnosticDescriptor);
 
-  /// <summary>Registers syntax/compilation actions that report TWA0023.</summary>
   public override void Initialize(AnalysisContext context)
   {
     context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
@@ -116,175 +112,175 @@ public sealed class TypeStemIdentifierAnalyzer : DiagnosticAnalyzer
     context.RegisterSyntaxNodeAction(AnalyzeCatchDeclaration, SyntaxKind.CatchDeclaration);
   }
 
-  private static void AnalyzeField(SymbolAnalysisContext context)
+  private static void AnalyzeField(SymbolAnalysisContext symbolAnalysisContext)
   {
-    IFieldSymbol field = (IFieldSymbol)context.Symbol;
-    if (field.IsImplicitlyDeclared) return;
-    if (field.ContainingType?.TypeKind == TypeKind.Enum) return;
+    IFieldSymbol fieldSymbol = (IFieldSymbol)symbolAnalysisContext.Symbol;
+    if (fieldSymbol.IsImplicitlyDeclared) return;
+    if (fieldSymbol.ContainingType?.TypeKind == TypeKind.Enum) return;
 
-    Location? location = GetIdentifierLocation(field, context.CancellationToken);
+    Location? location = GetIdentifierLocation(fieldSymbol, symbolAnalysisContext.CancellationToken);
     if (location is null) return;
 
-    AnalyzeIdentifier(field.Type, field.Name, location, field.GetAttributes(), context.Options, context.ReportDiagnostic);
+    AnalyzeIdentifier(fieldSymbol.Type, fieldSymbol.Name, location, fieldSymbol.GetAttributes(), symbolAnalysisContext.Options, symbolAnalysisContext.ReportDiagnostic);
   }
 
-  private static void AnalyzeProperty(SymbolAnalysisContext context)
+  private static void AnalyzeProperty(SymbolAnalysisContext symbolAnalysisContext)
   {
-    IPropertySymbol property = (IPropertySymbol)context.Symbol;
-    if (property.IsIndexer) return;
-    if (property.IsImplicitlyDeclared) return;
-    if (property.PartialDefinitionPart is not null) return;
-    if (property.IsOverride) return;
-    if (property.ExplicitInterfaceImplementations.Length > 0) return;
-    if (ImplementsInterfaceMemberImplicitly(property)) return;
-    if (property.ContainingType?.IsAnonymousType == true) return;
-    if (IsRecordPositionalProperty(property, context.CancellationToken)) return;
+    IPropertySymbol propertySymbol = (IPropertySymbol)symbolAnalysisContext.Symbol;
+    if (propertySymbol.IsIndexer) return;
+    if (propertySymbol.IsImplicitlyDeclared) return;
+    if (propertySymbol.PartialDefinitionPart is not null) return;
+    if (propertySymbol.IsOverride) return;
+    if (propertySymbol.ExplicitInterfaceImplementations.Length > 0) return;
+    if (ImplementsInterfaceMemberImplicitly(propertySymbol)) return;
+    if (propertySymbol.ContainingType?.IsAnonymousType == true) return;
+    if (IsRecordPositionalProperty(propertySymbol, symbolAnalysisContext.CancellationToken)) return;
 
-    Location? location = GetIdentifierLocation(property, context.CancellationToken);
+    Location? location = GetIdentifierLocation(propertySymbol, symbolAnalysisContext.CancellationToken);
     if (location is null) return;
 
-    AnalyzeIdentifier(property.Type, property.Name, location, property.GetAttributes(), context.Options, context.ReportDiagnostic);
+    AnalyzeIdentifier(propertySymbol.Type, propertySymbol.Name, location, propertySymbol.GetAttributes(), symbolAnalysisContext.Options, symbolAnalysisContext.ReportDiagnostic);
   }
 
-  private static void AnalyzePartialConstructors(SymbolAnalysisContext context)
+  private static void AnalyzePartialConstructors(SymbolAnalysisContext symbolAnalysisContext)
   {
-    INamedTypeSymbol type = (INamedTypeSymbol)context.Symbol;
+    INamedTypeSymbol namedTypeSymbol = (INamedTypeSymbol)symbolAnalysisContext.Symbol;
     HashSet<IMethodSymbol> definitions = new(SymbolEqualityComparer.Default);
-    foreach (IMethodSymbol constructor in type.InstanceConstructors)
+    foreach (IMethodSymbol constructorMethodSymbol in namedTypeSymbol.InstanceConstructors)
     {
-      IMethodSymbol definition = constructor.PartialDefinitionPart ?? constructor;
-      if (definition.PartialImplementationPart is null) continue;
-      if (!definitions.Add(definition)) continue;
+      IMethodSymbol definitionMethodSymbol = constructorMethodSymbol.PartialDefinitionPart ?? constructorMethodSymbol;
+      if (definitionMethodSymbol.PartialImplementationPart is null) continue;
+      if (!definitions.Add(definitionMethodSymbol)) continue;
 
-      foreach (IParameterSymbol parameter in definition.Parameters)
+      foreach (IParameterSymbol parameterSymbol in definitionMethodSymbol.Parameters)
       {
-        Location? location = GetIdentifierLocation(parameter, context.CancellationToken);
+        Location? location = GetIdentifierLocation(parameterSymbol, symbolAnalysisContext.CancellationToken);
         if (location is null) continue;
 
-        AnalyzeIdentifier(parameter.Type, parameter.Name, location, parameter.GetAttributes(), context.Options, context.ReportDiagnostic);
+        AnalyzeIdentifier(parameterSymbol.Type, parameterSymbol.Name, location, parameterSymbol.GetAttributes(), symbolAnalysisContext.Options, symbolAnalysisContext.ReportDiagnostic);
       }
     }
   }
 
-  private static void AnalyzeParameter(SyntaxNodeAnalysisContext context)
+  private static void AnalyzeParameter(SyntaxNodeAnalysisContext syntaxNodeAnalysisContext)
   {
-    ParameterSyntax parameterSyntax = (ParameterSyntax)context.Node;
+    ParameterSyntax parameterSyntax = (ParameterSyntax)syntaxNodeAnalysisContext.Node;
     if (parameterSyntax.Identifier.IsKind(SyntaxKind.None)) return;
-    if (context.SemanticModel.GetDeclaredSymbol(parameterSyntax, context.CancellationToken) is not IParameterSymbol parameter)
+    if (syntaxNodeAnalysisContext.SemanticModel.GetDeclaredSymbol(parameterSyntax, syntaxNodeAnalysisContext.CancellationToken) is not IParameterSymbol parameterSymbol)
       return;
 
-    if (ShouldSkipParameter(parameter)) return;
+    if (ShouldSkipParameter(parameterSymbol)) return;
 
     AnalyzeIdentifier(
-      parameter.Type,
-      parameter.Name,
+      parameterSymbol.Type,
+      parameterSymbol.Name,
       parameterSyntax.Identifier.GetLocation(),
-      parameter.GetAttributes(),
-      context.Options,
-      context.ReportDiagnostic
+      parameterSymbol.GetAttributes(),
+      syntaxNodeAnalysisContext.Options,
+      syntaxNodeAnalysisContext.ReportDiagnostic
     );
   }
 
-  private static void AnalyzeVariableDeclarator(SyntaxNodeAnalysisContext context)
+  private static void AnalyzeVariableDeclarator(SyntaxNodeAnalysisContext syntaxNodeAnalysisContext)
   {
-    VariableDeclaratorSyntax variableDeclarator = (VariableDeclaratorSyntax)context.Node;
-    if (context.SemanticModel.GetDeclaredSymbol(variableDeclarator, context.CancellationToken) is not ILocalSymbol local)
+    VariableDeclaratorSyntax variableDeclaratorSyntax = (VariableDeclaratorSyntax)syntaxNodeAnalysisContext.Node;
+    if (syntaxNodeAnalysisContext.SemanticModel.GetDeclaredSymbol(variableDeclaratorSyntax, syntaxNodeAnalysisContext.CancellationToken) is not ILocalSymbol localSymbol)
       return;
 
-    AnalyzeLocal(local, variableDeclarator.Identifier.GetLocation(), context.Options, context.ReportDiagnostic);
+    AnalyzeLocal(localSymbol, variableDeclaratorSyntax.Identifier.GetLocation(), syntaxNodeAnalysisContext.Options, syntaxNodeAnalysisContext.ReportDiagnostic);
   }
 
-  private static void AnalyzeSingleVariableDesignation(SyntaxNodeAnalysisContext context)
+  private static void AnalyzeSingleVariableDesignation(SyntaxNodeAnalysisContext syntaxNodeAnalysisContext)
   {
-    SingleVariableDesignationSyntax singleVariableDesignation = (SingleVariableDesignationSyntax)context.Node;
-    if (context.SemanticModel.GetDeclaredSymbol(singleVariableDesignation, context.CancellationToken) is not ILocalSymbol local)
+    SingleVariableDesignationSyntax singleVariableDesignationSyntax = (SingleVariableDesignationSyntax)syntaxNodeAnalysisContext.Node;
+    if (syntaxNodeAnalysisContext.SemanticModel.GetDeclaredSymbol(singleVariableDesignationSyntax, syntaxNodeAnalysisContext.CancellationToken) is not ILocalSymbol localSymbol)
       return;
 
-    AnalyzeLocal(local, singleVariableDesignation.Identifier.GetLocation(), context.Options, context.ReportDiagnostic);
+    AnalyzeLocal(localSymbol, singleVariableDesignationSyntax.Identifier.GetLocation(), syntaxNodeAnalysisContext.Options, syntaxNodeAnalysisContext.ReportDiagnostic);
   }
 
-  private static void AnalyzeForEachStatement(SyntaxNodeAnalysisContext context)
+  private static void AnalyzeForEachStatement(SyntaxNodeAnalysisContext syntaxNodeAnalysisContext)
   {
-    ForEachStatementSyntax forEachStatement = (ForEachStatementSyntax)context.Node;
-    if (context.SemanticModel.GetDeclaredSymbol(forEachStatement, context.CancellationToken) is not ILocalSymbol local)
+    ForEachStatementSyntax forEachStatementSyntax = (ForEachStatementSyntax)syntaxNodeAnalysisContext.Node;
+    if (syntaxNodeAnalysisContext.SemanticModel.GetDeclaredSymbol(forEachStatementSyntax, syntaxNodeAnalysisContext.CancellationToken) is not ILocalSymbol localSymbol)
       return;
 
-    AnalyzeLocal(local, forEachStatement.Identifier.GetLocation(), context.Options, context.ReportDiagnostic);
+    AnalyzeLocal(localSymbol, forEachStatementSyntax.Identifier.GetLocation(), syntaxNodeAnalysisContext.Options, syntaxNodeAnalysisContext.ReportDiagnostic);
   }
 
-  private static void AnalyzeCatchDeclaration(SyntaxNodeAnalysisContext context)
+  private static void AnalyzeCatchDeclaration(SyntaxNodeAnalysisContext syntaxNodeAnalysisContext)
   {
-    CatchDeclarationSyntax catchDeclaration = (CatchDeclarationSyntax)context.Node;
-    if (catchDeclaration.Identifier.IsKind(SyntaxKind.None)) return;
-    if (context.SemanticModel.GetDeclaredSymbol(catchDeclaration, context.CancellationToken) is not ILocalSymbol local)
+    CatchDeclarationSyntax catchDeclarationSyntax = (CatchDeclarationSyntax)syntaxNodeAnalysisContext.Node;
+    if (catchDeclarationSyntax.Identifier.IsKind(SyntaxKind.None)) return;
+    if (syntaxNodeAnalysisContext.SemanticModel.GetDeclaredSymbol(catchDeclarationSyntax, syntaxNodeAnalysisContext.CancellationToken) is not ILocalSymbol localSymbol)
       return;
 
-    AnalyzeLocal(local, catchDeclaration.Identifier.GetLocation(), context.Options, context.ReportDiagnostic);
+    AnalyzeLocal(localSymbol, catchDeclarationSyntax.Identifier.GetLocation(), syntaxNodeAnalysisContext.Options, syntaxNodeAnalysisContext.ReportDiagnostic);
   }
 
-  private static void AnalyzeLocal(ILocalSymbol local, Location location, AnalyzerOptions options, Action<Diagnostic> report)
+  private static void AnalyzeLocal(ILocalSymbol localSymbol, Location location, AnalyzerOptions analyzerOptions, Action<Diagnostic> report)
   {
-    AnalyzeIdentifier(local.Type, local.Name, location, local.GetAttributes(), options, report);
+    AnalyzeIdentifier(localSymbol.Type, localSymbol.Name, location, localSymbol.GetAttributes(), analyzerOptions, report);
   }
 
   private static void AnalyzeIdentifier(
-    ITypeSymbol type,
+    ITypeSymbol typeSymbol,
     string identifier,
     Location location,
     ImmutableArray<AttributeData> attributes,
-    AnalyzerOptions options,
+    AnalyzerOptions analyzerOptions,
     Action<Diagnostic> report)
   {
     if (string.IsNullOrEmpty(identifier)) return;
     if (string.Equals(identifier, "_", StringComparison.Ordinal)) return;
     if (HasReasonedTypeStemOptOut(attributes)) return;
 
-    ITypeSymbol unwrapped = UnwrapNullable(type);
-    if (TypeStemSkipSet.Contains(unwrapped)) return;
+    ITypeSymbol unwrappedTypeSymbol = UnwrapNullable(typeSymbol);
+    if (TypeStemSkipSet.Contains(unwrappedTypeSymbol)) return;
 
-    string? stem = GetStem(unwrapped);
+    string? stem = GetStem(unwrappedTypeSymbol);
     if (stem is null) return;
     if (identifier.EndsWith(stem, StringComparison.OrdinalIgnoreCase)) return;
 
-    if (SourceFileOwnership.IsExternal(location.SourceTree, options)) return;
+    if (SourceFileOwnership.IsExternal(location.SourceTree, analyzerOptions)) return;
 
-    report(Diagnostic.Create(Rule, location, identifier, stem));
+    report(Diagnostic.Create(RuleDiagnosticDescriptor, location, identifier, stem));
   }
 
-  private static bool ShouldSkipParameter(IParameterSymbol parameter)
+  private static bool ShouldSkipParameter(IParameterSymbol parameterSymbol)
   {
-    if (parameter.IsDiscard) return true;
+    if (parameterSymbol.IsDiscard) return true;
 
-    if (parameter.ContainingSymbol is IPropertySymbol { IsIndexer: true })
+    if (parameterSymbol.ContainingSymbol is IPropertySymbol { IsIndexer: true })
       return true;
 
-    if (parameter.ContainingSymbol is INamedTypeSymbol { IsExtension: true })
+    if (parameterSymbol.ContainingSymbol is INamedTypeSymbol { IsExtension: true })
       return true;
 
-    if (parameter.ContainingSymbol is not IMethodSymbol method)
+    if (parameterSymbol.ContainingSymbol is not IMethodSymbol methodSymbol)
       return false;
 
-    if (method.IsExtensionMethod && parameter.Ordinal == 0) return true;
-    if (method.PartialDefinitionPart is not null) return true;
-    if (method.MethodKind == MethodKind.Constructor && method.PartialImplementationPart is not null) return true;
-    if (method.IsOverride) return true;
-    if (method.ExplicitInterfaceImplementations.Length > 0) return true;
-    return ImplementsInterfaceMemberImplicitly(method);
+    if (methodSymbol.IsExtensionMethod && parameterSymbol.Ordinal == 0) return true;
+    if (methodSymbol.PartialDefinitionPart is not null) return true;
+    if (methodSymbol.MethodKind == MethodKind.Constructor && methodSymbol.PartialImplementationPart is not null) return true;
+    if (methodSymbol.IsOverride) return true;
+    if (methodSymbol.ExplicitInterfaceImplementations.Length > 0) return true;
+    return ImplementsInterfaceMemberImplicitly(methodSymbol);
   }
 
-  private static bool ImplementsInterfaceMemberImplicitly(ISymbol member)
+  private static bool ImplementsInterfaceMemberImplicitly(ISymbol memberSymbol)
   {
-    if (member.DeclaredAccessibility != Accessibility.Public) return false;
+    if (memberSymbol.DeclaredAccessibility != Accessibility.Public) return false;
 
-    INamedTypeSymbol? containingType = member.ContainingType;
-    if (containingType is null || containingType.TypeKind == TypeKind.Interface) return false;
+    INamedTypeSymbol? containingTypeNamedTypeSymbol = memberSymbol.ContainingType;
+    if (containingTypeNamedTypeSymbol is null || containingTypeNamedTypeSymbol.TypeKind == TypeKind.Interface) return false;
 
-    foreach (INamedTypeSymbol interfaceType in containingType.AllInterfaces)
+    foreach (INamedTypeSymbol interfaceTypeNamedTypeSymbol in containingTypeNamedTypeSymbol.AllInterfaces)
     {
-      foreach (ISymbol interfaceMember in interfaceType.GetMembers(member.Name))
+      foreach (ISymbol interfaceMemberSymbol in interfaceTypeNamedTypeSymbol.GetMembers(memberSymbol.Name))
       {
-        ISymbol? implementation = containingType.FindImplementationForInterfaceMember(interfaceMember);
-        if (SymbolEqualityComparer.Default.Equals(implementation, member))
+        ISymbol? implementationSymbol = containingTypeNamedTypeSymbol.FindImplementationForInterfaceMember(interfaceMemberSymbol);
+        if (SymbolEqualityComparer.Default.Equals(implementationSymbol, memberSymbol))
           return true;
       }
     }
@@ -292,11 +288,11 @@ public sealed class TypeStemIdentifierAnalyzer : DiagnosticAnalyzer
     return false;
   }
 
-  private static bool IsRecordPositionalProperty(IPropertySymbol property, CancellationToken cancellationToken)
+  private static bool IsRecordPositionalProperty(IPropertySymbol propertySymbol, CancellationToken cancellationToken)
   {
-    if (property.ContainingType?.IsRecord != true) return false;
+    if (propertySymbol.ContainingType?.IsRecord != true) return false;
 
-    foreach (SyntaxReference syntaxReference in property.DeclaringSyntaxReferences)
+    foreach (SyntaxReference syntaxReference in propertySymbol.DeclaringSyntaxReferences)
     {
       if (syntaxReference.GetSyntax(cancellationToken) is ParameterSyntax)
         return true;
@@ -324,24 +320,24 @@ public sealed class TypeStemIdentifierAnalyzer : DiagnosticAnalyzer
     return false;
   }
 
-  private static ITypeSymbol UnwrapNullable(ITypeSymbol type)
+  private static ITypeSymbol UnwrapNullable(ITypeSymbol typeSymbol)
   {
-    if (type is INamedTypeSymbol named
-        && named.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T
-        && named.TypeArguments.Length == 1)
+    if (typeSymbol is INamedTypeSymbol namedTypeSymbol
+        && namedTypeSymbol.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T
+        && namedTypeSymbol.TypeArguments.Length == 1)
     {
-      return named.TypeArguments[0];
+      return namedTypeSymbol.TypeArguments[0];
     }
 
-    return type;
+    return typeSymbol;
   }
 
-  private static string? GetStem(ITypeSymbol type)
+  private static string? GetStem(ITypeSymbol typeSymbol)
   {
-    string name = type.OriginalDefinition.Name;
+    string name = typeSymbol.OriginalDefinition.Name;
     if (string.IsNullOrEmpty(name)) return null;
 
-    if (type.TypeKind == TypeKind.Interface && IsInterfaceIPrefix(name))
+    if (typeSymbol.TypeKind == TypeKind.Interface && IsInterfaceIPrefix(name))
     {
       name = name.Substring(1);
       if (name.Length == 0) return null;
@@ -357,17 +353,17 @@ public sealed class TypeStemIdentifierAnalyzer : DiagnosticAnalyzer
   {
     foreach (SyntaxReference syntaxReference in symbol.DeclaringSyntaxReferences)
     {
-      SyntaxNode syntax = syntaxReference.GetSyntax(cancellationToken);
-      SyntaxToken identifier = syntax switch
+      SyntaxNode syntaxNode = syntaxReference.GetSyntax(cancellationToken);
+      SyntaxToken identifierSyntaxToken = syntaxNode switch
       {
-        VariableDeclaratorSyntax variableDeclarator => variableDeclarator.Identifier,
-        PropertyDeclarationSyntax propertyDeclaration => propertyDeclaration.Identifier,
+        VariableDeclaratorSyntax variableDeclaratorSyntax => variableDeclaratorSyntax.Identifier,
+        PropertyDeclarationSyntax propertyDeclarationSyntax => propertyDeclarationSyntax.Identifier,
         ParameterSyntax parameterSyntax => parameterSyntax.Identifier,
         _ => default
       };
 
-      if (identifier != default && !identifier.IsKind(SyntaxKind.None))
-        return identifier.GetLocation();
+      if (identifierSyntaxToken != default && !identifierSyntaxToken.IsKind(SyntaxKind.None))
+        return identifierSyntaxToken.GetLocation();
     }
 
     return null;

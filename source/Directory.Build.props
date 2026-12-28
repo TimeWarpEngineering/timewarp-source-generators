@@ -10,7 +10,7 @@
 
   <!-- Restore the published analyzer without a PackageReference to ourselves (task 079). -->
   <PropertyGroup>
-    <PublishedAnalyzerVersion>1.0.0-beta.23</PublishedAnalyzerVersion>
+    <PublishedAnalyzerVersion>1.0.0-beta.24</PublishedAnalyzerVersion>
   </PropertyGroup>
   <ItemGroup>
     <PackageDownload Include="TimeWarp.SourceGenerators" Version="[$(PublishedAnalyzerVersion)]" />

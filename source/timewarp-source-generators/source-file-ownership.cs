@@ -20,12 +20,10 @@
 
 namespace TimeWarp.SourceGenerators;
 
-/// <summary>Path rules that decide whether the consuming repository owns a source file.</summary>
 internal static class SourceFileOwnership
 {
   private static readonly string[] OutputSegments = ["/obj/", "/goldens/"];
 
-  /// <summary>True when the consuming repository owns <paramref name="path"/>.</summary>
   public static bool IsOwned(string? path, SourcePathMatching.Roots roots)
   {
     if (string.IsNullOrEmpty(path)) return true;
@@ -35,21 +33,18 @@ internal static class SourceFileOwnership
     return !IsExternal(normalized, roots);
   }
 
-  /// <summary>Checks the diagnostic tree using its own configuration.</summary>
-  public static bool IsExternal(SyntaxTree? tree, AnalyzerOptions options)
+  public static bool IsExternal(SyntaxTree? syntaxTree, AnalyzerOptions analyzerOptions)
   {
-    if (tree is null || string.IsNullOrEmpty(tree.FilePath)) return false;
+    if (syntaxTree is null || string.IsNullOrEmpty(syntaxTree.FilePath)) return false;
 
-    AnalyzerConfigOptionsProvider provider = options.AnalyzerConfigOptionsProvider;
-    SourcePathMatching.Roots roots = SourcePathMatching.ReadRoots(provider.GetOptions(tree), provider.GlobalOptions);
-    return IsExternal(SourcePathMatching.Normalize(tree.FilePath), roots);
+    AnalyzerConfigOptionsProvider analyzerConfigOptionsProvider = analyzerOptions.AnalyzerConfigOptionsProvider;
+    SourcePathMatching.Roots roots = SourcePathMatching.ReadRoots(analyzerConfigOptionsProvider.GetOptions(syntaxTree), analyzerConfigOptionsProvider.GlobalOptions);
+    return IsExternal(SourcePathMatching.Normalize(syntaxTree.FilePath), roots);
   }
 
-  /// <summary>Checks a normalized path independently of the rule's output folders.</summary>
   public static bool IsExternal(string normalized, SourcePathMatching.Roots roots) =>
     IsPackageContent(normalized, roots.NuGetPackageRoot) || IsOutsideRoots(normalized, roots);
 
-  /// <summary>True when the path sits under an obj/ or goldens/ directory below its owning root.</summary>
   public static bool IsBuildOutput(string normalized, SourcePathMatching.Roots roots) =>
     SourcePathMatching.HasOutputSegment(normalized, roots, OutputSegments, StringComparison.Ordinal);
 
@@ -62,8 +57,6 @@ internal static class SourceFileOwnership
 
   private static bool IsOutsideRoots(string normalized, SourcePathMatching.Roots roots)
   {
-    // Both keys are required: ProjectDir is always set by the SDK, but RepositoryRoot only by a
-    // Directory.Build.props convention. ProjectDir alone would drop owned linked files.
     if (roots.ProjectDir is null || roots.RepositoryRoot is null) return false;
     if (!IsRooted(normalized)) return false;
 

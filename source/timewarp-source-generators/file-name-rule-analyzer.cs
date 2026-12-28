@@ -22,7 +22,7 @@ public class FileNameRuleAnalyzer : IIncrementalGenerator
   public const string DiagnosticId = "TW0001";
   private const string Category = "Naming";
 
-  private static readonly DiagnosticDescriptor Rule = new(
+  private static readonly DiagnosticDescriptor RuleDiagnosticDescriptor = new(
     DiagnosticId,
     "File name should use kebab-case",
     "File '{0}' should use kebab-case naming convention (e.g., 'my-file.cs' or 'my-type.my-partial.cs')",
@@ -33,67 +33,59 @@ public class FileNameRuleAnalyzer : IIncrementalGenerator
     helpLinkUri: "https://github.com/TimeWarpEngineering/timewarp-source-generators/blob/master/documentation/developer/reference/analyzers/file-name-rule-analyzer.md"
   );
 
-  // Regex: single- or multi-dot basenames where every segment is kebab-case, then .cs
-  private static readonly Regex KebabCasePattern = new(
+  private static readonly Regex KebabCasePatternRegex = new(
     @"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:\.[a-z][a-z0-9]*(?:-[a-z0-9]+)*)*\.cs$",
     RegexOptions.Compiled);
 
   public void Initialize(IncrementalGeneratorInitializationContext context)
   {
-    // Create a value provider that provides all syntax trees with config options
-    IncrementalValuesProvider<(SyntaxTree tree, AnalyzerConfigOptionsProvider configOptions)> syntaxTreesWithConfig = context.CompilationProvider
+    IncrementalValuesProvider<(SyntaxTree tree, AnalyzerConfigOptionsProvider configOptions)> configuredTreesIncrementalValuesProvider = context.CompilationProvider
       .Combine(context.AnalyzerConfigOptionsProvider)
       .SelectMany((source, _) =>
       {
-        (Compilation compilation, AnalyzerConfigOptionsProvider configOptions) = source;
-        return compilation.SyntaxTrees.Select(tree => (tree, configOptions));
+        (Compilation compilation, AnalyzerConfigOptionsProvider analyzerConfigOptionsProvider) = source;
+        return compilation.SyntaxTrees.Select(syntaxTree => (syntaxTree, analyzerConfigOptionsProvider));
       });
 
-    // Register diagnostics for each syntax tree
-    context.RegisterSourceOutput(syntaxTreesWithConfig, (spc, source) =>
+    context.RegisterSourceOutput(configuredTreesIncrementalValuesProvider, (sourceProductionContext, source) =>
     {
-      (SyntaxTree tree, AnalyzerConfigOptionsProvider configOptions) = source;
-      AnalyzeFileNaming(spc, tree, configOptions);
+      (SyntaxTree syntaxTree, AnalyzerConfigOptionsProvider analyzerConfigOptionsProvider) = source;
+      AnalyzeFileNaming(sourceProductionContext, syntaxTree, analyzerConfigOptionsProvider);
     });
   }
 
-  private void AnalyzeFileNaming(SourceProductionContext context, SyntaxTree tree, AnalyzerConfigOptionsProvider configOptions)
+  private void AnalyzeFileNaming(SourceProductionContext sourceProductionContext, SyntaxTree syntaxTree, AnalyzerConfigOptionsProvider analyzerConfigOptionsProvider)
   {
-    string filePath = tree.FilePath;
+    string filePath = syntaxTree.FilePath;
 
-    // Skip if file path is empty or null
     if (string.IsNullOrEmpty(filePath))
       return;
 
-    AnalyzerConfigOptions options = configOptions.GetOptions(tree);
+    AnalyzerConfigOptions analyzerConfigOptions = analyzerConfigOptionsProvider.GetOptions(syntaxTree);
 
-    // Skip build intermediates and toolchain output (gRPC stubs, SDK attributes, etc.).
-    // Those basenames are not authored product paths and must not block TW0001 enablement.
-    SourcePathMatching.Roots roots = SourcePathMatching.ReadRoots(options, configOptions.GlobalOptions);
+    SourcePathMatching.Roots roots = SourcePathMatching.ReadRoots(analyzerConfigOptions, analyzerConfigOptionsProvider.GlobalOptions);
     if (SourcePathMatching.IsNamingRuleOutput(filePath, roots))
       return;
 
     string fileName = Path.GetFileName(filePath);
 
-    // Skip if not a C# file
     if (!fileName.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))
       return;
 
     if (SourcePathMatching.IsDefaultException(fileName, skipRazor: true))
       return;
 
-    // Check if file name follows kebab-case pattern
-    if (!KebabCasePattern.IsMatch(fileName))
+    if (!KebabCasePatternRegex.IsMatch(fileName))
     {
       if (SourceFileOwnership.IsExternal(SourcePathMatching.Normalize(filePath), roots)) return;
 
       var location = Location.Create(
-        tree,
+        syntaxTree,
         TextSpan.FromBounds(0, 0)
       );
 
-      var diagnostic = Diagnostic.Create(Rule, location, fileName);
-      context.ReportDiagnostic(diagnostic);
+      var diagnostic = Diagnostic.Create(RuleDiagnosticDescriptor, location, fileName);
+      sourceProductionContext.ReportDiagnostic(diagnostic);
     }
   }
 }

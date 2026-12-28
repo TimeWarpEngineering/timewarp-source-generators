@@ -10,6 +10,8 @@
 // GeneratedCodeAnalysisFlags.None (auto-generated headers, *.g.cs), not by heuristic.
 // A #region Design block is intentionally NOT enforced — "has decisions worth recording" cannot
 // be judged mechanically; that half of the convention is the tw-agent-context-regions skill.
+// Report on the first token so a leading pragma can suppress the diagnostic. Files with
+// only trivia or excluded code have no active token to report.
 // Placement anywhere in the file counts: position is skill guidance, not analyzer scope.
 // The name is read from the directive's structured trivia (ContextRegion), so "# region Purpose"
 // counts. An empty Purpose region satisfies the rule today; see Open Questions.
@@ -27,14 +29,12 @@
 
 namespace TimeWarp.SourceGenerators;
 
-/// <summary>Roslyn analyzer for TWA0004: every source file must contain a #region Purpose block.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public class PurposeRegionAnalyzer : DiagnosticAnalyzer
 {
-  /// <summary>Diagnostic identifier TWA0004.</summary>
   public const string DiagnosticId = "TWA0004";
 
-  private static readonly DiagnosticDescriptor Rule =
+  private static readonly DiagnosticDescriptor RuleDiagnosticDescriptor =
     new
     (
       DiagnosticId,
@@ -47,10 +47,8 @@ public class PurposeRegionAnalyzer : DiagnosticAnalyzer
       helpLinkUri: "https://github.com/TimeWarpEngineering/timewarp-source-generators/blob/master/documentation/developer/reference/analyzers/purpose-region-analyzer.md"
     );
 
-  /// <summary>Diagnostics this analyzer reports.</summary>
-  public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(Rule);
+  public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(RuleDiagnosticDescriptor);
 
-  /// <summary>Registers syntax/compilation actions that report TWA0004.</summary>
   public override void Initialize(AnalysisContext context)
   {
     context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
@@ -58,27 +56,23 @@ public class PurposeRegionAnalyzer : DiagnosticAnalyzer
     context.RegisterSyntaxTreeAction(AnalyzeTree);
   }
 
-  private static void AnalyzeTree(SyntaxTreeAnalysisContext context)
+  private static void AnalyzeTree(SyntaxTreeAnalysisContext syntaxTreeAnalysisContext)
   {
-    SyntaxNode root = context.Tree.GetRoot(context.CancellationToken);
+    SyntaxNode rootSyntaxNode = syntaxTreeAnalysisContext.Tree.GetRoot(syntaxTreeAnalysisContext.CancellationToken);
 
-    bool hasPurposeRegion = root
+    bool hasPurposeRegion = rootSyntaxNode
       .DescendantNodes(descendIntoTrivia: true)
       .OfType<RegionDirectiveTriviaSyntax>()
-      .Any(static region => ContextRegion.Name(region) == ContextRegion.Purpose);
+      .Any(static regionDirectiveTriviaSyntax => ContextRegion.Name(regionDirectiveTriviaSyntax) == ContextRegion.Purpose);
 
     if (hasPurposeRegion) return;
 
-    // Anchor on the first token (not position 0): a diagnostic located before a leading
-    // `#pragma warning disable` could never be suppressed by it. Trivia-only files (fully
-    // commented out, or entirely inside an excluded preprocessor branch) have no active code
-    // and are not flagged.
-    SyntaxToken firstToken = root.GetFirstToken();
-    if (firstToken.RawKind == 0) return;
+    SyntaxToken firstSyntaxToken = rootSyntaxNode.GetFirstToken();
+    if (firstSyntaxToken.RawKind == 0) return;
 
-    if (SourceFileOwnership.IsExternal(context.Tree, context.Options)) return;
+    if (SourceFileOwnership.IsExternal(syntaxTreeAnalysisContext.Tree, syntaxTreeAnalysisContext.Options)) return;
 
-    string fileName = Path.GetFileName(context.Tree.FilePath);
-    context.ReportDiagnostic(Diagnostic.Create(Rule, firstToken.GetLocation(), fileName));
+    string fileName = Path.GetFileName(syntaxTreeAnalysisContext.Tree.FilePath);
+    syntaxTreeAnalysisContext.ReportDiagnostic(Diagnostic.Create(RuleDiagnosticDescriptor, firstSyntaxToken.GetLocation(), fileName));
   }
 }

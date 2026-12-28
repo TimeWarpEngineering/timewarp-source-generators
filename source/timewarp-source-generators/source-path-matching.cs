@@ -16,17 +16,12 @@
 
 namespace TimeWarp.SourceGenerators;
 
-/// <summary>Default suffix and root-bounded output-segment checks shared by the file rules.</summary>
 internal static class SourcePathMatching
 {
-  /// <summary>Output folders TW0001 and TW0007 skip, matched case-insensitively below the root.</summary>
   public static readonly string[] NamingRuleOutputSegments = ["/obj/", "/bin/", "/artifacts/generated/"];
 
   private const string TemporaryGeneratedFilePrefix = "TemporaryGeneratedFile_";
 
-  /// <summary>
-  /// The TW0001 and TW0007 skip: an output segment below the owning root, or a toolchain temp file.
-  /// </summary>
   public static bool IsNamingRuleOutput(string? path, Roots roots)
   {
     if (string.IsNullOrEmpty(path)) return false;
@@ -38,30 +33,21 @@ internal static class SourcePathMatching
     return Path.GetFileName(normalized).StartsWith(TemporaryGeneratedFilePrefix, StringComparison.OrdinalIgnoreCase);
   }
 
-  /// <summary>True when one of <paramref name="segments"/> occurs below the path's owning root.</summary>
-  /// <param name="normalized">A path already passed through <see cref="Normalize"/>.</param>
-  /// <param name="roots">Known roots; a null root is not consulted.</param>
-  /// <param name="segments">Segments written as "/name/" (a multi-level segment is "/a/b/").</param>
-  /// <param name="comparison">The caller's case rule.</param>
   public static bool HasOutputSegment(
     string normalized,
     Roots roots,
     IReadOnlyList<string> segments,
-    StringComparison comparison)
+    StringComparison stringComparison)
   {
     string segmented = "/" + BelowOwningRoot(normalized, roots);
     foreach (string segment in segments)
     {
-      if (segmented.IndexOf(segment, comparison) >= 0) return true;
+      if (segmented.IndexOf(segment, stringComparison) >= 0) return true;
     }
 
     return false;
   }
 
-  /// <summary>
-  /// The part of the path below the deepest known root that contains it, or the whole path when
-  /// no known root contains it.
-  /// </summary>
   public static string BelowOwningRoot(string normalized, Roots roots)
   {
     string? owning = null;
@@ -74,7 +60,6 @@ internal static class SourcePathMatching
     return owning is null ? normalized : normalized.Substring(owning.Length);
   }
 
-  /// <summary>True when the normalized path starts with the directory (which ends in "/").</summary>
   public static bool IsUnder(string normalized, string directory) =>
     normalized.StartsWith(directory, StringComparison.OrdinalIgnoreCase);
 
@@ -95,28 +80,22 @@ internal static class SourcePathMatching
     return false;
   }
 
-  /// <summary>Global option holding the NuGet global packages folder.</summary>
   public const string NuGetPackageRootKey = "build_property.NuGetPackageRoot";
 
-  /// <summary>Global option holding the consuming project's directory.</summary>
   public const string ProjectDirKey = "build_property.ProjectDir";
 
-  /// <summary>Global option holding the consuming repository root (TimeWarp convention).</summary>
   public const string RepositoryRootKey = "build_property.RepositoryRoot";
 
-  /// <summary>Roots read from the options; each is null when its key is absent or empty.</summary>
   internal sealed record Roots(string? NuGetPackageRoot, string? ProjectDir, string? RepositoryRoot);
 
-  /// <summary>Reads the roots from the tree options, then the global options.</summary>
-  public static Roots ReadRoots(AnalyzerConfigOptions treeOptions, AnalyzerConfigOptions globalOptions) =>
+  public static Roots ReadRoots(AnalyzerConfigOptions treeAnalyzerConfigOptions, AnalyzerConfigOptions globalAnalyzerConfigOptions) =>
     new
     (
-      ReadDirectory(treeOptions, globalOptions, NuGetPackageRootKey),
-      ReadDirectory(treeOptions, globalOptions, ProjectDirKey),
-      ReadDirectory(treeOptions, globalOptions, RepositoryRootKey)
+      ReadDirectory(treeAnalyzerConfigOptions, globalAnalyzerConfigOptions, NuGetPackageRootKey),
+      ReadDirectory(treeAnalyzerConfigOptions, globalAnalyzerConfigOptions, ProjectDirKey),
+      ReadDirectory(treeAnalyzerConfigOptions, globalAnalyzerConfigOptions, RepositoryRootKey)
     );
 
-  /// <summary>Forward slashes, with "." and ".." segments collapsed lexically.</summary>
   internal static string Normalize(string path)
   {
     string slashed = path.Replace('\\', '/');
@@ -138,10 +117,10 @@ internal static class SourcePathMatching
     return rooted ? "/" + joined : joined;
   }
 
-  private static string? ReadDirectory(AnalyzerConfigOptions treeOptions, AnalyzerConfigOptions globalOptions, string key)
+  private static string? ReadDirectory(AnalyzerConfigOptions treeAnalyzerConfigOptions, AnalyzerConfigOptions globalAnalyzerConfigOptions, string key)
   {
-    if (!treeOptions.TryGetValue(key, out string? value) || string.IsNullOrWhiteSpace(value))
-      globalOptions.TryGetValue(key, out value);
+    if (!treeAnalyzerConfigOptions.TryGetValue(key, out string? value) || string.IsNullOrWhiteSpace(value))
+      globalAnalyzerConfigOptions.TryGetValue(key, out value);
 
     if (string.IsNullOrWhiteSpace(value)) return null;
 

@@ -33,7 +33,7 @@ public class GlobalUsingsRuleAnalyzer : DiagnosticAnalyzer
 
   private const string Category = "Usage";
 
-  private static readonly DiagnosticDescriptor Rule = new(
+  private static readonly DiagnosticDescriptor RuleDiagnosticDescriptor = new(
     DiagnosticId,
     "File-level using should move to the global-usings file",
     "Move '{0}' to '{1}'",
@@ -44,7 +44,7 @@ public class GlobalUsingsRuleAnalyzer : DiagnosticAnalyzer
     helpLinkUri: "https://github.com/TimeWarpEngineering/timewarp-source-generators/blob/master/documentation/developer/reference/analyzers/global-usings-rule-analyzer.md"
   );
 
-  public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [Rule];
+  public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [RuleDiagnosticDescriptor];
 
   public override void Initialize(AnalysisContext context)
   {
@@ -53,30 +53,30 @@ public class GlobalUsingsRuleAnalyzer : DiagnosticAnalyzer
     context.RegisterSyntaxNodeAction(AnalyzeUsingDirective, SyntaxKind.UsingDirective);
   }
 
-  private void AnalyzeUsingDirective(SyntaxNodeAnalysisContext context)
+  private void AnalyzeUsingDirective(SyntaxNodeAnalysisContext syntaxNodeAnalysisContext)
   {
-    var usingDirective = (UsingDirectiveSyntax)context.Node;
+    var usingDirectiveSyntax = (UsingDirectiveSyntax)syntaxNodeAnalysisContext.Node;
 
-    if (IsShebangRunfile(usingDirective.SyntaxTree))
+    if (IsShebangRunfile(usingDirectiveSyntax.SyntaxTree))
       return;
 
-    if (usingDirective.GlobalKeyword.IsKind(SyntaxKind.GlobalKeyword))
+    if (usingDirectiveSyntax.GlobalKeyword.IsKind(SyntaxKind.GlobalKeyword))
       return;
 
-    if (usingDirective.StaticKeyword.IsKind(SyntaxKind.StaticKeyword))
+    if (usingDirectiveSyntax.StaticKeyword.IsKind(SyntaxKind.StaticKeyword))
       return;
 
-    if (usingDirective.Alias is not null)
+    if (usingDirectiveSyntax.Alias is not null)
       return;
 
-    string filePath = usingDirective.SyntaxTree.FilePath;
-    AnalyzerConfigOptionsProvider provider = context.Options.AnalyzerConfigOptionsProvider;
-    SourcePathMatching.Roots roots = SourcePathMatching.ReadRoots(provider.GetOptions(usingDirective.SyntaxTree), provider.GlobalOptions);
+    string filePath = usingDirectiveSyntax.SyntaxTree.FilePath;
+    AnalyzerConfigOptionsProvider analyzerConfigOptionsProvider = syntaxNodeAnalysisContext.Options.AnalyzerConfigOptionsProvider;
+    SourcePathMatching.Roots roots = SourcePathMatching.ReadRoots(analyzerConfigOptionsProvider.GetOptions(usingDirectiveSyntax.SyntaxTree), analyzerConfigOptionsProvider.GlobalOptions);
     if (SourcePathMatching.IsNamingRuleOutput(filePath, roots))
       return;
 
     string fileName = Path.GetFileName(filePath);
-    string globalUsingsFileName = GetConfiguredFileName(context);
+    string globalUsingsFileName = GetConfiguredFileName(syntaxNodeAnalysisContext);
 
     if (string.Equals(fileName, globalUsingsFileName, StringComparison.OrdinalIgnoreCase))
       return;
@@ -86,9 +86,9 @@ public class GlobalUsingsRuleAnalyzer : DiagnosticAnalyzer
 
     if (SourceFileOwnership.IsExternal(SourcePathMatching.Normalize(filePath), roots)) return;
 
-    string usingName = usingDirective.Name?.ToString() ?? usingDirective.ToString();
-    var diagnostic = Diagnostic.Create(Rule, usingDirective.GetLocation(), usingName, globalUsingsFileName);
-    context.ReportDiagnostic(diagnostic);
+    string usingName = usingDirectiveSyntax.Name?.ToString() ?? usingDirectiveSyntax.ToString();
+    var diagnostic = Diagnostic.Create(RuleDiagnosticDescriptor, usingDirectiveSyntax.GetLocation(), usingName, globalUsingsFileName);
+    syntaxNodeAnalysisContext.ReportDiagnostic(diagnostic);
   }
 
   private static bool IsShebangRunfile(SyntaxTree syntaxTree)
@@ -99,10 +99,10 @@ public class GlobalUsingsRuleAnalyzer : DiagnosticAnalyzer
       && sourceText[1] == '!';
   }
 
-  private static string GetConfiguredFileName(SyntaxNodeAnalysisContext context)
+  private static string GetConfiguredFileName(SyntaxNodeAnalysisContext syntaxNodeAnalysisContext)
   {
-    AnalyzerConfigOptions options = context.Options.AnalyzerConfigOptionsProvider.GetOptions(context.Node.SyntaxTree);
-    if (options.TryGetValue(FileNameOption, out string? configuredFileName)
+    AnalyzerConfigOptions analyzerConfigOptions = syntaxNodeAnalysisContext.Options.AnalyzerConfigOptionsProvider.GetOptions(syntaxNodeAnalysisContext.Node.SyntaxTree);
+    if (analyzerConfigOptions.TryGetValue(FileNameOption, out string? configuredFileName)
         && !string.IsNullOrWhiteSpace(configuredFileName))
     {
       return configuredFileName.Trim();
