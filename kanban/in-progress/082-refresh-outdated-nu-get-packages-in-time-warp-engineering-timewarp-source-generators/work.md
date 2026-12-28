@@ -20,6 +20,7 @@
 - The released-version audit fix changed source/Directory.Build.props to 1.0.0-beta.25. Restored 1.0.0-beta.24 as explicitly required by this dev-only task. The audit rule needs to recognize this dev-only change or the task scope must change.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Blocked — 2026-12-27T20:18:22Z
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-28T05:34:24Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session c31fa4ca-78f8-47a0-9e20-ef5fdd6b2eb8, max-turns 80, artifacts verdict.json — 2026-12-28T05:36:28Z
 
 ## Previous attempt
 
@@ -53,3 +54,11 @@ Updated Amuru and Amuru.Tools to 3.0.0-beta.20, Terminal to 2.0.0-beta.11, and N
 - `dotnet run --project tests/timewarp-source-generators-dev-cli-tests --configuration Release --no-build` passed all 33 checks.
 - `ganda repo audit --fix` passed 45 checks with zero failures and two warnings (build-code-style and written-paths).
 - Expect — the CLI installs, the solution builds without TWM008, and the test console passes all checks including CI mode detection and test project discovery.
+
+### Review
+
+- Round 1, effort 1, reviewer general, on 8b45ebb: 2 open findings (M1 bug, M2 nit). No disposition yet. A fix pass is requested. Record is under `review/round-1/`.
+
+## Review
+
+- Round 1: Blocked — open M1, M2
