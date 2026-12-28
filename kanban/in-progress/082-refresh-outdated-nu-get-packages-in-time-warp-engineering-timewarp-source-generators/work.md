@@ -29,7 +29,3 @@ Updated TimeWarp.Amuru and TimeWarp.Amuru.Tools to 3.0.0-beta.19 and TimeWarp.Te
 - `ganda repo fix CS1503 --dry-run` found no code fix and proposed zero changes.
 - `ganda repo fix CS1061 --dry-run` found no code fix and proposed zero changes.
 - Expect — the CLI compiles and lists capabilities, the solution builds and audit passes with the source version still at 1.0.0-beta.24.
-
-## Blocked
-
-2026-12-27: Provide compatible Amuru and Nuru.DevCli APIs or authorize the required CLI migration, and resolve the released-version audit requirement for this dev-only refresh.
