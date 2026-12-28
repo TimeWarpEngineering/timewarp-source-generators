@@ -19,6 +19,7 @@
 - The configured NuGet feed lists TimeWarp.Nuru.DevCli 4.0.0-beta.31 as latest with prereleases included. Its build-command.cs:19 supplies a string to WithVerbosity, which now requires TimeWarp.Amuru.Verbosity (CS1503). The local tools/dev-cli/endpoints/test-command.cs:91 calls the removed DotNetRunBuilder.WithProject (CS1061).
 - The released-version audit fix changed source/Directory.Build.props to 1.0.0-beta.25. Restored 1.0.0-beta.24 as explicitly required by this dev-only task. The audit rule needs to recognize this dev-only change or the task scope must change.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Blocked — 2026-12-27T20:18:22Z
+- Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-28T05:34:24Z
 
 ## Previous attempt
 
