@@ -11,8 +11,9 @@
     <Compile Include="..\..\tools\dev-cli\ci\*.cs" Link="ci\%(Filename)%(Extension)" />
     <!-- dev workflow takes its mode from the shared CiModeDetector. Download just the package
          to link that file without importing transitive generators. -->
-    <PackageDownload Include="TimeWarp.Nuru.DevCli" Version="[$(NuruVersion)]" />
-    <Compile Include="$(NuGetPackageRoot)/timewarp.nuru.devcli/$(NuruVersion)/content/any/services/ci-mode.cs" Link="devcli/ci-mode.cs" />
+    <_DevCliPackage Include="@(PackageVersion->WithMetadataValue('Identity', 'TimeWarp.Nuru.DevCli'))" />
+    <PackageDownload Include="@(_DevCliPackage)" Version="[@(_DevCliPackage->'%(Version)')]" />
+    <Compile Include="@(_DevCliPackage->'$(NuGetPackageRoot)/timewarp.nuru.devcli/%(Version)/content/any/services/ci-mode.cs')" Link="devcli/ci-mode.cs" />
     <!-- Runs the trusted-publishing probe script with simulated login outcomes. -->
     <PackageReference Include="TimeWarp.Amuru" />
     <!-- Output goes through TimeWarp.Terminal; System.Console is banned (RS0030). -->

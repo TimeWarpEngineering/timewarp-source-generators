@@ -38,12 +38,17 @@ Updated TimeWarp.Amuru and TimeWarp.Amuru.Tools to 3.0.0-beta.19 and TimeWarp.Te
 ## Session notes for the revised task
 
 - The revised brief authorizes the local Amuru migration and the released-version audit fix. No Jaribu pins were present.
-- The first build exposed TWM008 in the dev CLI test console. Its excluded DevCli reference brought in the Mediator generator without IMediator. The console only needs ci-mode.cs, so it now uses PackageDownload with the same NuruVersion as the CLI.
+- The first build exposed TWM008 in the dev CLI test console. Its excluded DevCli reference brought in the Mediator generator without IMediator. The console only needs ci-mode.cs, so the initial fix used PackageDownload with a shared NuruVersion property.
 - No test source changed. No test references TestCommand directly. The dev CLI tests are console tests without standalone JARIBU_MULTI guards. CI runs the full suite.
+
+## Round 1 fixes
+
+- M1. Restored literal Nuru pins so Ganda can check and update both. The test project selects the central DevCli item and uses its version for the exact download and linked source.
+- M2. The installed CLI has no project filter and the walk reserves the full suite for CI. A temporary runfile used the unchanged test handler with only the dev CLI console in its project list. The harness was removed after the smoke test.
 
 ## Results
 
-Updated Amuru and Amuru.Tools to 3.0.0-beta.20, Terminal to 2.0.0-beta.11, and Nuru and Nuru.DevCli to 4.0.0-beta.33. The CLI now uses RunTarget.Project to run project files. The dev CLI test console links the shared CI mode detector without loading unrelated generators. The audit advanced the source version to 1.0.0-beta.25. No release was made.
+Updated Amuru and Amuru.Tools to 3.0.0-beta.20, Terminal to 2.0.0-beta.11, and Nuru and Nuru.DevCli to 4.0.0-beta.33. The CLI now uses RunTarget.Project to run project files. Both Nuru pins remain visible to Ganda. The dev CLI test console uses the central DevCli version and links the shared CI mode detector without loading unrelated generators. The audit advanced the source version to 1.0.0-beta.25. No release was made.
 
 ### How to validate
 
@@ -52,7 +57,10 @@ Updated Amuru and Amuru.Tools to 3.0.0-beta.20, Terminal to 2.0.0-beta.11, and N
 - `ganda repo fix TWM008 --dry-run` found no package code fix and proposed zero changes following bump commit 96321c4.
 - `./bin/dev --capabilities` confirmed that test has no files parameter.
 - `dotnet run --project tests/timewarp-source-generators-dev-cli-tests --configuration Release --no-build` passed all 33 checks.
-- `ganda repo audit --fix` passed 45 checks with zero failures and two warnings (build-code-style and written-paths).
+- `ganda repo audit --fix` passed on both the initial and fix passes with 45 checks with zero failures and two warnings (build-code-style and written-paths).
+- M1 smoke — `ganda nuget outdated --package 'TimeWarp.Nuru*'` checked both beta.33 versions and reported both current. MSBuild evaluated the download and linked source at beta.33.
+- Fix pass — `./bin/dev build` passed with zero warnings and errors, including no TWM008.
+- M2 smoke — in a temporary directory under artifacts, use the dev CLI runfile and its build files, endpoints and CI sources with only the dev CLI tests entry in the temporary ci/test-projects.cs. `dotnet run --file "$d/dev.cs" -- test` exercised `WithTarget(RunTarget.Project(...))` without coverage and passed all 33 checks. Expect the Release console to run and print “Tests completed successfully!”.
 - Expect — the CLI installs, the solution builds without TWM008, and the test console passes all checks including CI mode detection and test project discovery.
 
 ### Review
