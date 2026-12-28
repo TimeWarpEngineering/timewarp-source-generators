@@ -2,6 +2,7 @@
 <Project>
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <NuruVersion>4.0.0-beta.33</NuruVersion>
   </PropertyGroup>
 
   <ItemGroup Label="Roslyn">
@@ -19,8 +20,8 @@
   </ItemGroup>
 
   <ItemGroup Label="Dev CLI">
-    <PackageVersion Include="TimeWarp.Nuru" Version="4.0.0-beta.33" />
-    <PackageVersion Include="TimeWarp.Nuru.DevCli" Version="4.0.0-beta.33" />
+    <PackageVersion Include="TimeWarp.Nuru" Version="$(NuruVersion)" />
+    <PackageVersion Include="TimeWarp.Nuru.DevCli" Version="$(NuruVersion)" />
     <PackageVersion Include="TimeWarp.Amuru" Version="3.0.0-beta.20" />
     <PackageVersion Include="TimeWarp.Amuru.Tools" Version="3.0.0-beta.20" />
     <PackageVersion Include="TimeWarp.Terminal" Version="2.0.0-beta.11" />
