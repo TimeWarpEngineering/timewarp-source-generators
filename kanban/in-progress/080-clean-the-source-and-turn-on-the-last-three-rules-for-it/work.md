@@ -21,6 +21,7 @@ It also waits for a TimeWarp.SourceGenerators release that contains those tasks.
 ## Session
 
 2026-12-28 — Implement task 080 in the claimed worktree.
+- Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-28T08:13:46Z
 
 ## Notes
 
